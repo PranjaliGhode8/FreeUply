@@ -1,0 +1,10 @@
+.browser_profile/
+jobs.db
+application_history.json
+candidate_profile.json
+proofs/
+*.png
+*.pdf
+__pycache__/
+*.pyc
+.DS_Store

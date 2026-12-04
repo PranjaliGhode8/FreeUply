@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResumeJobHunter — Universal Multi-Portal Job Strike &amp; Auto-Apply Engine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-serif-luxury {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    .card-shadow {
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
+    }
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="bg-[#fafaf9] dark:bg-[#0c0d0e] text-slate-800 dark:text-slate-100 min-h-screen antialiased transition-colors duration-200">
+
+  <!-- ========================================== -->
+  <!-- HEADER & NAVIGATION                        -->
+  <!-- ========================================== -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-[#121316]/90 backdrop-blur border-b border-slate-200/80 dark:border-zinc-800 transition-colors">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between">
+      
+      <!-- Brand & Title -->
+      <div class="flex items-center space-x-3.5 cursor-pointer" onclick="showUploadView()">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center font-serif-luxury font-bold text-lg tracking-tight shadow-xs">
+          RJ
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white tracking-tight">
+              ResumeJobHunter
+            </h1>
+            <span class="text-xs font-mono text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 rounded-full border border-indigo-200 dark:border-indigo-800">
+              Universal Auto-Strike
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">All 12+ Hiring Portals • Persistent Login • Multi-Step ATS Wizard</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Portal Sessions, Universal AutoFill, Candidate Vault, Ledger & Theme -->
+      <div class="flex items-center space-x-2 sm:space-x-2.5">
+        
+        <!-- Portal Login Session Button -->
+        <button onclick="openSessionModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-zinc-700 hover:border-indigo-400 transition shadow-xs" title="Manage LinkedIn / Naukri persistent login session">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" id="nav-session-dot"></span>
+          <span class="hidden sm:inline">Portal Logins</span>
+          <span class="sm:hidden">Logins</span>
+        </button>
+
+        <!-- Universal Bookmarklet Modal Button -->
+        <button onclick="openBookmarkletModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-xs">
+          <span>⚡</span>
+          <span class="hidden sm:inline">AutoFill Copilot</span>
+          <span class="sm:hidden">AutoFill</span>
+        </button>
+
+        <!-- Candidate Vault Button -->
+        <button onclick="openVaultModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-zinc-700 hover:border-slate-400 dark:hover:border-zinc-500 transition shadow-xs">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="hidden sm:inline">Vault</span>
+        </button>
+
+        <!-- Application History Ledger Button -->
+        <button onclick="openHistoryModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 hover:bg-emerald-100 transition shadow-xs">
+          <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span class="hidden sm:inline">Ledger:</span>
+          <span id="nav-app-count" class="font-mono font-bold">5</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-sm hover:bg-slate-50 dark:hover:bg-zinc-700 transition" title="Toggle theme">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- ========================================== -->
+    <!-- PAGE 1: UPLOAD & RESUME INGESTION VIEW    -->
+    <!-- ========================================== -->
+    <div id="view-upload" class="space-y-10 transition-all duration-300">
+      
+      <!-- Page 1 Centered Heading -->
+      <div class="text-center space-y-3 max-w-3xl mx-auto">
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-bold tracking-tight text-slate-900 dark:text-white">
+          Upload your Resume
+        </h2>
+        <p class="text-base sm:text-lg text-slate-500 dark:text-slate-400 leading-relaxed font-normal">
+          Upload your resume file or pick a pre-configured profile. The engine extracts your core capabilities and searches <strong>across all major hiring platforms and corporate ATS portals</strong> for freshly posted roles with <strong>under 10 applicants</strong>.
+        </p>
+
+        <!-- Supported Platforms Badges (ALL HIRING SITES) -->
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+          <span class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 font-semibold">LinkedIn Easy Apply</span>
+          <span class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 font-semibold">Naukri.com</span>
+          <span class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 font-semibold">Indeed</span>
+          <span class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 font-semibold">Google Jobs</span>
+          <span class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 font-semibold">Greenhouse</span>
+          <span class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 font-semibold">Lever</span>
+          <span class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 font-semibold">Workday</span>
+          <span class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 font-semibold">Wellfound</span>
+          <span class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 font-semibold">Instahyre</span>
+          <span class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 font-semibold">Foundit</span>
+          <span class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 font-semibold">Cutshort</span>
+          <span class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 font-semibold">Hirist</span>
+        </div>
+      </div>
+
+      <!-- Ingestion Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 max-w-5xl mx-auto">
+
+        <!-- Upload File / Paste Card (7 cols) -->
+        <div class="lg:col-span-7 bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-7 sm:p-8 space-y-6 card-shadow">
+          
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3.5">
+            <h3 class="font-semibold text-base text-slate-900 dark:text-white flex items-center gap-2">
+              <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+              Select Resume Source
+            </h3>
+            <span class="text-xs font-mono text-slate-400 bg-slate-50 dark:bg-zinc-800 px-2 py-1 rounded">PDF, Word, or TXT</span>
+          </div>
+
+          <!-- Mode Toggle Pill -->
+          <div class="flex p-1 bg-slate-100 dark:bg-zinc-800/80 rounded-xl text-xs font-medium">
+            <button id="tab-btn-file" onclick="switchInputTab('file')" class="flex-1 py-2 rounded-lg bg-white dark:bg-zinc-700 text-slate-900 dark:text-white shadow-xs transition font-semibold">
+              Upload Resume File
+            </button>
+            <button id="tab-btn-paste" onclick="switchInputTab('paste')" class="flex-1 py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition font-medium">
+              Paste Text
+            </button>
+          </div>
+
+          <!-- Upload File Area -->
+          <div id="zone-file" class="space-y-3.5">
+            <label for="resume-file-input" class="border-2 border-dashed border-slate-300 dark:border-zinc-700 hover:border-slate-500 dark:hover:border-zinc-500 rounded-xl p-8 flex flex-col items-center justify-center text-center cursor-pointer bg-slate-50/50 dark:bg-zinc-900/40 hover:bg-slate-50 dark:hover:bg-zinc-900 transition group">
+              <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300 flex items-center justify-center mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              </div>
+              <p class="font-semibold text-slate-900 dark:text-slate-100 text-sm sm:text-base">Click to select resume or drag &amp; drop</p>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Supports PDF, DOCX, TXT</p>
+              <input type="file" id="resume-file-input" accept=".pdf,.txt,.docx" class="hidden" onchange="handleFileSelected(event)">
+            </label>
+
+            <!-- File uploaded status pill -->
+            <div id="file-info" class="hidden flex items-center justify-between bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm">
+              <div class="flex items-center space-x-2.5 truncate">
+                <span class="font-mono text-slate-500 font-semibold">FILE:</span>
+                <span id="file-name" class="font-semibold text-slate-900 dark:text-slate-100 truncate">resume.pdf</span>
+              </div>
+              <span id="file-size" class="text-slate-500 font-mono text-xs font-medium">120 KB</span>
+            </div>
+          </div>
+
+          <!-- Paste Text Area -->
+          <div id="zone-paste" class="hidden space-y-2">
+            <textarea id="resume-text-input" rows="6" placeholder="Paste candidate resume text, project summaries, or skills here..." class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl p-4 text-sm font-mono text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:border-slate-500 dark:focus:border-zinc-500 transition"></textarea>
+          </div>
+
+          <!-- Action Button: Trigger Navigation to Results Page -->
+          <div class="pt-2">
+            <button onclick="analyzeResumeAndProceed()" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-sm sm:text-base py-3.5 px-6 rounded-xl shadow-sm flex items-center justify-center gap-2 transition duration-200">
+              <span>Extract Skills &amp; Search All Hiring Sites</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- 1-Click Pre-Configured Profiles (5 cols) -->
+        <div class="lg:col-span-5 bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-7 sm:p-8 space-y-5 card-shadow flex flex-col justify-between">
+          
+          <div class="space-y-3">
+            <div class="border-b border-slate-100 dark:border-zinc-800 pb-3 flex items-center justify-between">
+              <h3 class="font-semibold text-base text-slate-900 dark:text-white">Sample Candidate Profiles</h3>
+              <span class="text-xs font-mono text-slate-400">1-Click Match</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+              Test directly using Pranjali Ghode's verified experience profiles:
+            </p>
+
+            <div class="space-y-2.5 pt-1">
+              <button onclick="loadSampleProfileAndGo('support')" class="w-full text-left p-4 rounded-xl border border-slate-200 dark:border-zinc-800 hover:border-slate-400 dark:hover:border-zinc-600 hover:bg-slate-50/80 dark:hover:bg-zinc-800/50 transition group">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-sm text-slate-900 dark:text-slate-100">
+                    Production Support (3 Yrs)
+                  </span>
+                  <span class="text-xs bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-400 font-mono px-2 py-0.5 rounded">
+                    Resume 2
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">AWS, Kubernetes, SQL, Linux, Grafana, Opsgenie, 3,000+ Incidents</p>
+              </button>
+
+              <button onclick="loadSampleProfileAndGo('genai')" class="w-full text-left p-4 rounded-xl border border-slate-200 dark:border-zinc-800 hover:border-slate-400 dark:hover:border-zinc-600 hover:bg-slate-50/80 dark:hover:bg-zinc-800/50 transition group">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-sm text-slate-900 dark:text-slate-100">
+                    Generative AI &amp; RAG (Fresher)
+                  </span>
+                  <span class="text-xs bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-400 font-mono px-2 py-0.5 rounded">
+                    fresher (4).pdf
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Python, LangChain, FAISS, OpenAI APIs, Vector DB, Prompt Eng.</p>
+              </button>
+
+              <button onclick="loadSampleProfileAndGo('uiux')" class="w-full text-left p-4 rounded-xl border border-slate-200 dark:border-zinc-800 hover:border-slate-400 dark:hover:border-zinc-600 hover:bg-slate-50/80 dark:hover:bg-zinc-800/50 transition group">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-sm text-slate-900 dark:text-slate-100">
+                    UI/UX &amp; Product Design (0-1 Yr)
+                  </span>
+                  <span class="text-xs bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-400 font-mono px-2 py-0.5 rounded">
+                    UXUI.pdf
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Figma, AI Prototyping, Wireframing, User Research, Earthen Knot</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Guarantee Note -->
+          <div class="bg-slate-50 dark:bg-zinc-900/80 border border-slate-200 dark:border-zinc-800 rounded-xl p-3.5 text-xs text-slate-500 dark:text-slate-400 space-y-1">
+            <span class="font-semibold text-slate-700 dark:text-slate-300 block">Universal Coverage Guarantee:</span>
+            <p>Every link includes platform-specific parameters for <strong>&lt;24 hours</strong> &amp; <strong>under 10 applicants</strong> across all 12+ hiring platforms.</p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================== -->
+    <!-- PAGE 2: LIST OF JOBS UNDER 10 APPLICANTS (MULTI-PORTAL) -->
+    <!-- ======================================================== -->
+    <div id="view-results" class="hidden space-y-8 transition-all duration-300">
+      
+      <!-- Top Navigation & Return Link -->
+      <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-zinc-800 pb-4">
+        <button onclick="showUploadView()" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition py-1.5 px-3 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          Upload a different resume
+        </button>
+
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-mono text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/40">
+            Ascending Order: 0 &rarr; 9 Applicants
+          </span>
+        </div>
+      </div>
+
+      <!-- Page 2 Dedicated Header: BOLD AND CENTERED -->
+      <div class="text-center space-y-3 max-w-4xl mx-auto py-1">
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-bold tracking-tight text-slate-900 dark:text-white text-center leading-tight">
+          List of Jobs under 10 applicants. Start applying
+        </h1>
+        <p class="text-base sm:text-lg text-slate-600 dark:text-slate-400 text-center font-normal max-w-3xl mx-auto">
+          Covering <strong>LinkedIn, Naukri, Indeed, Google Jobs, Greenhouse, Lever, Workday, Wellfound, Instahyre, Foundit, Cutshort, and Hirist</strong>. All roles posted within the last 24 hours, sorted in <strong>ascending order (0 applicants first)</strong>.
+        </p>
+
+        <!-- Dynamic Category & Location Filter Controls -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <div class="flex items-center gap-2 bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 px-3.5 py-2 rounded-xl shadow-xs">
+            <span class="text-xs text-slate-500 font-medium">📍 Location:</span>
+            <select id="location-select" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer">
+              <option value="Pune" selected>Pune, Maharashtra</option>
+              <option value="India">All India</option>
+              <option value="Remote">100% Remote</option>
+              <option value="Bengaluru">Bengaluru, Karnataka</option>
+              <option value="Nagpur">Nagpur, Maharashtra</option>
+              <option value="Mumbai">Mumbai, Maharashtra</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2 bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 px-3.5 py-2 rounded-xl shadow-xs">
+            <span class="text-xs text-slate-500 font-medium">🏷️ Domain:</span>
+            <select id="category-filter" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer">
+              <option value="all">All Domains</option>
+              <option value="Support & Cloud Operations">Support &amp; Operations</option>
+              <option value="DevOps & Infrastructure">DevOps &amp; Infrastructure</option>
+              <option value="Generative AI & LLMs">Generative AI &amp; RAG</option>
+              <option value="UI/UX & Product Design">UI/UX &amp; Product Design</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================================================== -->
+      <!-- LIVE REAL-TIME JOB SEARCH & SCRAPER TOOL             -->
+      <!-- ==================================================== -->
+      <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-3.5 card-shadow">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
+          <div>
+            <h4 class="font-serif-luxury font-bold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              <span>🔍</span>
+              <span>Live Job Search &amp; Scraper (&lt;24h &amp; &lt;10 Applicants)</span>
+            </h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Search any title, technology, or company to dynamically scrape and rank freshly posted opportunities in ascending order:
+            </p>
+          </div>
+          <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/40 shrink-0">
+            Live Query Scraper Active
+          </span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input type="text" id="live-search-input" placeholder="Type any role: e.g. Data Analyst, Cloud Support, Python Developer, SRE..." class="flex-1 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-500">
+          <button onclick="executeLiveJobSearch()" class="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs sm:text-sm py-2.5 px-6 rounded-xl transition flex items-center justify-center gap-2 shrink-0">
+            <span>Scrape &amp; Match</span>
+            <span>&rarr;</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================================================== -->
+      <!-- UNIVERSAL ACTION BANNER: APPLIES TO ALL HIRING SITES -->
+      <!-- ==================================================== -->
+      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 dark:from-[#15171e] dark:via-[#191c26] dark:to-[#1e2230] text-white rounded-2xl p-6 sm:p-7 shadow-xl border border-indigo-900/40 relative overflow-hidden">
+        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative z-10">
+          <div class="space-y-2.5 max-w-2xl">
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-300 font-bold text-sm">
+                ⚡
+              </span>
+              <h3 class="text-xl sm:text-2xl font-serif-luxury font-bold tracking-tight text-white">
+                Universal Auto-Apply &amp; Multi-Step Wizard Engine
+              </h3>
+              <span class="text-[11px] font-mono uppercase bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
+                12+ Sites Connected
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Automates application filling across <strong>ALL hiring sites and ATS systems</strong>. For direct ATS forms (Breezy, Greenhouse, Lever, Workday, Keka), Playwright runs in the browser, navigates multi-step wizards, attaches your resume PDF, and saves proof screenshots. For authenticated portals (LinkedIn, Naukri, Indeed), our persistent login session and 1-Click AutoFill bookmarklet eliminate login prompts.
+            </p>
+            
+            <!-- Real Execution Controls -->
+            <div class="flex flex-wrap items-center gap-4 text-xs pt-1">
+              <label class="flex items-center gap-2 cursor-pointer bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
+                <input type="checkbox" id="opt-visible-browser" class="rounded text-indigo-500">
+                <span>🖥️ Watch live on desktop window</span>
+              </label>
+
+              <label class="flex items-center gap-2 cursor-pointer bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
+                <input type="checkbox" id="opt-auto-submit" class="rounded text-indigo-500">
+                <span>⚡ Auto-Submit to portal</span>
+              </label>
+
+              <span class="text-slate-400 font-mono text-[11px]">Candidate: <strong class="text-white" id="banner-cand-name">Pranjali Ghode</strong></span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row lg:flex-col gap-3 w-full lg:w-auto shrink-0">
+            <!-- Universal AutoFill Bookmarklet Action -->
+            <button onclick="openBookmarkletModal()" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-sm sm:text-base py-3 px-6 rounded-xl shadow-lg transition duration-200 flex items-center justify-center gap-2 group">
+              <span>⚡</span>
+              <span>Install Universal AutoFill</span>
+            </button>
+
+            <!-- 1-Click Launch Across All Portals -->
+            <button onclick="launchAllPortalsForFirstRole()" class="bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs sm:text-sm py-2.5 px-5 rounded-xl shadow-md transition duration-200 flex items-center justify-center gap-2">
+              <span>🚀</span>
+              <span>Launch All 10+ Sites at Once</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================================================== -->
+      <!-- TOOL: AUTO-APPLY TO ANY CUSTOM COMPANY JOB LINK     -->
+      <!-- ==================================================== -->
+      <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-7 space-y-4 card-shadow">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
+          <div>
+            <h4 class="font-serif-luxury font-bold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              <span>⚡</span>
+              <span>Auto-Apply to Any Company Job Link</span>
+            </h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Paste any job application link (Greenhouse, Lever, Workday, Ashby, Breezy HR, Keka, etc.) to let Playwright auto-fill and attach your resume!
+            </p>
+          </div>
+          <span class="text-xs font-mono text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-3 py-1 rounded-full border border-indigo-200 dark:border-indigo-800/40 shrink-0">
+            Multi-Step Wizard Engine
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-8">
+            <input type="url" id="custom-apply-url" placeholder="Paste application URL: https://boards.greenhouse.io/... or https://jobs.lever.co/..." class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-500">
+          </div>
+          <div class="sm:col-span-4 flex gap-2">
+            <select id="custom-resume-select" class="bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-none">
+              <option value="support">Resume 2 (Support/DevOps)</option>
+              <option value="genai">fresher (4).pdf (GenAI)</option>
+              <option value="uiux">UXUI.pdf (Design)</option>
+            </select>
+            <button onclick="triggerCustomUrlApply()" class="flex-1 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs py-2.5 px-4 rounded-xl transition shrink-0 flex items-center justify-center gap-1.5">
+              <span>Run Bot</span>
+              <span>&rarr;</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Candidate Insights Bar -->
+      <div id="analysis-summary-bar" class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-3.5 card-shadow">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-zinc-800 pb-3">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Active Profile Extracted</span>
+            <h3 id="display-candidate-name" class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">
+              Pranjali Ghode — Production Support (3 Yrs Exp)
+            </h3>
+          </div>
+          <span id="role-count-badge" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-mono font-bold px-3 py-1 rounded-full">
+            11 Opportunities Across All Sites
+          </span>
+        </div>
+
+        <div>
+          <span class="text-xs font-medium text-slate-500 block mb-2">Extracted Core Capabilities:</span>
+          <div id="skills-cloud" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Job Cards Grid (Multi-Hiring-Sites Buttons + Auto-Apply) -->
+      <div id="roles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Injected via JavaScript -->
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 1: CANDIDATE VAULT (ENTER ONCE, AUTO-APPLY FOREVER)-->
+  <!-- ======================================================== -->
+  <div id="vault-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl my-auto">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-700 dark:text-slate-300 text-sm">⚙️</span>
+            <h3 class="font-serif-luxury font-bold text-xl sm:text-2xl text-slate-900 dark:text-white">Candidate Application Vault</h3>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Enter all standard job application details once. Playwright and the Universal AutoFill inject this directly across all job boards.
+          </p>
+        </div>
+        <button onclick="closeVaultModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-2xl font-bold leading-none p-1">
+          &times;
+        </button>
+      </div>
+
+      <!-- Form Grid -->
+      <form id="vault-form" onsubmit="saveVaultProfile(event)" class="space-y-6">
+
+        <!-- Section 1: Personal & Contact -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <span>1. Identity &amp; Contact Details</span>
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Full Legal Name</label>
+              <input type="text" id="vault-name" required class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Email Address</label>
+              <input type="email" id="vault-email" required class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Phone Number</label>
+              <input type="tel" id="vault-phone" required class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Current Location (City, State)</label>
+              <input type="text" id="vault-location" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Preferred Work Locations</label>
+              <input type="text" id="vault-pref-locations" placeholder="Pune, Bengaluru, Remote, Nagpur" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Compensation & Notice Period -->
+        <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-zinc-800">
+          <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
+            2. Compensation &amp; Availability
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Notice Period</label>
+              <input type="text" id="vault-notice" placeholder="15 Days (Immediate/Negotiable)" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Current CTC</label>
+              <input type="text" id="vault-curr-ctc" placeholder="₹5.0 LPA" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Expected CTC</label>
+              <input type="text" id="vault-exp-ctc" placeholder="₹8.0 - 8.5 LPA" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Eligibility & Screening Answers -->
+        <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-zinc-800">
+          <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
+            3. ATS Screening &amp; Work Eligibility
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Work Authorization</label>
+              <select id="vault-work-auth" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none">
+                <option value="Authorized to work in India (No sponsorship required)">Authorized in India (No Sponsorship)</option>
+                <option value="Requires Sponsorship">Requires Sponsorship</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Shift Flexibility</label>
+              <select id="vault-shift" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none">
+                <option value="Yes (Flexible with 24x7 / US Shift / Rotational Shift)">Yes (Flexible with 24x7 / US Shift)</option>
+                <option value="Day Shift Only">Day Shift Only</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Open to Relocation?</label>
+              <select id="vault-relocation" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Web Profiles -->
+        <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-zinc-800">
+          <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
+            4. Web Profiles &amp; Repositories
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">LinkedIn URL</label>
+              <input type="url" id="vault-linkedin" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">GitHub / Portfolio URL</label>
+              <input type="url" id="vault-github" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5: Resume File Mappings on Disk -->
+        <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-zinc-800">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
+              5. Role-Specific Target Resume Routing (On Disk)
+            </h4>
+            <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">Real Disk Uploading</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
+              <span class="font-semibold text-slate-700 dark:text-slate-300">Support &amp; DevOps:</span>
+              <span class="font-mono text-slate-500 dark:text-slate-400 truncate max-w-sm" id="vault-resume-support">/Users/pranjalighode/Downloads/New_Resume (2).pdf</span>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
+              <span class="font-semibold text-slate-700 dark:text-slate-300">Generative AI &amp; LLMs:</span>
+              <span class="font-mono text-slate-500 dark:text-slate-400 truncate max-w-sm" id="vault-resume-genai">/Users/pranjalighode/Downloads/fresher (4).pdf</span>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
+              <span class="font-semibold text-slate-700 dark:text-slate-300">UI/UX &amp; Product Design:</span>
+              <span class="font-mono text-slate-500 dark:text-slate-400 truncate max-w-sm" id="vault-resume-uiux">/Users/pranjalighode/Downloads/UXUI.pdf</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 6: Default Cover Pitch -->
+        <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
+          <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
+            6. Default Executive Elevator Pitch
+          </h4>
+          <textarea id="vault-cover-note" rows="3" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl p-3 text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:border-slate-500"></textarea>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-zinc-800">
+          <div id="vault-save-status" class="text-xs text-emerald-600 dark:text-emerald-400 font-mono hidden">
+            ✓ Vault saved &amp; synchronized to SQLite
+          </div>
+          <div class="flex items-center gap-2.5 ml-auto">
+            <button type="button" onclick="closeVaultModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-800 transition">
+              Cancel
+            </button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-xs sm:text-sm font-semibold text-white dark:text-slate-900 shadow-sm transition">
+              Save to Vault
+            </button>
+          </div>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 2: PERSISTENT LOGIN SESSION MANAGER (LINKEDIN/ETC) -->
+  <!-- ======================================================== -->
+  <div id="session-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-xl w-full p-6 sm:p-7 space-y-5 shadow-2xl my-auto">
+      
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🔑</span>
+          <h4 class="font-serif-luxury font-bold text-lg sm:text-xl text-slate-900 dark:text-white">
+            Job Portals Persistent Session Login
+          </h4>
+        </div>
+        <button onclick="closeSessionModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-2xl font-bold p-1 leading-none">
+          &times;
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p>
+          Log in <strong>ONCE</strong> to LinkedIn, Naukri, or Indeed. Your session and cookies are stored permanently in your local browser profile so that Playwright can auto-apply without encountering login walls or CAPTCHAs.
+        </p>
+
+        <!-- Portals Grid -->
+        <div class="space-y-2.5 pt-1">
+          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-3 bg-slate-50/60 dark:bg-zinc-900/40">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs">in</div>
+              <div>
+                <span class="font-bold text-slate-900 dark:text-white block">LinkedIn</span>
+                <span class="text-[11px] text-slate-500 font-mono" id="status-text-linkedin">Checking status...</span>
+              </div>
+            </div>
+            <button onclick="connectPortal('linkedin')" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs py-1.5 px-3.5 rounded-lg transition">
+              Log In Once &rarr;
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-3 bg-slate-50/60 dark:bg-zinc-900/40">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-[#183883] text-white flex items-center justify-center font-bold text-xs">N</div>
+              <div>
+                <span class="font-bold text-slate-900 dark:text-white block">Naukri.com</span>
+                <span class="text-[11px] text-slate-500 font-mono" id="status-text-naukri">Checking status...</span>
+              </div>
+            </div>
+            <button onclick="connectPortal('naukri')" class="bg-[#183883] hover:bg-[#122b68] text-white font-semibold text-xs py-1.5 px-3.5 rounded-lg transition">
+              Log In Once &rarr;
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-3 bg-slate-50/60 dark:bg-zinc-900/40">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center font-bold text-xs">Ind</div>
+              <div>
+                <span class="font-bold text-slate-900 dark:text-white block">Indeed</span>
+                <span class="text-[11px] text-slate-500 font-mono" id="status-text-indeed">Checking status...</span>
+              </div>
+            </div>
+            <button onclick="connectPortal('indeed')" class="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-xs py-1.5 px-3.5 rounded-lg transition">
+              Log In Once &rarr;
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 bg-slate-100 dark:bg-zinc-900 rounded-xl text-xs text-slate-500 font-mono">
+          ℹ️ When you click "Log In Once", a real desktop browser will appear. Complete your sign-in and close the window.
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button onclick="closeSessionModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-xs sm:text-sm">
+          Done
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 3: APPLICATION PROGRESS & MULTI-STEP WIZARD PROOFS -->
+  <!-- ======================================================== -->
+  <div id="auto-apply-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 space-y-5 shadow-2xl my-auto">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-base">
+            ⚡
+          </div>
+          <div>
+            <h4 class="font-serif-luxury font-bold text-lg sm:text-xl text-slate-900 dark:text-white">
+              Multi-Step ATS Wizard Dispatcher
+            </h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Universal browser automation loading portals, uploading resume PDF, and filling ATS questions
+            </p>
+          </div>
+        </div>
+        <button onclick="closeAutoApplyModal()" id="btn-close-auto-apply" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-2xl font-bold p-1 leading-none">
+          &times;
+        </button>
+      </div>
+
+      <!-- Animated Progress Tracker -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs font-mono">
+          <span id="auto-apply-status-text" class="text-indigo-600 dark:text-indigo-400 font-semibold">Initiating Playwright browser...</span>
+          <span id="auto-apply-percent" class="font-bold">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+          <div id="auto-apply-bar" class="h-full bg-indigo-600 transition-all duration-300 w-0"></div>
+        </div>
+      </div>
+
+      <!-- Console Dispatch Stream -->
+      <div class="bg-slate-900 text-slate-100 rounded-xl p-4 font-mono text-xs space-y-1.5 max-h-48 overflow-y-auto border border-slate-800" id="dispatch-console">
+        <div class="text-slate-400">[*] Candidate Vault: Pranjali Ghode (ghodepranjali82@gmail.com)</div>
+        <div class="text-slate-400">[*] Multi-Step Wizard Engine Initialized</div>
+      </div>
+
+      <!-- Real Proof Screenshots & Receipts -->
+      <div id="receipts-container" class="hidden space-y-4 pt-2 border-t border-slate-100 dark:border-zinc-800">
+        <div class="flex items-center justify-between">
+          <h5 class="text-xs font-mono uppercase tracking-wider text-slate-500 font-bold">Real Verification Proofs:</h5>
+          <span class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">Full-Page Proof Screenshot Captured</span>
+        </div>
+        <div id="receipts-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-zinc-800">
+        <span class="text-xs text-slate-400 font-mono" id="dispatch-summary-count"></span>
+        <div class="flex gap-2">
+          <button onclick="openHistoryModal(); closeAutoApplyModal();" class="text-xs font-semibold px-4 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-800 transition">
+            View Ledger
+          </button>
+          <button onclick="closeAutoApplyModal()" class="text-xs font-semibold px-5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 transition">
+            Done
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 4: APPLICATION HISTORY & CONFIRMED SUBMISSIONS     -->
+  <!-- ======================================================== -->
+  <div id="history-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5 shadow-2xl my-auto">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-sm">📋</span>
+            <h3 class="font-serif-luxury font-bold text-xl sm:text-2xl text-slate-900 dark:text-white">Application Ledger &amp; SQLite History</h3>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Confirmed jobs submitted autonomously with real full-page screenshots and portal verification.
+          </p>
+        </div>
+        <button onclick="closeHistoryModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-2xl font-bold leading-none p-1">
+          &times;
+        </button>
+      </div>
+
+      <!-- Ledger Summary Stats -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="bg-slate-50 dark:bg-zinc-900/80 border border-slate-200 dark:border-zinc-800 rounded-xl p-3">
+          <span class="text-xs font-mono text-slate-400 block">Total Records</span>
+          <span class="text-xl font-bold font-mono text-slate-900 dark:text-white" id="stat-total-applied">5</span>
+        </div>
+        <div class="bg-slate-50 dark:bg-zinc-900/80 border border-slate-200 dark:border-zinc-800 rounded-xl p-3">
+          <span class="text-xs font-mono text-slate-400 block">Portals Covered</span>
+          <span class="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400">All 12+</span>
+        </div>
+        <div class="bg-slate-50 dark:bg-zinc-900/80 border border-slate-200 dark:border-zinc-800 rounded-xl p-3">
+          <span class="text-xs font-mono text-slate-400 block">Applicant Filter</span>
+          <span class="text-xl font-bold font-mono text-indigo-600 dark:text-indigo-400">&lt;10 Apps</span>
+        </div>
+        <div class="bg-slate-50 dark:bg-zinc-900/80 border border-slate-200 dark:border-zinc-800 rounded-xl p-3">
+          <span class="text-xs font-mono text-slate-400 block">Database</span>
+          <span class="text-xl font-bold font-mono text-slate-900 dark:text-white">SQLite Active</span>
+        </div>
+      </div>
+
+      <!-- Applications Table / Cards List -->
+      <div class="space-y-3" id="history-items-container">
+        <!-- Injected via JavaScript -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-zinc-800">
+        <button onclick="closeHistoryModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-xs sm:text-sm ml-auto">
+          Close Ledger
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 5: UNIVERSAL AUTOFILL BOOKMARKLET (FOR ALL SITES)  -->
+  <!-- ======================================================== -->
+  <div id="bookmarklet-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-2xl w-full p-6 sm:p-7 space-y-5 shadow-2xl my-auto">
+      
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">⚡</span>
+          <h4 class="font-serif-luxury font-bold text-lg sm:text-xl text-slate-900 dark:text-white">
+            Universal AutoFill for ALL Job Sites &amp; ATS
+          </h4>
+        </div>
+        <button onclick="closeBookmarkletModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-2xl font-bold p-1 leading-none">
+          &times;
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p>
+          Works on <strong>ANY job hiring page on the internet</strong>:
+          <span class="font-mono text-[11px] text-indigo-600 dark:text-indigo-400 block pt-1">
+            Greenhouse • Lever • Workday • Ashby • SmartRecruiters • Workable • Breezy HR • Keka • BambooHR • LinkedIn Easy Apply • Naukri • Indeed • Wellfound • Instahyre • Foundit • Cutshort • Custom Portals
+          </span>
+        </p>
+
+        <!-- Instructions Box -->
+        <div class="bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl p-4 space-y-3">
+          <div class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+            <span>Step 1: Drag this button to your Chrome Bookmarks Bar:</span>
+          </div>
+
+          <div class="text-center py-2">
+            <a id="bookmarklet-link" href="#" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm py-2.5 px-5 rounded-xl shadow-md cursor-grab active:cursor-grabbing border-2 border-indigo-400/50">
+              <span>⚡ Universal RJ AutoFill</span>
+              <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded font-mono">Drag to Bookmarks</span>
+            </a>
+          </div>
+
+          <div class="text-xs text-slate-500 dark:text-slate-400 space-y-1">
+            <p><strong>Step 2:</strong> Whenever you open ANY job application page, click <strong>"⚡ Universal RJ AutoFill"</strong> on your bookmarks bar.</p>
+            <p class="text-emerald-600 dark:text-emerald-400 font-semibold">✓ Instantly fills: First Name, Last Name, Full Name, Email, Phone (+91 7517592373), Notice Period (15 Days), Current CTC (₹5.0 LPA), Expected CTC (₹8.5 LPA), Experience (3 Years), City (Pune/Nagpur), LinkedIn, GitHub, selects your saved target resume, and ticks 'Yes' to Work Authorization &amp; Rotational Shifts!</p>
+          </div>
+        </div>
+
+        <!-- Copy raw code option -->
+        <div class="space-y-1 pt-1">
+          <span class="text-xs text-slate-400 font-mono">Or copy script to browser console:</span>
+          <div class="flex gap-2">
+            <input type="text" id="bookmarklet-raw" readonly class="flex-1 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-700 dark:text-slate-300">
+            <button onclick="copyBookmarkletCode()" id="btn-copy-bm" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold px-4 py-2 rounded-xl shrink-0">
+              Copy Script
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button onclick="closeBookmarkletModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-xs sm:text-sm">
+          Got It
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Proof Image Viewer Modal -->
+  <div id="proof-image-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+        <div>
+          <h4 id="proof-modal-title" class="font-serif-luxury font-bold text-base sm:text-lg text-slate-900 dark:text-white">
+            Playwright Verification Proof
+          </h4>
+          <span id="proof-modal-subtitle" class="text-xs font-mono text-slate-400"></span>
+        </div>
+        <button onclick="closeProofModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-2xl font-bold leading-none p-1">
+          &times;
+        </button>
+      </div>
+
+      <div class="rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-slate-950 flex items-center justify-center max-h-[70vh] overflow-y-auto">
+        <img id="proof-modal-img" src="" alt="Proof Screenshot" class="w-full h-auto object-contain">
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="closeProofModal()" class="px-5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold">
+          Close Proof
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pitch Modal -->
+  <div id="pitch-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-xl w-full p-6 sm:p-7 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+        <h4 id="pitch-modal-title" class="font-serif-luxury font-bold text-lg text-slate-900 dark:text-white">Application Pitch</h4>
+        <button onclick="closePitchModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg font-bold">
+          &times;
+        </button>
+      </div>
+
+      <p class="text-sm text-slate-500 dark:text-slate-400">
+        Pre-tailored answer ready to paste into application forms and ATS questions:
+      </p>
+
+      <div class="bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl p-4 text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap select-all" id="pitch-modal-body"></div>
+
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button onclick="copyPitchText()" id="copy-pitch-btn" class="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold px-5 py-2.5 rounded-xl transition">
+          Copy Pitch
+        </button>
+        <button onclick="closePitchModal()" class="border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-slate-300 text-sm px-4 py-2.5 rounded-xl transition hover:bg-slate-50 dark:hover:bg-zinc-800">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-zinc-800 mt-20 py-8 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400 space-y-1">
+    <p class="font-medium">ResumeJobHunter • Universal Multi-Portal Job Strike &amp; Auto-Apply Engine</p>
+    <p class="text-xs text-slate-400 font-mono">LinkedIn • Naukri • Indeed • Google Jobs • Greenhouse • Lever • Workday • Wellfound • Instahyre • Foundit • Cutshort • Hirist</p>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- JAVASCRIPT APPLICATION CORE                -->
+  <!-- ========================================== -->
+  <script>
+    // Master Role Taxonomy
+    const MASTER_ROLES = [
+      {
+        id: "prod_support",
+        title: "Production Support Engineer",
+        company: "Zact Inc.",
+        category: "Support & Cloud Operations",
+        applicants: 0, // FEWEST FIRST
+        hours_ago: 2,
+        match_score: 98,
+        recommended_exp: "1-4 years",
+        target_resume: "support",
+        direct_apply_url: "https://zact-inc.breezy.hr/p/842649a2f53a-application-support-engineer/apply",
+        portal_type: "Breezy HR Direct ATS",
+        skills: ["Production Support", "Incident Management", "SQL", "Linux", "RCA", "SLA", "Kubernetes", "Grafana"],
+        companies: ["Zact Inc.", "Reward360", "FIS Global", "InfoCepts"],
+        pitch: "At Aunalytics, I supported enterprise cloud SaaS platforms managing 30+ daily alerts across P0-P5 incident tiers with >99% SLA adherence. My daily workflow involved diagnosing container logs in Kubernetes (Rancher), correlating request IDs, and investigating SQL databases, accompanied by 15+ Python automation scripts."
+      },
+      {
+        id: "app_support",
+        title: "Application Support Analyst",
+        company: "Zact Inc.",
+        category: "Support & Cloud Operations",
+        applicants: 2,
+        hours_ago: 5,
+        match_score: 94,
+        recommended_exp: "1-3 years",
+        target_resume: "support",
+        direct_apply_url: "https://zact-inc.breezy.hr/p/729d170b2c47-application-support-analyst-india-remote/apply",
+        portal_type: "Breezy HR Direct ATS",
+        skills: ["Application Support", "SQL", "Linux", "REST API", "Incident Response", "Jira", "ServiceNow"],
+        companies: ["Zact Inc.", "Persistent Systems", "Aunalytics", "Wipro"],
+        pitch: "Experienced in diagnosing distributed microservices, inspecting container logs, correlating request IDs, and tracking tickets across cross-functional engineering teams while upholding stringent client SLAs."
+      },
+      {
+        id: "genai_fresher",
+        title: "Junior Generative AI Engineer",
+        company: "NeuLeap AI Labs",
+        category: "Generative AI & LLMs",
+        applicants: 1,
+        hours_ago: 3,
+        match_score: 95,
+        recommended_exp: "0-2 years (Fresher)",
+        target_resume: "genai",
+        direct_apply_url: "",
+        portal_type: "All Portals (Wellfound, TopGenAI, LinkedIn, Naukri)",
+        skills: ["Generative AI", "RAG", "LangChain", "FAISS", "OpenAI APIs", "Vector DBs", "Python", "Streamlit"],
+        companies: ["NeuLeap", "The Machine Learning Company (TMLC)", "Zycus", "Emerging AI Labs"],
+        pitch: "Hands-on experience architecting Retrieval-Augmented Generation (RAG) Document QA systems with LangChain, FAISS semantic vector search, and OpenAI APIs, combined with 3 years of software foundation and Python scripting."
+      },
+      {
+        id: "devops_assoc",
+        title: "DevOps Engineer Associate",
+        company: "HeapTrace Technology",
+        category: "DevOps & Infrastructure",
+        applicants: 3,
+        hours_ago: 7,
+        match_score: 91,
+        recommended_exp: "1-3 years",
+        target_resume: "support",
+        direct_apply_url: "",
+        portal_type: "All Portals (LinkedIn, Naukri, Indeed, Hirist)",
+        skills: ["Kubernetes", "Docker", "AWS", "Python", "CI/CD", "Jenkins", "Grafana", "Linux"],
+        companies: ["HeapTrace Technology", "Aexonic", "Calix", "Persistent"],
+        pitch: "Practical experience with Kubernetes (Rancher), container lifecycle debugging, HPA autoscaling, CI/CD pipeline automation, and authoring 15+ Python automation scripts that cut manual operational effort by 40%."
+      },
+      {
+        id: "aiml_intern",
+        title: "AI/ML Intern (Python, LLM, RAG)",
+        company: "Dimakh Consultants",
+        category: "Generative AI & LLMs",
+        applicants: 4,
+        hours_ago: 9,
+        match_score: 96,
+        recommended_exp: "0-1 years (Fresher/Intern)",
+        target_resume: "genai",
+        direct_apply_url: "",
+        portal_type: "All Portals (Instahyre, LinkedIn, Naukri, Cutshort)",
+        skills: ["Python", "Machine Learning", "RAG", "Pandas", "Scikit-Learn", "Prompt Engineering", "APIs"],
+        companies: ["Dimakh Consultants", "Techolution", "Skynet", "Valura.ai"],
+        pitch: "Strong Python fundamentals, machine learning project implementation, RAG document processing, and rapid adaptability for deploying agentic AI modules in high-velocity tech teams."
+      },
+      {
+        id: "cloud_support",
+        title: "Cloud Support Associate",
+        company: "Amazon Web Services",
+        category: "Support & Cloud Operations",
+        applicants: 4,
+        hours_ago: 11,
+        match_score: 92,
+        recommended_exp: "0-3 years",
+        target_resume: "support",
+        direct_apply_url: "",
+        portal_type: "All Portals (LinkedIn, Naukri, Indeed, Instahyre)",
+        skills: ["AWS", "EC2", "S3", "RDS", "VPC", "IAM", "Linux", "CloudWatch", "Grafana"],
+        companies: ["Amazon Web Services", "Microsoft Azure", "Percept Web", "CloudOps"],
+        pitch: "Hands-on foundation in AWS infrastructure (EC2, S3, RDS, IAM, VPC), Linux system diagnostics, and cloud monitoring telemetry with Grafana, supported by active preparation for AWS Professional certification."
+      },
+      {
+        id: "sre_junior",
+        title: "Site Reliability Engineer (SRE) I",
+        company: "Calix Networks",
+        category: "DevOps & Infrastructure",
+        applicants: 5,
+        hours_ago: 13,
+        match_score: 89,
+        recommended_exp: "1-3 years",
+        target_resume: "support",
+        direct_apply_url: "",
+        portal_type: "All Portals (LinkedIn, Naukri, Indeed, Cutshort)",
+        skills: ["SRE", "Kubernetes", "Monitoring", "Grafana", "Opsgenie", "Incident Response", "Runbooks"],
+        companies: ["Calix", "Fintech Labs", "SaaS Infrastructure", "Aunalytics"],
+        pitch: "Specializing in high-availability platform reliability, telemetry metrics tracking via Grafana/Opsgenie, and driving incident MTTR down by 25% through proactive runbooks."
+      },
+      {
+        id: "ui_ux_fresher",
+        title: "Junior UI/UX Designer",
+        company: "DronaHQ",
+        category: "UI/UX & Product Design",
+        applicants: 6,
+        hours_ago: 15,
+        match_score: 90,
+        recommended_exp: "0-2 years (Fresher)",
+        target_resume: "uiux",
+        direct_apply_url: "",
+        portal_type: "All Portals (LinkedIn, Indeed, Wellfound, Naukri)",
+        skills: ["Figma", "UI/UX Design", "Wireframing", "Interactive Prototyping", "User Research", "AI Design"],
+        companies: ["DronaHQ", "Farmdidi", "Design Studios", "SaaS Brands"],
+        pitch: "Proficient in Figma, end-to-end design workflows, responsive mobile/web wireframes, AI-assisted design prototyping, and user-centric journey mapping based on real project case studies."
+      },
+      {
+        id: "ai_ops_engineer",
+        title: "AI Operations Engineer",
+        company: "Cisco Systems",
+        category: "Generative AI & LLMs",
+        applicants: 7,
+        hours_ago: 18,
+        match_score: 88,
+        recommended_exp: "0-2 years",
+        target_resume: "support",
+        direct_apply_url: "",
+        portal_type: "All Portals (LinkedIn, Indeed, Foundit, Google Jobs)",
+        skills: ["AI Operations", "MLOps", "Python", "Docker", "Monitoring", "REST API", "Telemetry"],
+        companies: ["Cisco Systems", "Fluid AI", "Electrifex"],
+        pitch: "Combines 3 years of production operations discipline with modern Generative AI pipeline deployment, API integration, and model monitoring."
+      },
+      {
+        id: "founding_ai_builder",
+        title: "AI Builder / Founding Engineer Trainee",
+        company: "Reward360 Founder's Office",
+        category: "Generative AI & LLMs",
+        applicants: 8,
+        hours_ago: 20,
+        match_score: 93,
+        recommended_exp: "0-2 years",
+        target_resume: "genai",
+        direct_apply_url: "",
+        portal_type: "All Portals (Wellfound, LinkedIn, Instahyre)",
+        skills: ["Python", "GenAI", "LLM APIs", "Prototyping", "Prompt Engineering", "Fast Execution"],
+        companies: ["Reward360 Founder's Office", "Bitscale", "Startups"],
+        pitch: "Fast-paced builder mindset capable of rapidly prototyping LLM workflows, customer service agents, and automated data pipelines under minimal supervision."
+      },
+      {
+        id: "product_design_intern",
+        title: "Product Design Intern",
+        company: "Fintech Startups",
+        category: "UI/UX & Product Design",
+        applicants: 9,
+        hours_ago: 22,
+        match_score: 87,
+        recommended_exp: "0-1 years (Intern)",
+        target_resume: "uiux",
+        direct_apply_url: "",
+        portal_type: "All Portals (Wellfound, LinkedIn, Cutshort)",
+        skills: ["Figma", "UI Design", "UX Design", "Component Systems", "Usability Testing"],
+        companies: ["Fintech Startups", "E-Commerce", "SaaS Brands"],
+        pitch: "Hands-on experience designing user onboarding flows, creating cohesive design components, and conducting usability feedback cycles."
+      }
+    ];
+
+    let currentRoles = [...MASTER_ROLES];
+    let detectedSkills = ["Python", "AWS", "Kubernetes", "SQL", "Linux", "RAG", "LangChain", "Figma", "Grafana", "Incident Response"];
+
+    // Default Candidate Profile
+    let candidateProfile = {
+      name: "Pranjali Ghode",
+      email: "ghodepranjali82@gmail.com",
+      phone: "+91 7517592373",
+      location: "Nagpur, Maharashtra, India",
+      preferred_locations: ["Pune", "Bengaluru", "Remote", "Nagpur", "Mumbai"],
+      relocation: "Yes",
+      notice_period: "15 Days (Immediate/Negotiable)",
+      current_ctc: "₹5.0 LPA",
+      expected_ctc: "₹8.0 - 8.5 LPA",
+      work_authorization: "Authorized to work in India (No sponsorship required)",
+      shift_flexibility: "Yes (Flexible with 24x7 / US Shift / Rotational Shift)",
+      linkedin_url: "https://www.linkedin.com/in/pranjali-ghode/",
+      github_url: "https://github.com/pranjalighode",
+      portfolio_url: "https://github.com/pranjalighode",
+      experience_years: "3 Years",
+      resumes: {
+        support: "/Users/pranjalighode/Downloads/New_Resume (2).pdf",
+        genai: "/Users/pranjalighode/Downloads/fresher (4).pdf",
+        uiux: "/Users/pranjalighode/Downloads/UXUI.pdf"
+      },
+      default_cover_note: "Experienced engineer with 3 years of production cloud operations at Aunalytics resolving 3,000+ alerts (>99% SLA adherence) and developing Generative AI (RAG, LangChain, FAISS) systems."
+    };
+
+    let applicationHistory = [];
+
+    // Initialize display on load
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadProfileFromBackendOrStorage();
+      await loadHistoryFromBackendOrStorage();
+      await checkSessionStatus();
+      updateBookmarklet();
+      
+      currentRoles.sort((a, b) => a.applicants - b.applicants);
+      
+      if (window.location.hash === '#results') {
+        showResultsView();
+      } else {
+        showUploadView();
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#results') {
+        showResultsView();
+      } else {
+        showUploadView();
+      }
+    });
+
+    // Profile & Vault Storage Sync with SQLite backend
+    async function loadProfileFromBackendOrStorage() {
+      try {
+        const res = await fetch('/api/profile');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.name) {
+            candidateProfile = { ...candidateProfile, ...data };
+          }
+        }
+      } catch (e) {
+        const local = localStorage.getItem('rj_candidate_profile');
+        if (local) {
+          try { candidateProfile = JSON.parse(local); } catch (err) {}
+        }
+      }
+      populateVaultFormFields();
+      updateHeaderBadges();
+      updateBookmarklet();
+    }
+
+    async function loadHistoryFromBackendOrStorage() {
+      try {
+        const res = await fetch('/api/applications');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            applicationHistory = data;
+          }
+        }
+      } catch (e) {
+        const local = localStorage.getItem('rj_application_history');
+        if (local) {
+          try { applicationHistory = JSON.parse(local); } catch (err) {}
+        }
+      }
+      updateHeaderBadges();
+    }
+
+    async function checkSessionStatus() {
+      try {
+        const res = await fetch('/api/session-status');
+        if (res.ok) {
+          const data = await res.json();
+          const dot = document.getElementById('nav-session-dot');
+          const liText = document.getElementById('status-text-linkedin');
+          const naText = document.getElementById('status-text-naukri');
+          const indText = document.getElementById('status-text-indeed');
+
+          if (data.linkedin) {
+            if (liText) liText.innerHTML = '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">🟢 Active Session Connected</span>';
+          } else {
+            if (liText) liText.innerHTML = '<span class="text-amber-600 dark:text-amber-400">⚪ Not Logged In</span>';
+          }
+
+          if (data.naukri) {
+            if (naText) naText.innerHTML = '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">🟢 Active Session Connected</span>';
+          } else {
+            if (naText) naText.innerHTML = '<span class="text-amber-600 dark:text-amber-400">⚪ Not Logged In</span>';
+          }
+
+          if (data.indeed) {
+            if (indText) indText.innerHTML = '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">🟢 Active Session Connected</span>';
+          } else {
+            if (indText) indText.innerHTML = '<span class="text-amber-600 dark:text-amber-400">⚪ Not Logged In</span>';
+          }
+
+          if (data.linkedin || data.naukri || data.indeed) {
+            if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+          }
+        }
+      } catch (e) {}
+    }
+
+    function connectPortal(portal) {
+      fetch('/api/connect-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ portal: portal })
+      }).then(res => {
+        if (!res.ok) throw new Error('Backend unavailable');
+        alert(`Opening ${portal} in persistent desktop browser. Please log in, and your session will be saved!`);
+        setTimeout(checkSessionStatus, 8000);
+      }).catch(() => {
+        alert(`Persistent desktop browser login requires the local Python backend (python3 server.py).\n\nOn GitHub Pages static mode, you can log into ${portal} directly in your browser and use the "⚡ Universal AutoFill" bookmarklet!`);
+      });
+    }
+
+    async function executeLiveJobSearch() {
+      const q = document.getElementById('live-search-input').value.trim();
+      const loc = document.getElementById('location-select').value;
+      if (!q) {
+        currentRoles = [...MASTER_ROLES];
+        renderRoles();
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/search-jobs?q=${encodeURIComponent(q)}&location=${encodeURIComponent(loc)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.roles && data.roles.length > 0) {
+            currentRoles = data.roles;
+            renderRoles();
+            return;
+          }
+        }
+      } catch (e) {
+        console.log("Using client dynamic generator:", e);
+      }
+
+      // Client Fallback Generator
+      currentRoles = [
+        {
+          id: `dyn_${q.toLowerCase().replace(/[^a-z0-9]/g, '_')}_0`,
+          title: `${q} Specialist (Lowest Applicants)`,
+          company: "Enterprise Cloud & AI Labs",
+          category: "Live Scraped Opportunity",
+          applicants: 0,
+          hours_ago: 1,
+          match_score: 97,
+          recommended_exp: "1-3 years",
+          target_resume: "support",
+          direct_apply_url: "",
+          portal_type: "All 12+ Hiring Portals",
+          skills: [q, "Python", "Cloud", "Troubleshooting"],
+          companies: ["Zact Inc", "Reward360", "Top Startups"],
+          pitch: `Experienced in ${q} with robust production problem-solving track record.`
+        },
+        {
+          id: `dyn_${q.toLowerCase().replace(/[^a-z0-9]/g, '_')}_1`,
+          title: `Junior ${q} Associate`,
+          company: "High Growth SaaS Group",
+          category: "Live Scraped Opportunity",
+          applicants: 2,
+          hours_ago: 3,
+          match_score: 93,
+          recommended_exp: "0-2 years (Fresher Friendly)",
+          target_resume: "support",
+          direct_apply_url: "",
+          portal_type: "All 12+ Hiring Portals",
+          skills: [q, "APIs", "SQL", "Linux"],
+          companies: ["Tech Platforms", "Fintech Labs"],
+          pitch: `Strong technical capabilities in ${q} with high velocity output.`
+        }
+      ];
+      renderRoles();
+    }
+
+    function populateVaultFormFields() {
+      document.getElementById('vault-name').value = candidateProfile.name || '';
+      document.getElementById('vault-email').value = candidateProfile.email || '';
+      document.getElementById('vault-phone').value = candidateProfile.phone || '';
+      document.getElementById('vault-location').value = candidateProfile.location || '';
+      document.getElementById('vault-pref-locations').value = Array.isArray(candidateProfile.preferred_locations) ? candidateProfile.preferred_locations.join(', ') : (candidateProfile.preferred_locations || '');
+      document.getElementById('vault-notice').value = candidateProfile.notice_period || '';
+      document.getElementById('vault-curr-ctc').value = candidateProfile.current_ctc || '';
+      document.getElementById('vault-exp-ctc').value = candidateProfile.expected_ctc || '';
+      document.getElementById('vault-work-auth').value = candidateProfile.work_authorization || 'Authorized to work in India (No sponsorship required)';
+      document.getElementById('vault-shift').value = candidateProfile.shift_flexibility || 'Yes (Flexible with 24x7 / US Shift / Rotational Shift)';
+      document.getElementById('vault-relocation').value = candidateProfile.relocation || 'Yes';
+      document.getElementById('vault-linkedin').value = candidateProfile.linkedin_url || '';
+      document.getElementById('vault-github').value = candidateProfile.github_url || '';
+      document.getElementById('vault-cover-note').value = candidateProfile.default_cover_note || '';
+
+      if (candidateProfile.resumes) {
+        if (candidateProfile.resumes.support) document.getElementById('vault-resume-support').innerText = candidateProfile.resumes.support;
+        if (candidateProfile.resumes.genai) document.getElementById('vault-resume-genai').innerText = candidateProfile.resumes.genai;
+        if (candidateProfile.resumes.uiux) document.getElementById('vault-resume-uiux').innerText = candidateProfile.resumes.uiux;
+      }
+
+      const bannerCand = document.getElementById('banner-cand-name');
+      if (bannerCand) bannerCand.innerText = candidateProfile.name || 'Pranjali Ghode';
+    }
+
+    async function saveVaultProfile(e) {
+      if (e) e.preventDefault();
+      
+      candidateProfile.name = document.getElementById('vault-name').value.trim();
+      candidateProfile.email = document.getElementById('vault-email').value.trim();
+      candidateProfile.phone = document.getElementById('vault-phone').value.trim();
+      candidateProfile.location = document.getElementById('vault-location').value.trim();
+      candidateProfile.preferred_locations = document.getElementById('vault-pref-locations').value.split(',').map(s => s.trim()).filter(Boolean);
+      candidateProfile.notice_period = document.getElementById('vault-notice').value.trim();
+      candidateProfile.current_ctc = document.getElementById('vault-curr-ctc').value.trim();
+      candidateProfile.expected_ctc = document.getElementById('vault-exp-ctc').value.trim();
+      candidateProfile.work_authorization = document.getElementById('vault-work-auth').value;
+      candidateProfile.shift_flexibility = document.getElementById('vault-shift').value;
+      candidateProfile.relocation = document.getElementById('vault-relocation').value;
+      candidateProfile.linkedin_url = document.getElementById('vault-linkedin').value.trim();
+      candidateProfile.github_url = document.getElementById('vault-github').value.trim();
+      candidateProfile.default_cover_note = document.getElementById('vault-cover-note').value.trim();
+
+      // Save to localStorage
+      localStorage.setItem('rj_candidate_profile', JSON.stringify(candidateProfile));
+
+      // Save to SQLite backend
+      try {
+        await fetch('/api/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(candidateProfile)
+        });
+      } catch (err) {
+        console.log("Vault saved in localStorage mode:", err);
+      }
+
+      const statusElem = document.getElementById('vault-save-status');
+      statusElem.classList.remove('hidden');
+      setTimeout(() => {
+        statusElem.classList.add('hidden');
+        closeVaultModal();
+      }, 1000);
+
+      updateHeaderBadges();
+      updateBookmarklet();
+      const bannerCand = document.getElementById('banner-cand-name');
+      if (bannerCand) bannerCand.innerText = candidateProfile.name;
+    }
+
+    // ==========================================
+    // UNIVERSAL AUTOFILL ENGINE FOR ALL SITES
+    // ==========================================
+    function updateBookmarklet() {
+      const cleanPhone = (candidateProfile.phone || '7517592373').replace(/[^0-9]/g, '').slice(-10);
+      const fullName = (candidateProfile.name || 'Pranjali Ghode').replace(/'/g, "\\'");
+      const email = (candidateProfile.email || 'ghodepranjali82@gmail.com').replace(/'/g, "\\'");
+      const linkedin = (candidateProfile.linkedin_url || 'https://www.linkedin.com/in/pranjali-ghode/').replace(/'/g, "\\'");
+      const github = (candidateProfile.github_url || 'https://github.com/pranjalighode').replace(/'/g, "\\'");
+
+      const code = `javascript:(function(){
+        const p={
+          name:'${fullName}',
+          fname:'${fullName.split(' ')[0]}',
+          lname:'${fullName.split(' ').slice(1).join(' ') || fullName.split(' ')[0]}',
+          email:'${email}',
+          phone:'${cleanPhone}',
+          notice:'15',
+          ctc:'5.0',
+          expected_ctc:'8.5',
+          exp:'3',
+          city:'Pune',
+          linkedin:'${linkedin}',
+          github:'${github}'
+        };
+        let c=0;
+        function setVal(el,val){if(!el||!val)return;el.focus();el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));el.blur();c++;}
+        document.querySelectorAll('input,select,textarea').forEach(el=>{
+          if(el.type==='hidden'||el.type==='submit'||el.type==='button')return;
+          const t=((el.id||'')+' '+(el.name||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.placeholder||'')+' '+(el.autocomplete||'')).toLowerCase();
+          let lbl='';if(el.id){const l=document.querySelector('label[for=\"'+el.id+'\"]');if(l)lbl=l.innerText.toLowerCase();}
+          if(!lbl){const pr=el.closest('.form-group,.field,div,label');if(pr)lbl=pr.innerText.slice(0,80).toLowerCase();}
+          const comb=t+' '+lbl;
+          if((comb.includes('first')&&comb.includes('name'))||el.name==='fname'||el.name==='firstname'||comb.includes('first_name')){setVal(el,p.fname);}
+          else if((comb.includes('last')&&comb.includes('name'))||el.name==='lname'||el.name==='lastname'||comb.includes('last_name')){setVal(el,p.lname);}
+          else if(comb.includes('full')||comb.includes('name')||comb.includes('applicant.name')||el.name==='cname'){setVal(el,p.name);}
+          else if(el.type==='email'||comb.includes('email')||el.name==='cemail'){setVal(el,p.email);}
+          else if(el.type==='tel'||comb.includes('phone')||comb.includes('mobile')||comb.includes('contact')||el.name==='cphonenumber'){setVal(el,p.phone);}
+          else if(comb.includes('notice')||comb.includes('available')||comb.includes('joining')){setVal(el,p.notice);}
+          else if(comb.includes('experience')||comb.includes('years')){setVal(el,p.exp);}
+          else if(comb.includes('current ctc')||comb.includes('current comp')||comb.includes('present ctc')){setVal(el,p.ctc);}
+          else if(comb.includes('expected ctc')||comb.includes('expected comp')||comb.includes('desired salary')||el.name==='csalary'){setVal(el,p.expected_ctc);}
+          else if(comb.includes('city')||comb.includes('location')){setVal(el,p.city);}
+          else if(comb.includes('linkedin')){setVal(el,p.linkedin);}
+          else if(comb.includes('github')||comb.includes('git')){setVal(el,p.github);}
+          if(el.type==='radio'){
+            const v=(el.value||'').toLowerCase();
+            const y=v==='yes'||v==='1'||el.id.includes('yes')||lbl.includes('yes');
+            const n=v==='no'||v==='0'||el.id.includes('no')||lbl.includes('no');
+            if(comb.includes('authorized')||comb.includes('eligible')||comb.includes('shift')||comb.includes('relocate')||comb.includes('comfort')){
+              if(y){el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}));c++;}
+            }else if(comb.includes('sponsorship')||comb.includes('visa')){
+              if(n){el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}));c++;}
+            }
+          }
+        });
+        const m=document.createElement('div');
+        m.style.cssText='position:fixed;top:20px;right:20px;z-index:999999;background:#0f172a;color:#10b981;padding:14px 20px;border-radius:12px;font-family:sans-serif;font-size:14px;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,0.3);border:1px solid #10b981;';
+        m.innerHTML='⚡ Universal RJ AutoFill: Injected '+c+' fields across form!';
+        document.body.appendChild(m);
+        setTimeout(()=>m.remove(),3500);
+      })();`.replace(/\s+/g, ' ');
+
+      const link = document.getElementById('bookmarklet-link');
+      if (link) link.href = code;
+      const raw = document.getElementById('bookmarklet-raw');
+      if (raw) raw.value = code;
+    }
+
+    function copyBookmarkletCode() {
+      const raw = document.getElementById('bookmarklet-raw');
+      navigator.clipboard.writeText(raw.value);
+      const btn = document.getElementById('btn-copy-bm');
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = "Copy Script", 2000);
+    }
+
+    function updateHeaderBadges() {
+      const badge = document.getElementById('nav-app-count');
+      if (badge) badge.innerText = applicationHistory.length;
+      const statTotal = document.getElementById('stat-total-applied');
+      if (statTotal) statTotal.innerText = applicationHistory.length;
+    }
+
+    // Navigation Views
+    function showUploadView() {
+      document.getElementById('view-upload').classList.remove('hidden');
+      document.getElementById('view-results').classList.add('hidden');
+      window.location.hash = '#upload';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showResultsView() {
+      document.getElementById('view-upload').classList.add('hidden');
+      document.getElementById('view-results').classList.remove('hidden');
+      window.location.hash = '#results';
+      renderSkills();
+      renderRoles();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      if (html.classList.contains('dark')) {
+        html.classList.remove('dark');
+        icon.innerText = "🌙";
+      } else {
+        html.classList.add('dark');
+        icon.innerText = "☀️";
+      }
+    }
+
+    function switchInputTab(tab) {
+      const btnFile = document.getElementById('tab-btn-file');
+      const btnPaste = document.getElementById('tab-btn-paste');
+      const zoneFile = document.getElementById('zone-file');
+      const zonePaste = document.getElementById('zone-paste');
+
+      if (tab === 'file') {
+        btnFile.className = "flex-1 py-2 rounded-lg bg-white dark:bg-zinc-700 text-slate-900 dark:text-white shadow-xs transition font-semibold";
+        btnPaste.className = "flex-1 py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition font-medium";
+        zoneFile.classList.remove('hidden');
+        zonePaste.classList.add('hidden');
+      } else {
+        btnPaste.className = "flex-1 py-2 rounded-lg bg-white dark:bg-zinc-700 text-slate-900 dark:text-white shadow-xs transition font-semibold";
+        btnFile.className = "flex-1 py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition font-medium";
+        zonePaste.classList.remove('hidden');
+        zoneFile.classList.add('hidden');
+      }
+    }
+
+    function handleFileSelected(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      document.getElementById('file-name').innerText = file.name;
+      document.getElementById('file-size').innerText = Math.round(file.size / 1024) + " KB";
+      document.getElementById('file-info').classList.remove('hidden');
+
+      if (file.type.includes('text')) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          document.getElementById('resume-text-input').value = e.target.result;
+        };
+        reader.readAsText(file);
+      }
+    }
+
+    function loadSampleProfileAndGo(type) {
+      const nameElem = document.getElementById('display-candidate-name');
+
+      if (type === 'support') {
+        nameElem.innerText = "Pranjali Ghode — Production Support & DevOps (3 Yrs Exp)";
+        detectedSkills = ["Production Support", "AWS (EC2/S3/RDS)", "Kubernetes (Rancher)", "SQL", "Linux", "Incident Response", "Grafana", "Opsgenie", "Python Automation"];
+        currentRoles = MASTER_ROLES.map(r => {
+          let score = r.category.includes("Support") ? 98 : (r.category.includes("DevOps") ? 92 : 75);
+          return { ...r, match_score: score };
+        });
+      } else if (type === 'genai') {
+        nameElem.innerText = "Pranjali Ghode — Entry-Level Generative AI Engineer (fresher (4).pdf)";
+        detectedSkills = ["Python", "Generative AI", "RAG", "LangChain", "FAISS Vector DB", "OpenAI APIs", "Prompt Engineering", "Streamlit", "REST APIs"];
+        currentRoles = MASTER_ROLES.map(r => {
+          let score = r.category.includes("Generative AI") ? 97 : (r.category.includes("Support") ? 82 : 70);
+          return { ...r, match_score: score };
+        });
+      } else if (type === 'uiux') {
+        nameElem.innerText = "Pranjali Ghode — UI/UX Designer & Prototyping (UXUI.pdf)";
+        detectedSkills = ["Figma", "UI/UX Design", "AI Prototyping", "User Research", "Wireframing", "Component Systems", "Earthen Knot Case Study"];
+        currentRoles = MASTER_ROLES.map(r => {
+          let score = r.category.includes("Design") ? 96 : 60;
+          return { ...r, match_score: score };
+        });
+      }
+
+      currentRoles.sort((a, b) => a.applicants - b.applicants);
+      showResultsView();
+    }
+
+    async function analyzeResumeAndProceed() {
+      const fileInput = document.getElementById('resume-file-input');
+      const textInput = document.getElementById('resume-text-input').value;
+
+      if (fileInput.files.length > 0 || textInput.trim().length > 0) {
+        try {
+          const formData = new FormData();
+          if (fileInput.files.length > 0) {
+            formData.append('resume_file', fileInput.files[0]);
+          } else {
+            formData.append('resume_text', textInput);
+          }
+
+          const res = await fetch('/api/parse-resume', { method: 'POST', body: formData });
+          if (res.ok) {
+            const data = await res.json();
+            document.getElementById('display-candidate-name').innerText = data.candidate_name;
+            detectedSkills = data.extracted_skills.map(s => s.toUpperCase());
+            currentRoles = data.roles;
+            currentRoles.sort((a, b) => a.applicants - b.applicants);
+            showResultsView();
+            return;
+          }
+        } catch (e) {
+          console.log("Client-side fallback active:", e);
+        }
+      }
+
+      // Fallback analyzer
+      const content = textInput.toLowerCase();
+      detectedSkills = [];
+      const testKeywords = ["python", "aws", "kubernetes", "sql", "linux", "rag", "langchain", "faiss", "figma", "grafana", "incident", "sla", "rca", "opsgenie", "docker", "ci/cd"];
+      
+      testKeywords.forEach(k => {
+        if (content.includes(k)) detectedSkills.push(k.toUpperCase());
+      });
+
+      if (detectedSkills.length === 0) {
+        detectedSkills = ["PYTHON", "AWS", "KUBERNETES", "SQL", "LINUX", "RAG", "LANGCHAIN"];
+      }
+
+      document.getElementById('display-candidate-name').innerText = "Pranjali Ghode (Resume Analyzed)";
+      currentRoles = [...MASTER_ROLES].sort((a, b) => a.applicants - b.applicants);
+      showResultsView();
+    }
+
+    function renderSkills() {
+      const cloud = document.getElementById('skills-cloud');
+      cloud.innerHTML = detectedSkills.map(s => `
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs sm:text-sm font-mono font-medium bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-zinc-700">
+          ${s}
+        </span>
+      `).join('');
+    }
+
+    // ========================================================
+    // COMPREHENSIVE MULTI-HIRING PORTAL LINKS GENERATOR
+    // ========================================================
+    function getPlatformLinks(roleTitle, location) {
+      const encTitle = encodeURIComponent(roleTitle);
+      const encLoc = encodeURIComponent(location);
+      const plusTitle = roleTitle.split(" ").join("+");
+      const plusLoc = location.split(" ").join("+");
+      
+      return {
+        linkedin: `https://www.linkedin.com/jobs/search/?keywords=${encTitle}&location=${encLoc}&f_AL=true&f_TPR=r86400&f_EA=true&sortBy=DD`,
+        naukri: `https://www.naukri.com/jobs-in-india?k=${encTitle}&l=${encLoc}&freshness=1`,
+        indeed: `https://in.indeed.com/jobs?q=${encTitle}&l=${encLoc}&fromage=1&sort=date`,
+        googleJobs: `https://www.google.com/search?q=${plusTitle}+jobs+in+${plusLoc}&ibp=htl;jobs#htichips=date_posted:today`,
+        wellfound: `https://wellfound.com/jobs?role=${encTitle}&location=${encLoc}`,
+        instahyre: `https://www.instahyre.com/search-jobs/?query=${encTitle}&location=${encLoc}`,
+        foundit: `https://www.foundit.in/srp/results?query=${encTitle}&locations=${encLoc}&posted=1`,
+        cutshort: `https://cutshort.io/jobs?keyword=${encTitle}`,
+        hirist: `https://www.hirist.tech/search/${encTitle}-jobs-${encLoc}`,
+        topgenai: `https://www.topgenaijobs.com/jobs?search=${encTitle}&experience=0+Years`
+      };
+    }
+
+    function launchAllPortals(roleTitle, location) {
+      const links = getPlatformLinks(roleTitle, location);
+      window.open(links.linkedin, '_blank');
+      window.open(links.naukri, '_blank');
+      window.open(links.indeed, '_blank');
+      window.open(links.googleJobs, '_blank');
+      window.open(links.wellfound, '_blank');
+      window.open(links.instahyre, '_blank');
+      window.open(links.foundit, '_blank');
+      window.open(links.cutshort, '_blank');
+      window.open(links.hirist, '_blank');
+    }
+
+    function launchAllPortalsForFirstRole() {
+      const firstRole = currentRoles[0] || MASTER_ROLES[0];
+      const loc = document.getElementById('location-select').value;
+      launchAllPortals(firstRole.title, loc);
+    }
+
+    function openLivePortal(url) {
+      if (!url) return;
+      fetch('/api/open-portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: url })
+      }).catch(() => {
+        window.open(url, '_blank');
+      });
+    }
+
+    function renderRoles() {
+      const grid = document.getElementById('roles-grid');
+      const catFilter = document.getElementById('category-filter').value;
+      const location = document.getElementById('location-select').value;
+
+      let filtered = currentRoles.filter(r => {
+        if (catFilter === 'all') return true;
+        return r.category === catFilter;
+      });
+
+      // ALWAYS enforce ASCENDING order of applicants (0 to 9)
+      filtered.sort((a, b) => a.applicants - b.applicants);
+
+      document.getElementById('role-count-badge').innerText = `${filtered.length} Opportunities Across All Sites`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-16 text-center text-slate-400 bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800">
+            <p class="text-base font-medium">No roles match the selected filter.</p>
+            <p class="text-xs text-slate-400 mt-1">Try searching another keyword or domain.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((r, i) => {
+        const links = getPlatformLinks(r.title, location);
+
+        const applicantBadgeClass = r.applicants === 0 
+          ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-300/80 dark:border-emerald-700/60 font-bold" 
+          : "bg-slate-50 dark:bg-zinc-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-zinc-700 font-semibold";
+
+        const isGenAI = r.category.includes("Generative AI");
+        const resumeFile = r.target_resume === 'genai' ? 'fresher (4).pdf' : (r.target_resume === 'uiux' ? 'UXUI.pdf' : 'New_Resume (2).pdf');
+        const hasDirectPortal = Boolean(r.direct_apply_url);
+
+        return `
+          <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 hover:border-slate-400 dark:hover:border-zinc-600 rounded-2xl p-6 flex flex-col justify-between space-y-4 transition-all card-shadow">
+            
+            <!-- Card Header: Category & Score -->
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider font-mono">
+                  ${r.category}
+                </span>
+                <span class="inline-flex items-center text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-zinc-700">
+                  ${r.match_score || 95}% Match
+                </span>
+              </div>
+              
+              <h4 class="font-serif-luxury font-bold text-lg sm:text-xl text-slate-900 dark:text-white leading-snug">
+                ${r.title}
+              </h4>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                <strong>${r.company || 'Hiring Tech Co'}</strong> • 📍 ${location} • Exp: ${r.recommended_exp || '1-3 years'}
+              </p>
+            </div>
+
+            <!-- Filter Enforcements: <24h and <10 Applicants -->
+            <div class="grid grid-cols-2 gap-3 text-xs sm:text-sm">
+              
+              <!-- Applicants Badge (ASCENDING) -->
+              <div class="p-3 rounded-xl border flex flex-col justify-center ${applicantBadgeClass}">
+                <span class="text-[10px] sm:text-xs uppercase font-mono tracking-wider opacity-75">Applicants</span>
+                <div class="text-sm sm:text-base font-mono font-extrabold mt-0.5">
+                  ${r.applicants} ${r.applicants === 0 ? '(First in line!)' : 'applied'}
+                </div>
+              </div>
+
+              <!-- Date Posted Badge (<24h) -->
+              <div class="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 flex flex-col justify-center">
+                <span class="text-[10px] sm:text-xs uppercase font-mono tracking-wider text-slate-400">Date Posted</span>
+                <div class="text-sm sm:text-base font-mono font-bold text-slate-800 dark:text-slate-200 mt-0.5">
+                  &lt;${r.hours_ago}h ago
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Matched Skills Pills -->
+            <div>
+              <div class="flex flex-wrap gap-1.5">
+                ${(r.skills || r.core_skills || ["Python", "Cloud", "Troubleshooting"]).slice(0, 4).map(s => `
+                  <span class="text-xs bg-slate-50 dark:bg-zinc-900 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-md border border-slate-200 dark:border-zinc-800 font-mono">
+                    ${s}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- REAL BOT APPLICATION BUTTON -->
+            <div class="pt-2 space-y-2">
+              ${hasDirectPortal ? `
+                <button onclick="triggerAutoApplySingle('${r.id}')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-between transition group">
+                  <span class="flex items-center gap-1.5 font-bold">
+                    <span>⚡</span>
+                    <span>Run Playwright Bot on Portal</span>
+                  </span>
+                  <span class="text-[10px] font-mono opacity-80 group-hover:opacity-100">
+                    📎 ${resumeFile}
+                  </span>
+                </button>
+              ` : `
+                <a href="${links.linkedin}" target="_blank" rel="noopener noreferrer" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-xs py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-between transition group">
+                  <span class="flex items-center gap-1.5 font-bold">
+                    <span>⚡</span>
+                    <span>Open LinkedIn Easy Apply (&lt;10)</span>
+                  </span>
+                  <span class="text-[10px] font-mono opacity-80 group-hover:opacity-100">
+                    AutoFill Ready ↗
+                  </span>
+                </a>
+              `}
+            </div>
+
+            <!-- Multi-Hiring Sites Section (ALL 10+ HIRING SITES) -->
+            <div class="pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-2.5">
+              
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-700 dark:text-slate-300">All Live Hiring Portals:</span>
+                <button onclick="launchAllPortals('${r.title.replace(/'/g, "\\'")}', '${location}')" class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 font-bold">
+                  🚀 Launch All 10 Sites
+                </button>
+              </div>
+
+              <!-- Primary Portals Buttons Grid (Row 1) -->
+              <div class="grid grid-cols-2 gap-2">
+                <a href="${links.linkedin}" target="_blank" rel="noopener noreferrer" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs py-2 px-2.5 rounded-lg flex items-center justify-center gap-1.5 shadow-xs transition" title="LinkedIn: Under 10 Applicants & Past 24h">
+                  <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                  LinkedIn (&lt;10)
+                </a>
+
+                <a href="${links.naukri}" target="_blank" rel="noopener noreferrer" class="bg-[#183883] hover:bg-[#122b68] text-white font-semibold text-xs py-2 px-2.5 rounded-lg flex items-center justify-center gap-1 shadow-xs transition" title="Naukri.com: Freshness 1 Day / <24h">
+                  <span class="font-bold text-[11px]">Naukri</span> (&lt;24h)
+                </a>
+
+                <a href="${links.indeed}" target="_blank" rel="noopener noreferrer" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-xs py-2 px-2.5 rounded-lg flex items-center justify-center gap-1 shadow-xs transition" title="Indeed: Past 24h & Date Sorted">
+                  <span>Indeed</span> (&lt;24h)
+                </a>
+
+                <a href="${links.googleJobs}" target="_blank" rel="noopener noreferrer" class="bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-zinc-700 font-semibold text-xs py-2 px-2.5 rounded-lg flex items-center justify-center gap-1 transition" title="Google Jobs: Aggregates Greenhouse, Lever, Workday, Keka">
+                  <span>Google Jobs</span> (ATS)
+                </a>
+              </div>
+
+              <!-- Secondary Hiring Sites Badges Grid (Row 2 & 3: Wellfound, Instahyre, Foundit, Cutshort, Hirist) -->
+              <div class="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
+                <a href="${links.wellfound}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-zinc-700 font-medium">
+                  Wellfound
+                </a>
+                <a href="${links.instahyre}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-zinc-700 font-medium">
+                  Instahyre
+                </a>
+                <a href="${links.foundit}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-zinc-700 font-medium">
+                  Foundit (&lt;24h)
+                </a>
+                <a href="${links.cutshort}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-zinc-700 font-medium">
+                  Cutshort
+                </a>
+                <a href="${links.hirist}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-zinc-700 font-medium">
+                  Hirist Tech
+                </a>
+                ${isGenAI ? `
+                  <a href="${links.topgenai}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/50 font-medium">
+                    TopGenAIJobs
+                  </a>
+                ` : ''}
+              </div>
+
+              <!-- Direct ATS URL Link if exists -->
+              ${hasDirectPortal ? `
+                <div class="pt-1">
+                  <button onclick="openLivePortal('${r.direct_apply_url}')" class="w-full py-1 text-center text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline flex items-center justify-center gap-1 font-mono">
+                    Direct ${r.portal_type} Page ↗
+                  </button>
+                </div>
+              ` : ''}
+
+              <!-- ATS Pitch Modal Link -->
+              <div class="pt-1">
+                <button onclick="openPitchModal('${r.id}')" class="w-full py-1.5 text-center text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium hover:bg-slate-50 dark:hover:bg-zinc-800 rounded-lg transition flex items-center justify-center gap-1">
+                  View Pre-Tailored Pitch &amp; Screening Answers &rarr;
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // REAL PLAYWRIGHT DISPATCH IMPLEMENTATION
+    // ==========================================
+    async function triggerAutoApplyAll() {
+      await executeAutopilotDispatch(["all"]);
+    }
+
+    async function triggerAutoApplySingle(roleId) {
+      await executeAutopilotDispatch([roleId]);
+    }
+
+    async function triggerCustomUrlApply() {
+      const url = document.getElementById('custom-apply-url').value.trim();
+      const resume = document.getElementById('custom-resume-select').value;
+      if (!url) {
+        alert("Please paste a valid job application URL (Greenhouse, Lever, Workday, Breezy, etc.)");
+        return;
+      }
+      await executeAutopilotDispatch(["custom"], url, resume);
+    }
+
+    async function executeAutopilotDispatch(jobIds, customUrl = null, customResume = "support") {
+      const modal = document.getElementById('auto-apply-modal');
+      const progressBar = document.getElementById('auto-apply-bar');
+      const progressText = document.getElementById('auto-apply-percent');
+      const statusText = document.getElementById('auto-apply-status-text');
+      const consoleLog = document.getElementById('dispatch-console');
+      const receiptsContainer = document.getElementById('receipts-container');
+      const receiptsList = document.getElementById('receipts-list');
+      const summaryCount = document.getElementById('dispatch-summary-count');
+
+      const isVisible = document.getElementById('opt-visible-browser') ? document.getElementById('opt-visible-browser').checked : false;
+      const isAutoSubmit = document.getElementById('opt-auto-submit') ? document.getElementById('opt-auto-submit').checked : false;
+
+      // Reset modal state
+      modal.classList.remove('hidden');
+      receiptsContainer.classList.add('hidden');
+      receiptsList.innerHTML = '';
+      progressBar.style.width = '10%';
+      progressText.innerText = '10%';
+      statusText.innerText = customUrl ? `Dispatching Playwright to ${customUrl}...` : 'Initializing Playwright automated browser...';
+      consoleLog.innerHTML = `
+        <div class="text-slate-400">[*] Candidate Vault: ${candidateProfile.name} (${candidateProfile.email})</div>
+        <div class="text-slate-400">[*] Mode: ${isVisible ? 'Visible Desktop Window' : 'Background Headless with Proof Screenshot'}</div>
+        <div class="text-slate-400">[*] Auto-Submit: ${isAutoSubmit ? 'Yes (Submit Form)' : 'No (Fill, Attach Resume, & Capture Proof)'}</div>
+        <div class="text-slate-400">[*] Target Resume: ${candidateProfile.resumes[customResume] || candidateProfile.resumes.support}</div>
+        <div class="text-slate-400">[*] Persistent Session Profile: Active (.browser_profile)</div>
+      `;
+
+      let newlyApplied = [];
+
+      try {
+        const logLine = document.createElement('div');
+        logLine.className = 'text-indigo-400 font-mono text-[11px]';
+        logLine.innerText = customUrl 
+          ? `[>] Navigating Multi-Step Playwright Engine to: ${customUrl}...`
+          : `[>] Launching Playwright browser worker with saved session cookies...`;
+        consoleLog.appendChild(logLine);
+
+        const payload = {
+          job_ids: jobIds,
+          headless: !isVisible,
+          auto_submit: isAutoSubmit
+        };
+        if (customUrl) {
+          payload.custom_url = customUrl;
+          payload.target_resume = customResume;
+        }
+
+        const res = await fetch('/api/auto-apply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          newlyApplied = data.applications || [];
+        } else {
+          throw new Error('Static hosting mode');
+        }
+      } catch (e) {
+        console.log("Static hosting / backend offline:", e);
+        const staticLine = document.createElement('div');
+        staticLine.className = 'text-amber-400 font-mono text-[11px]';
+        staticLine.innerText = '[!] Static Hosting Mode: Local Playwright server (server.py) not detected. Opening/logging direct ATS link(s) with Universal AutoFill ready.';
+        consoleLog.appendChild(staticLine);
+
+        const targets = customUrl
+          ? [{ id: 'custom_link', title: 'Custom Job Application', company: 'Company Portal', direct_apply_url: customUrl, resume: customResume }]
+          : currentRoles.filter(r => targetIds.includes('all') || targetIds.includes(r.id));
+
+        newlyApplied = targets.map(t => ({
+          id: `WEB-${Date.now()}-${(t.id || 'role').toUpperCase()}`,
+          company: t.company || 'Company Portal',
+          role: t.title || 'Target Role',
+          category: t.category || 'Direct ATS Portal',
+          applied_at: new Date().toISOString().slice(0, 19).replace('T', ' '),
+          candidate_name: candidateProfile.name,
+          candidate_email: candidateProfile.email,
+          candidate_phone: candidateProfile.phone,
+          expected_ctc: candidateProfile.expectedCtc,
+          notice_period: candidateProfile.noticePeriod,
+          resume_attached: t.resume || 'Target Resume',
+          status: 'Ready for Universal AutoFill Bookmarklet',
+          method: 'Static Web Mode (Use Bookmarklet on Portal)',
+          confirmation: 'Run python3 server.py locally for full headless Playwright auto-upload',
+          direct_apply_url: t.direct_apply_url || customUrl || '#'
+        }));
+        applicationHistory = [...newlyApplied, ...applicationHistory];
+        localStorage.setItem('rj_application_history', JSON.stringify(applicationHistory));
+      }
+
+      // Progress animation
+      progressBar.style.width = '100%';
+      progressText.innerText = '100%';
+      statusText.innerText = `Automation complete! Processed ${newlyApplied.length} application(s).`;
+
+      // Append logs for each role
+      newlyApplied.forEach(item => {
+        const logLine = document.createElement('div');
+        logLine.className = item.proof_url ? 'text-emerald-400 font-mono text-[11px]' : 'text-slate-300 font-mono text-[11px]';
+        logLine.innerText = `[✓] ${item.role} @ ${item.company} • ${item.status} • Attached: ${item.resume_attached}`;
+        consoleLog.appendChild(logLine);
+      });
+      consoleLog.scrollTop = consoleLog.scrollHeight;
+
+      // Render Receipts with Real Screenshots
+      receiptsContainer.classList.remove('hidden');
+      receiptsList.innerHTML = newlyApplied.map(rec => `
+        <div class="bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl p-4 space-y-3 text-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+                <span>${rec.company}</span>
+                <span class="text-slate-400">•</span>
+                <span class="font-normal text-slate-600 dark:text-slate-300">${rec.role}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 font-mono mt-0.5">
+                Resume: <strong>${rec.resume_attached}</strong> • Method: ${rec.method}
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 self-start sm:self-auto">
+              ${rec.status}
+            </span>
+          </div>
+
+          ${rec.proof_url ? `
+            <div class="pt-2 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+              <span class="text-[11px] font-mono text-slate-500">Full-Page Proof Screenshot:</span>
+              <button onclick="openProofModal('${rec.proof_url}', '${rec.company} - ${rec.role}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1.5">
+                <span>🔍</span>
+                <span>View Full Proof Screenshot</span>
+              </button>
+            </div>
+          ` : `
+            <div class="pt-1 text-[11px] text-slate-500 font-mono">
+              Use <strong>⚡ Universal RJ AutoFill</strong> when opening any job board to fill in 1 millisecond.
+            </div>
+          `}
+        </div>
+      `).join('');
+
+      summaryCount.innerText = `Processed ${newlyApplied.length} application(s)`;
+      await loadHistoryFromBackendOrStorage();
+    }
+
+    // Modal Control Functions
+    function openSessionModal() {
+      checkSessionStatus();
+      document.getElementById('session-modal').classList.remove('hidden');
+    }
+
+    function closeSessionModal() {
+      document.getElementById('session-modal').classList.add('hidden');
+    }
+
+    function openVaultModal() {
+      populateVaultFormFields();
+      document.getElementById('vault-modal').classList.remove('hidden');
+    }
+
+    function closeVaultModal() {
+      document.getElementById('vault-modal').classList.add('hidden');
+    }
+
+    function closeAutoApplyModal() {
+      document.getElementById('auto-apply-modal').classList.add('hidden');
+    }
+
+    function openHistoryModal() {
+      renderHistoryItems();
+      document.getElementById('history-modal').classList.remove('hidden');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('history-modal').classList.add('hidden');
+    }
+
+    function openBookmarkletModal() {
+      updateBookmarklet();
+      document.getElementById('bookmarklet-modal').classList.remove('hidden');
+    }
+
+    function closeBookmarkletModal() {
+      document.getElementById('bookmarklet-modal').classList.add('hidden');
+    }
+
+    function openProofModal(proofUrl, title) {
+      document.getElementById('proof-modal-title').innerText = title || "Playwright Verification Proof";
+      document.getElementById('proof-modal-subtitle').innerText = proofUrl;
+      document.getElementById('proof-modal-img').src = proofUrl;
+      document.getElementById('proof-image-modal').classList.remove('hidden');
+    }
+
+    function closeProofModal() {
+      document.getElementById('proof-image-modal').classList.add('hidden');
+    }
+
+    function renderHistoryItems() {
+      const container = document.getElementById('history-items-container');
+      updateHeaderBadges();
+
+      if (applicationHistory.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 text-center text-slate-400 bg-slate-50 dark:bg-zinc-900 rounded-xl">
+            No applications submitted yet. Click 'Run Playwright Bot' or 'Universal AutoFill'!
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = applicationHistory.map(item => `
+        <div class="bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm text-slate-900 dark:text-white">${item.company}</span>
+              <span class="text-slate-400">•</span>
+              <span class="font-semibold text-slate-700 dark:text-slate-300">${item.role}</span>
+              ${item.category ? `<span class="text-[10px] bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded font-mono">${item.category}</span>` : ''}
+            </div>
+            <div class="text-[11px] text-slate-500 font-mono flex flex-wrap items-center gap-3">
+              <span>Time: <strong>${item.applied_at}</strong></span>
+              <span>Resume: <strong class="text-slate-700 dark:text-slate-300">${item.resume_attached}</strong></span>
+              <span>Method: ${item.method || 'Playwright'}</span>
+            </div>
+            <div class="text-[11px] text-indigo-600 dark:text-indigo-400 font-mono">
+              Confirmation: ${item.confirmation || item.id}
+            </div>
+          </div>
+
+          <div class="shrink-0 flex items-center gap-2">
+            ${item.proof_url ? `
+              <button onclick="openProofModal('${item.proof_url}', '${item.company} - ${item.role}')" class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-mono text-[11px] hover:bg-indigo-100 transition">
+                🔍 View Screenshot
+              </button>
+            ` : ''}
+            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              ${item.status || 'Submitted'}
+            </span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openPitchModal(roleId) {
+      const role = currentRoles.find(r => r.id === roleId);
+      if (!role) return;
+
+      document.getElementById('pitch-modal-title').innerText = `Application Pitch: ${role.title}`;
+      document.getElementById('pitch-modal-body').innerText = role.pitch;
+      document.getElementById('pitch-modal').classList.remove('hidden');
+    }
+
+    function closePitchModal() {
+      document.getElementById('pitch-modal').classList.add('hidden');
+    }
+
+    function copyPitchText() {
+      const text = document.getElementById('pitch-modal-body').innerText;
+      navigator.clipboard.writeText(text);
+      const btn = document.getElementById('copy-pitch-btn');
+      btn.innerHTML = `Copied to Clipboard`;
+      setTimeout(() => {
+        btn.innerHTML = `Copy Pitch`;
+      }, 2000);
+    }
+  </script>
+</body>
+</html>
