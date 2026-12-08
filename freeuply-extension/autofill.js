@@ -6,7 +6,7 @@
   let cachedData = null;
   let autoFillEnabled = true;
   let autoStepEnabled = true;
-  let autoSubmitEnabled = true;
+  let autoSubmitEnabled = false; // Approval-first by default: user reviews & approves Submit
   let fillTimer = null;
   let isRunning = false;
   let lastActionAt = 0;
@@ -323,13 +323,16 @@
       }
     }
 
-    // 5. Auto-Submit when all required fields are filled and no CAPTCHA/login
-    if (autoSubmitEnabled && (filledCount > 0 || attachedCount > 0)) {
+    // 5. Approval-first before final Submit
+    if (filledCount > 0 || attachedCount > 0) {
       if (hasUnfilledRequiredFields()) {
-        return "Paused: Fill remaining required field(s)";
+        return "Additional Info Required";
       }
       const submitBtn = findSubmitButton();
       if (submitBtn) {
+        if (!autoSubmitEnabled) {
+          return "Awaiting Approval (Review & Submit)";
+        }
         if (clickOnceForStep("submit_app", () => setTimeout(() => submitBtn.click(), 900))) {
           return "Submitting application...";
         }
@@ -519,7 +522,7 @@
     (data) => {
       cachedData = data;
       autoFillEnabled = data.freeuplyAutoEnabled !== false;
-      autoSubmitEnabled = data.freeuplyAutoSubmit !== false;
+      autoSubmitEnabled = data.freeuplyAutoSubmit === true;
       if (data.freeuplyProfile) {
         scheduleFill();
       } else {
@@ -541,7 +544,7 @@
     if (changes.freeuplyProfile) cachedData.freeuplyProfile = changes.freeuplyProfile.newValue;
     if (changes.freeuplyResume) cachedData.freeuplyResume = changes.freeuplyResume.newValue;
     if (changes.freeuplyAutoEnabled) autoFillEnabled = changes.freeuplyAutoEnabled.newValue !== false;
-    if (changes.freeuplyAutoSubmit) autoSubmitEnabled = changes.freeuplyAutoSubmit.newValue !== false;
+    if (changes.freeuplyAutoSubmit) autoSubmitEnabled = changes.freeuplyAutoSubmit.newValue === true;
     if (cachedData.freeuplyProfile) scheduleFill(300);
   });
 
@@ -559,7 +562,7 @@
     if (msg && msg.type === "FREEUPLY_MANUAL_FILL") {
       chrome.storage.local.get(["freeuplyProfile", "freeuplyResume", "freeuplyAutoSubmit"], async (data) => {
         cachedData = data;
-        autoSubmitEnabled = data.freeuplyAutoSubmit !== false;
+        autoSubmitEnabled = data.freeuplyAutoSubmit === true;
         const res = await runAutoFill(data.freeuplyProfile, data.freeuplyResume, true);
         const parts = [`Filled ${res.filled}`];
         if (res.attached) parts.push("Attached resume");

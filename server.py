@@ -19,6 +19,7 @@ import subprocess
 import sqlite3
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 import ats_fetcher
+import application_agent
 
 PORT = 5050
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -809,6 +810,15 @@ class RequestHandler(SimpleHTTPRequestHandler):
             self.wfile.write(json.dumps({"job": job}).encode('utf-8'))
             return
 
+        elif parsed.path == '/api/agent/runs':
+            runs = application_agent.load_agent_runs(50)
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(json.dumps({"runs": runs}).encode('utf-8'))
+            return
+
         super().do_GET()
 
     def do_POST(self):
@@ -841,6 +851,84 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 self.send_header('Access-Control-Allow-Origin', '*')
                 self.end_headers()
                 self.wfile.write(json.dumps({"status": "launched", "portal": portal}).encode('utf-8'))
+                return
+            except Exception as e:
+                self.send_error(400, str(e))
+                return
+
+        elif self.path == '/api/agent/start':
+            try:
+                payload = json.loads(post_data.decode('utf-8')) if post_data else {}
+                url = payload.get("url", "").strip()
+                company = payload.get("company", "Employer")
+                role = payload.get("role", "Target Role")
+                target_resume = payload.get("target_resume", "support")
+                custom_answers = payload.get("custom_answers", {})
+                profile = db_load_profile()
+                run = application_agent.run_application_agent(
+                    url=url,
+                    company=company,
+                    role=role,
+                    profile=profile,
+                    target_resume=target_resume,
+                    custom_answers=custom_answers,
+                    approve_submit=False,
+                    existing_run_id=payload.get("run_id"),
+                )
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(json.dumps({"run": run}).encode('utf-8'))
+                return
+            except Exception as e:
+                self.send_error(400, str(e))
+                return
+
+        elif self.path == '/api/agent/approve':
+            try:
+                payload = json.loads(post_data.decode('utf-8')) if post_data else {}
+                run_id = payload.get("run_id", "")
+                existing = application_agent.get_agent_run(run_id)
+                if not existing:
+                    self.send_error(404, "Agent run not found")
+                    return
+                profile = db_load_profile()
+                merged_answers = {**(existing.get("custom_answers") or {}), **(payload.get("custom_answers") or {})}
+                run = application_agent.run_application_agent(
+                    url=existing["url"],
+                    company=existing.get("company", "Employer"),
+                    role=existing.get("role", "Target Role"),
+                    profile=profile,
+                    target_resume=payload.get("target_resume", "support"),
+                    custom_answers=merged_answers,
+                    approve_submit=True,
+                    existing_run_id=run_id,
+                )
+                if run.get("status") == application_agent.STATES["APPLIED"]:
+                    db_save_application({
+                        "id": run["run_id"],
+                        "company": run["company"],
+                        "role": run["role"],
+                        "category": run["platform"],
+                        "applied_at": run["updated_at"],
+                        "status": "Successfully Applied (Verified)",
+                        "method": f"Application Agent ({run['platform']})",
+                        "confirmation": run.get("confirmation", ""),
+                        "proof_url": run.get("proof_url", ""),
+                        "direct_apply_url": run["url"],
+                        "resume_attached": os.path.basename((profile.get("resumes") or {}).get(payload.get("target_resume", "support"), "Resume.pdf")),
+                        "candidate_name": profile.get("name", ""),
+                        "candidate_email": profile.get("email", ""),
+                        "candidate_phone": profile.get("phone", ""),
+                        "expected_ctc": profile.get("expected_ctc", ""),
+                        "notice_period": profile.get("notice_period", ""),
+                    })
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(json.dumps({"run": run}).encode('utf-8'))
                 return
             except Exception as e:
                 self.send_error(400, str(e))

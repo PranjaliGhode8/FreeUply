@@ -989,6 +989,59 @@
     </div>
   </div>
 
+  <!-- Guided Application Assistant Modal -->
+  <div id="agent-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-2xl w-full p-6 sm:p-7 space-y-4 shadow-2xl my-8">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-zinc-800 pb-3">
+        <div>
+          <span id="agent-status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-zinc-700">
+            Not Started
+          </span>
+          <h3 id="agent-modal-title" class="font-serif-luxury font-bold text-lg sm:text-xl text-slate-900 dark:text-white mt-1.5">
+            Application Assistant
+          </h3>
+          <p id="agent-modal-meta" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeAgentModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+
+      <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1">
+        <div><strong>Current Step:</strong> <span id="agent-step-text">-</span></div>
+        <div id="agent-link-row" class="truncate"><strong>Application Link:</strong> <a id="agent-url-link" href="#" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline"></a></div>
+      </div>
+
+      <div id="agent-filled-box" class="hidden p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 text-xs text-emerald-800 dark:text-emerald-300">
+        <strong>Completed Fields:</strong> <span id="agent-filled-list"></span>
+      </div>
+
+      <div id="agent-error-box" class="hidden p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300"></div>
+
+      <div id="agent-questions-box" class="hidden space-y-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
+        <div class="text-xs font-semibold text-slate-800 dark:text-slate-200">Additional Information Required:</div>
+        <div id="agent-questions-fields" class="space-y-2"></div>
+        <button onclick="submitAgentCustomAnswers()" class="w-full py-2 px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold">
+          Save Answers &amp; Continue
+        </button>
+      </div>
+
+      <div id="agent-proof-box" class="hidden space-y-2">
+        <div class="text-xs font-mono text-slate-500">Live Form Preview:</div>
+        <img id="agent-proof-img" src="" alt="Form preview" class="w-full max-h-64 object-cover object-top rounded-xl border border-slate-200 dark:border-zinc-800">
+      </div>
+
+      <div id="agent-confirm-box" class="hidden p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm text-emerald-800 dark:text-emerald-300 font-medium"></div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
+        <a id="agent-manual-btn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-zinc-800">
+          Open Job Page ↗
+        </a>
+        <button id="agent-approve-btn" onclick="approveAgentSubmission()" class="hidden px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm">
+          Approve &amp; Submit Application
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Master Role Taxonomy
     const MASTER_ROLES = [
@@ -2508,6 +2561,15 @@
         const isSaved = Boolean(savedCardsMap[r.id]);
         const dupKey = `${(r.company || '').toLowerCase()}::${(r.title || '').toLowerCase()}`;
         const otherPortals = [...(groupPlatforms[dupKey] || [])].filter(p => p !== jobSource);
+        const agentRun = getRunForCard(r, applyUrl);
+        const cardStatus = agentRun ? agentRun.status : (isApplied ? 'Successfully Applied' : 'Not Started');
+        const statusColor = cardStatus === 'Successfully Applied' || cardStatus === 'Already Applied'
+          ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+          : (cardStatus === 'Awaiting Approval' || cardStatus === 'Additional Information Required'
+            ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+            : (cardStatus === 'Failed' || cardStatus === 'Manual Application Required'
+              ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+              : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-zinc-700'));
 
         return `
           <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 hover:border-slate-400 dark:hover:border-zinc-600 rounded-2xl p-6 flex flex-col justify-between space-y-4 transition-all card-shadow">
@@ -2627,16 +2689,25 @@
 
             <!-- Single Platform Application Link & Tracking Actions -->
             <div class="pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-2">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="font-mono text-slate-400">Status:</span>
+                <span class="px-2 py-0.5 rounded-full font-mono font-semibold border ${statusColor}">${cardStatus}</span>
+              </div>
               ${otherPortals.length > 0 ? `
                 <div class="text-[11px] text-slate-400 font-mono">
                   Also listed on: ${otherPortals.join(', ')}
                 </div>
               ` : ''}
 
-              <a href="${applyUrl}" target="_blank" rel="noopener noreferrer" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow-xs flex items-center justify-between transition">
-                <span>Apply on ${jobSource}</span>
-                <span class="font-mono text-xs">↗</span>
-              </a>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="startAssistedApply('${r.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-center gap-1 transition">
+                  <span>Assisted Apply</span>
+                </button>
+                <a href="${applyUrl}" target="_blank" rel="noopener noreferrer" class="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-xs py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-between transition">
+                  <span class="truncate">Open ${jobSource}</span>
+                  <span class="font-mono">↗</span>
+                </a>
+              </div>
 
               <div class="grid grid-cols-2 gap-2">
                 <button onclick="toggleCardApplied('${r.id}')" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold border transition ${isApplied ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700' : 'bg-white dark:bg-zinc-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-zinc-700 hover:bg-slate-50'}">
@@ -2955,6 +3026,221 @@
         btn.innerHTML = `Copy Pitch`;
       }, 2000);
     }
+
+    // ==========================================
+    // APPLICATION STATE-MACHINE CLIENT CONTROLLER
+    // ==========================================
+    let agentRunsCache = JSON.parse(localStorage.getItem('rj_agent_runs') || '[]');
+    let activeAgentRun = null;
+    let activeAgentCard = null;
+
+    async function loadAgentRunsFromBackend() {
+      try {
+        const res = await fetch('/api/agent/runs');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.runs)) {
+            agentRunsCache = data.runs;
+            localStorage.setItem('rj_agent_runs', JSON.stringify(agentRunsCache));
+          }
+        }
+      } catch (_) {}
+    }
+
+    function getRunForCard(card, applyUrl) {
+      const clean = (applyUrl || '').split('#')[0].split('?')[0].replace(/\/+$/, '').toLowerCase();
+      return agentRunsCache.find(run => {
+        const rUrl = (run.url || '').split('#')[0].split('?')[0].replace(/\/+$/, '').toLowerCase();
+        if (clean && rUrl && clean === rUrl) return true;
+        return (run.company || '').toLowerCase() === (card.company || '').toLowerCase()
+          && (run.role || '').toLowerCase() === (card.title || '').toLowerCase()
+          && (run.platform || '').toLowerCase() === (card.source || '').toLowerCase();
+      });
+    }
+
+    function saveRunToLocalCache(run) {
+      const idx = agentRunsCache.findIndex(r => r.run_id === run.run_id);
+      if (idx >= 0) agentRunsCache[idx] = run;
+      else agentRunsCache.unshift(run);
+      localStorage.setItem('rj_agent_runs', JSON.stringify(agentRunsCache));
+    }
+
+    function closeAgentModal() {
+      document.getElementById('agent-modal').classList.add('hidden');
+      renderRoles();
+    }
+
+    function renderAgentModal(run) {
+      activeAgentRun = run;
+      document.getElementById('agent-status-badge').innerText = run.status || 'Not Started';
+      document.getElementById('agent-modal-title').innerText = `${run.role || 'Role'} @ ${run.company || 'Employer'}`;
+      document.getElementById('agent-modal-meta').innerText = `Platform: ${run.platform || 'Portal'}`;
+      document.getElementById('agent-step-text').innerText = run.current_step || '-';
+
+      const linkEl = document.getElementById('agent-url-link');
+      linkEl.href = run.url || '#';
+      linkEl.innerText = run.url || '';
+      document.getElementById('agent-manual-btn').href = run.url || '#';
+
+      const filledBox = document.getElementById('agent-filled-box');
+      if (Array.isArray(run.filled_fields) && run.filled_fields.length > 0) {
+        document.getElementById('agent-filled-list').innerText = run.filled_fields.join(', ');
+        filledBox.classList.remove('hidden');
+      } else {
+        filledBox.classList.add('hidden');
+      }
+
+      const errBox = document.getElementById('agent-error-box');
+      if (run.error_reason) {
+        errBox.innerText = run.error_reason;
+        errBox.classList.remove('hidden');
+      } else {
+        errBox.classList.add('hidden');
+      }
+
+      const qBox = document.getElementById('agent-questions-box');
+      const qFields = document.getElementById('agent-questions-fields');
+      if (run.status === 'Additional Information Required' && Array.isArray(run.pending_questions) && run.pending_questions.length > 0) {
+        qFields.innerHTML = run.pending_questions.map(q => `
+          <div>
+            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">${q.label}</label>
+            <input type="text" data-qkey="${q.key}" value="${(run.custom_answers && run.custom_answers[q.key]) || ''}" class="agent-q-input w-full bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-xs">
+          </div>
+        `).join('');
+        qBox.classList.remove('hidden');
+      } else {
+        qBox.classList.add('hidden');
+      }
+
+      const proofBox = document.getElementById('agent-proof-box');
+      if (run.proof_url) {
+        document.getElementById('agent-proof-img').src = run.proof_url;
+        proofBox.classList.remove('hidden');
+      } else {
+        proofBox.classList.add('hidden');
+      }
+
+      const confBox = document.getElementById('agent-confirm-box');
+      if (run.confirmation) {
+        confBox.innerText = run.confirmation;
+        confBox.classList.remove('hidden');
+      } else {
+        confBox.classList.add('hidden');
+      }
+
+      const approveBtn = document.getElementById('agent-approve-btn');
+      if (run.status === 'Awaiting Approval') {
+        approveBtn.classList.remove('hidden');
+      } else {
+        approveBtn.classList.add('hidden');
+      }
+
+      document.getElementById('agent-modal').classList.remove('hidden');
+    }
+
+    async function startAssistedApply(cardId, customAnswers = null) {
+      const card = lastRenderedCards.find(c => c.id === cardId);
+      if (!card) return;
+      activeAgentCard = card;
+      const applyUrl = card.apply_url || card.direct_apply_url || '#';
+
+      renderAgentModal({
+        run_id: 'pending',
+        url: applyUrl,
+        platform: card.source || card.portal_type || 'Portal',
+        company: card.company || 'Employer',
+        role: card.title || 'Target Role',
+        status: 'Opening Job',
+        current_step: 'Verifying job posting and loading form...',
+        filled_fields: [],
+        pending_questions: [],
+        error_reason: ''
+      });
+
+      try {
+        const res = await fetch('/api/agent/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url: applyUrl,
+            company: card.company || 'Employer',
+            role: card.title || 'Target Role',
+            target_resume: card.target_resume || 'support',
+            custom_answers: customAnswers || {}
+          })
+        });
+        if (!res.ok) throw new Error('Agent endpoint unavailable');
+        const data = await res.json();
+        if (data.run) {
+          saveRunToLocalCache(data.run);
+          if (data.run.status === 'Successfully Applied' || data.run.status === 'Already Applied') {
+            appliedCardsMap[card.id] = new Date().toISOString().slice(0, 10);
+            localStorage.setItem('rj_applied_cards', JSON.stringify(appliedCardsMap));
+          }
+          renderAgentModal(data.run);
+          return;
+        }
+      } catch (e) {
+        const fallbackRun = {
+          run_id: `MANUAL-${Date.now()}`,
+          job_key: `url::${applyUrl}`,
+          url: applyUrl,
+          platform: card.source || 'Portal',
+          company: card.company || 'Employer',
+          role: card.title || 'Target Role',
+          status: 'Manual Application Required',
+          current_step: 'Static hosting mode (local Playwright server not active)',
+          filled_fields: [],
+          pending_questions: [],
+          error_reason: 'Run python3 server.py locally for Playwright verification, or click "Open Job Page" with the FreeUply Chrome Extension active.'
+        };
+        saveRunToLocalCache(fallbackRun);
+        renderAgentModal(fallbackRun);
+      }
+    }
+
+    async function submitAgentCustomAnswers() {
+      if (!activeAgentCard) return;
+      const answers = {};
+      document.querySelectorAll('.agent-q-input').forEach(inp => {
+        const k = inp.getAttribute('data-qkey');
+        if (k && inp.value.trim()) answers[k] = inp.value.trim();
+      });
+      await startAssistedApply(activeAgentCard.id, answers);
+    }
+
+    async function approveAgentSubmission() {
+      if (!activeAgentRun || !activeAgentRun.run_id) return;
+      document.getElementById('agent-status-badge').innerText = 'Submitting Application';
+      document.getElementById('agent-step-text').innerText = 'Submitting and verifying confirmation...';
+      document.getElementById('agent-approve-btn').classList.add('hidden');
+      try {
+        const res = await fetch('/api/agent/approve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            run_id: activeAgentRun.run_id,
+            target_resume: (activeAgentCard && activeAgentCard.target_resume) || 'support'
+          })
+        });
+        if (!res.ok) throw new Error('Approval request failed');
+        const data = await res.json();
+        if (data.run) {
+          saveRunToLocalCache(data.run);
+          if (data.run.status === 'Successfully Applied' && activeAgentCard) {
+            appliedCardsMap[activeAgentCard.id] = new Date().toISOString().slice(0, 10);
+            localStorage.setItem('rj_applied_cards', JSON.stringify(appliedCardsMap));
+          }
+          renderAgentModal(data.run);
+        }
+      } catch (err) {
+        document.getElementById('agent-status-badge').innerText = 'Failed';
+        document.getElementById('agent-error-box').innerText = String(err);
+        document.getElementById('agent-error-box').classList.remove('hidden');
+      }
+    }
+
+    loadAgentRunsFromBackend();
   </script>
 </body>
 </html>

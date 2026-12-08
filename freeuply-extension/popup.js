@@ -5,7 +5,7 @@ function renderPopupData(data) {
   const autoSubmitToggle = document.getElementById("autosubmit-toggle");
 
   autoToggle.checked = data.freeuplyAutoEnabled !== false;
-  autoSubmitToggle.checked = data.freeuplyAutoSubmit !== false;
+  autoSubmitToggle.checked = data.freeuplyAutoSubmit === true;
 
   if (data.freeuplyProfile) {
     syncState.innerText = "Synced and ready";
