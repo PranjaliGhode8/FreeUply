@@ -58,34 +58,18 @@
         </div>
       </div>
 
-      <!-- Right Controls: Portal Sessions, Universal AutoFill, Candidate Vault, Ledger & Theme -->
-      <div class="flex items-center space-x-2 sm:space-x-2.5">
+      <!-- Right Controls: About, Candidate Vault & Theme -->
+      <div class="flex items-center space-x-2 sm:space-x-3">
         
-        <!-- Portal Login Session Button -->
-        <button onclick="openSessionModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-zinc-700 hover:border-indigo-400 transition shadow-xs" title="Manage LinkedIn / Naukri persistent login session">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" id="nav-session-dot"></span>
-          <span class="hidden sm:inline">Portal Logins</span>
-          <span class="sm:hidden">Logins</span>
-        </button>
-
-        <!-- Universal Bookmarklet Modal Button -->
-        <button onclick="openBookmarkletModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-xs">
-          <span>⚡</span>
-          <span class="hidden sm:inline">AutoFill Copilot</span>
-          <span class="sm:hidden">AutoFill</span>
+        <!-- About Page Button -->
+        <button onclick="showAboutView()" class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 transition">
+          About
         </button>
 
         <!-- Candidate Vault Button -->
         <button onclick="openVaultModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-zinc-700 hover:border-slate-400 dark:hover:border-zinc-500 transition shadow-xs">
           <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          <span class="hidden sm:inline">Vault</span>
-        </button>
-
-        <!-- Application History Ledger Button -->
-        <button onclick="openHistoryModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 hover:bg-emerald-100 transition shadow-xs">
-          <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <span class="hidden sm:inline">Ledger:</span>
-          <span id="nav-app-count" class="font-mono font-bold">5</span>
+          <span class="hidden sm:inline">Profile</span>
         </button>
 
         <!-- Theme Toggle -->
@@ -111,7 +95,7 @@
           Upload your Resume
         </h2>
         <p class="text-base sm:text-lg text-slate-500 dark:text-slate-400 leading-relaxed font-normal">
-          Upload your resume file or pick a pre-configured profile. The engine extracts your core capabilities and searches <strong>across all major hiring platforms and corporate ATS portals</strong> for freshly posted roles with <strong>under 10 applicants</strong>.
+          Upload your resume or paste its text below. FreeUply reads your skills, experience, responsibilities, and qualifications to match you with relevant roles and calculate an estimated ATS compatibility score for each job.
         </p>
 
         <!-- Supported Platforms Badges (ALL HIRING SITES) -->
@@ -310,48 +294,74 @@
         </div>
       </div>
 
-      <!-- ==================================================== -->
-      <!-- TOOL: AUTO-APPLY TO ANY CUSTOM COMPANY JOB LINK     -->
-      <!-- ==================================================== -->
-      <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-7 space-y-4 card-shadow">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
-          <div>
-            <h4 class="font-serif-luxury font-bold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
-              <span>⚡</span>
-              <span>Auto-Apply to Any Company Job Link</span>
-            </h4>
-            <p class="text-xs text-slate-500 dark:text-slate-400">
-              Paste any job application link (Greenhouse, Lever, Workday, Ashby, Breezy HR, Keka, etc.) to let Playwright auto-fill and attach your resume!
-            </p>
-          </div>
-          <span class="text-xs font-mono text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-3 py-1 rounded-full border border-indigo-200 dark:border-indigo-800/40 shrink-0">
-            Multi-Step Wizard Engine
-          </span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div class="sm:col-span-8">
-            <input type="url" id="custom-apply-url" placeholder="Paste application URL: https://boards.greenhouse.io/... or https://jobs.lever.co/..." class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-500">
-          </div>
-          <div class="sm:col-span-4 flex gap-2">
-            <select id="custom-resume-select" class="bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-none">
-              <option value="support">Resume 2 (Support/DevOps)</option>
-              <option value="genai">fresher (4).pdf (GenAI)</option>
-              <option value="uiux">UXUI.pdf (Design)</option>
-            </select>
-            <button onclick="triggerCustomUrlApply()" class="flex-1 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs py-2.5 px-4 rounded-xl transition shrink-0 flex items-center justify-center gap-1.5">
-              <span>Run Bot</span>
-              <span>&rarr;</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Job Cards Grid (Multi-Hiring-Sites Buttons + Auto-Apply) -->
+      <!-- Job Cards Grid -->
       <div id="roles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <!-- Injected via JavaScript -->
       </div>
 
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- PAGE 3: ABOUT PAGE                                       -->
+    <!-- ======================================================== -->
+    <div id="view-about" class="hidden space-y-8 max-w-4xl mx-auto transition-all duration-300">
+      <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-zinc-800 pb-4">
+        <button onclick="showUploadView()" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition py-1.5 px-3 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          Back to Resume Upload
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <h1 class="text-3xl sm:text-4xl font-serif-luxury font-bold tracking-tight text-slate-900 dark:text-white">
+          About FreeUply
+        </h1>
+        <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+          Looking for a job takes too much time when you have to open ten different websites, scroll past outdated listings, and guess whether your resume actually fits a role before applying. FreeUply was created to make that process calmer, clearer, and easier to manage from one place.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 space-y-2.5 card-shadow">
+          <h3 class="font-serif-luxury font-bold text-lg text-slate-900 dark:text-white">
+            1. Upload Your Resume Once
+          </h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Upload your resume file or paste the text. FreeUply reads the skills, years of experience, responsibilities, and qualifications that are actually written in your resume—without making anything up.
+          </p>
+        </div>
+
+        <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 space-y-2.5 card-shadow">
+          <h3 class="font-serif-luxury font-bold text-lg text-slate-900 dark:text-white">
+            2. Match Roles That Fit Your Background
+          </h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Instead of showing unrelated openings, the list focuses on jobs aligned with the role in your resume. For each individual job card, we compare your resume against that specific posting across skills, experience, responsibilities, and qualifications.
+          </p>
+        </div>
+
+        <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 space-y-2.5 card-shadow">
+          <h3 class="font-serif-luxury font-bold text-lg text-slate-900 dark:text-white">
+            3. Honest, Per-Job Compatibility Scores
+          </h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Every job card shows its own estimated ATS compatibility score and breakdown. If your resume is missing a skill, degree, or experience detail, the score reflects that honestly so you know what to expect before you apply.
+          </p>
+        </div>
+
+        <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 space-y-2.5 card-shadow">
+          <h3 class="font-serif-luxury font-bold text-lg text-slate-900 dark:text-white">
+            4. Less Repetitive Searching Across Sites
+          </h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Instead of repeating the same searches on LinkedIn, Naukri, Indeed, Wellfound, Cutshort, and company career pages, FreeUply brings each listing together with direct links, clear posting details, and saved profile notes—so applying feels faster and more organized.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 rounded-2xl p-6 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+        <strong class="text-slate-900 dark:text-white">Transparency note:</strong> The compatibility scores shown on FreeUply are estimates calculated by comparing your resume text against each job's requirements. They are meant to help you decide where to focus your time and are not official scores from an employer's hiring system.
+      </div>
     </div>
 
   </main>
@@ -651,7 +661,7 @@
       <!-- Console Dispatch Stream -->
       <div class="bg-slate-900 text-slate-100 rounded-xl p-4 font-mono text-xs space-y-1.5 max-h-48 overflow-y-auto border border-slate-800" id="dispatch-console">
         <div class="text-slate-400">[*] Candidate Vault: Pranjali Ghode (ghodepranjali82@gmail.com)</div>
-        <div class="text-slate-400">[*] Multi-Step Wizard Engine Initialized</div>
+        <div class="text-slate-400">[*] Preparing job match details</div>
       </div>
 
       <!-- Real Proof Screenshots & Receipts -->
@@ -1463,6 +1473,7 @@
     function showUploadView() {
       document.getElementById('view-upload').classList.remove('hidden');
       document.getElementById('view-results').classList.add('hidden');
+      document.getElementById('view-about').classList.add('hidden');
       window.location.hash = '#upload';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1470,9 +1481,18 @@
     function showResultsView() {
       document.getElementById('view-upload').classList.add('hidden');
       document.getElementById('view-results').classList.remove('hidden');
+      document.getElementById('view-about').classList.add('hidden');
       window.location.hash = '#results';
       renderSkills();
       renderRoles();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showAboutView() {
+      document.getElementById('view-upload').classList.add('hidden');
+      document.getElementById('view-results').classList.add('hidden');
+      document.getElementById('view-about').classList.remove('hidden');
+      window.location.hash = '#about';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1544,28 +1564,162 @@
         .sort((a, b) => a.applicants - b.applicants);
     }
 
+    const ATS_SKILLS_LEXICON = [
+      "python", "sql", "aws", "kubernetes", "docker", "linux", "rancher",
+      "grafana", "opsgenie", "bash", "incident management", "incident response",
+      "rca", "sla", "langchain", "rag", "faiss", "openai", "generative ai",
+      "llm", "vector", "figma", "ui/ux", "prototyping", "wireframing", "ci/cd",
+      "jenkins", "git", "jira", "servicenow", "rest api", "pandas",
+      "machine learning", "terraform", "monitoring", "troubleshooting", "sre"
+    ];
+
+    const ATS_RESP_LEXICON = [
+      "incident management", "troubleshooting", "root cause", "rca", "monitoring",
+      "automation", "scripting", "deployment", "ci/cd", "debugging", "log analysis",
+      "api", "database", "sql", "kubernetes", "cloud", "sla", "rag", "llm",
+      "prototyping", "wireframing", "user research", "design", "testing", "support"
+    ];
+
+    const ATS_QUAL_LEXICON = [
+      "b.tech", "b.e", "bachelor", "master", "m.tech", "mca", "bca", "b.sc", "m.sc",
+      "mba", "degree", "computer science", "information technology", "engineering",
+      "certified", "certification", "diploma", "graduate"
+    ];
+
+    function parseResumeProfileJS(text) {
+      const low = (text || "").toLowerCase();
+      const skills = ATS_SKILLS_LEXICON.filter(s => {
+        const escaped = s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, 'i').test(low);
+      });
+
+      let yearsExp = null;
+      const expMatch = low.match(/(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s*(?:of)?\s*(?:experience|exp)?/);
+      if (expMatch) {
+        yearsExp = parseFloat(expMatch[1]);
+      } else if (/\b(fresher|intern|internship|entry[- ]level)\b/.test(low)) {
+        yearsExp = 0;
+      }
+
+      const qualifications = ATS_QUAL_LEXICON.filter(q => {
+        const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, 'i').test(low);
+      });
+
+      const responsibilities = ATS_RESP_LEXICON.filter(r => low.includes(r));
+
+      return { skills, yearsExp, qualifications, responsibilities };
+    }
+
+    function computeJobAtsScoreJS(resumeProfile, job) {
+      const jobSkills = (job.skills || job.core_skills || []).map(s => s.toLowerCase());
+      const jdBlob = `${job.jd_snippet || ''} ${job.pitch || ''}`.toLowerCase();
+
+      // 1. Skills Match (40%)
+      let skillsScore = 0;
+      let skillsNote = "No matching skills found";
+      if (jobSkills.length > 0) {
+        const matched = jobSkills.filter(js =>
+          resumeProfile.skills.some(rs => rs === js || rs.includes(js) || js.includes(rs))
+        );
+        skillsScore = Math.round((matched.length / jobSkills.length) * 100);
+        skillsNote = `${matched.length}/${jobSkills.length} skills`;
+      } else {
+        skillsScore = resumeProfile.skills.length > 0 ? 30 : 0;
+        skillsNote = "Limited job skill list";
+      }
+
+      // 2. Experience Match (25%)
+      let expScore = 25;
+      let expNote = "Years not found in resume";
+      const reqMatch = (job.recommended_exp || '').match(/(\d+)/);
+      const reqMin = reqMatch ? parseFloat(reqMatch[1]) : null;
+      if (resumeProfile.yearsExp !== null) {
+        if (reqMin === null) {
+          expScore = 70;
+          expNote = `${resumeProfile.yearsExp} yrs in resume`;
+        } else if (resumeProfile.yearsExp >= reqMin) {
+          expScore = resumeProfile.yearsExp <= reqMin + 4 ? 95 : 85;
+          expNote = `${resumeProfile.yearsExp} yrs meets ${reqMin}+ yrs`;
+        } else if (reqMin > 0) {
+          expScore = Math.max(20, Math.round((resumeProfile.yearsExp / reqMin) * 100));
+          expNote = `${resumeProfile.yearsExp} yrs vs ${reqMin}+ yrs req`;
+        } else {
+          expScore = 90;
+          expNote = "Entry-level aligned";
+        }
+      }
+
+      // 3. Responsibility Match (20%)
+      const jobResp = ATS_RESP_LEXICON.filter(r => jdBlob.includes(r));
+      let respScore = 20;
+      let respNote = "Not enough resume detail";
+      if (jobResp.length > 0) {
+        const matchedResp = jobResp.filter(r => resumeProfile.responsibilities.includes(r));
+        respScore = Math.round((matchedResp.length / jobResp.length) * 100);
+        respNote = `${matchedResp.length}/${jobResp.length} duties matched`;
+      } else if (resumeProfile.responsibilities.length > 0) {
+        respScore = 40;
+        respNote = "Partial duty alignment";
+      }
+
+      // 4. Qualification Match (15%)
+      let qualScore = 20;
+      let qualNote = "Not found in resume";
+      if (resumeProfile.qualifications.length > 0) {
+        const jobQuals = ATS_QUAL_LEXICON.filter(q => jdBlob.includes(q));
+        if (jobQuals.length > 0) {
+          const hit = jobQuals.some(q => resumeProfile.qualifications.includes(q));
+          qualScore = hit ? 95 : 65;
+          qualNote = hit ? "Matches listed qualification" : "Degree listed in resume";
+        } else {
+          qualScore = 80;
+          qualNote = "Qualification listed in resume";
+        }
+      }
+
+      const overall = Math.round(skillsScore * 0.40 + expScore * 0.25 + respScore * 0.20 + qualScore * 0.15);
+      return {
+        overall,
+        skills: { score: skillsScore, note: skillsNote },
+        experience: { score: expScore, note: expNote },
+        responsibility: { score: respScore, note: respNote },
+        qualification: { score: qualScore, note: qualNote },
+        disclaimer: "Estimated ATS compatibility based on your resume vs. this job posting (not an employer ATS score)."
+      };
+    }
+
+    function applyPerJobAtsScoring(roles, resumeText) {
+      const profile = parseResumeProfileJS(resumeText);
+      return roles.map(r => {
+        if (r.ats_breakdown) return r;
+        const ats = computeJobAtsScoreJS(profile, r);
+        return { ...r, match_score: ats.overall, ats_breakdown: ats };
+      });
+    }
+
     async function loadSampleProfileAndGo(type) {
       const nameElem = document.getElementById('display-candidate-name');
+      let sampleResumeText = "";
 
       if (type === 'support') {
         if (nameElem) nameElem.innerText = "Pranjali Ghode — Production Support & DevOps (3 Yrs Exp)";
         detectedSkills = ["Production Support", "AWS (EC2/S3/RDS)", "Kubernetes (Rancher)", "SQL", "Linux", "Incident Response", "Grafana", "Opsgenie", "Python Automation"];
-        currentRoles = MASTER_ROLES
-          .filter(r => r.target_resume === 'support')
-          .map(r => ({ ...r, match_score: r.category.includes("Support") ? 98 : 92 }));
+        sampleResumeText = "Pranjali Ghode. 3 years experience in Production Support, Application Support, Incident Management, RCA, SLA, Kubernetes, Rancher, Linux, SQL, AWS, Grafana, Opsgenie, Python automation, scripting, log analysis, B.E. Engineering.";
+        currentRoles = MASTER_ROLES.filter(r => r.target_resume === 'support');
       } else if (type === 'genai') {
         if (nameElem) nameElem.innerText = "Pranjali Ghode — Entry-Level Generative AI Engineer (fresher (4).pdf)";
         detectedSkills = ["Python", "Generative AI", "RAG", "LangChain", "FAISS Vector DB", "OpenAI APIs", "Prompt Engineering", "Streamlit", "REST APIs"];
-        currentRoles = MASTER_ROLES
-          .filter(r => r.target_resume === 'genai')
-          .map(r => ({ ...r, match_score: 97 }));
+        sampleResumeText = "Pranjali Ghode. Fresher entry-level Generative AI Engineer. Python, RAG, LangChain, FAISS, OpenAI, LLM, vector, REST API, machine learning, scripting, prototyping, B.E. Computer Science Engineering.";
+        currentRoles = MASTER_ROLES.filter(r => r.target_resume === 'genai');
       } else if (type === 'uiux') {
         if (nameElem) nameElem.innerText = "Pranjali Ghode — UI/UX Designer & Prototyping (UXUI.pdf)";
         detectedSkills = ["Figma", "UI/UX Design", "AI Prototyping", "User Research", "Wireframing", "Component Systems", "Earthen Knot Case Study"];
-        currentRoles = MASTER_ROLES
-          .filter(r => r.target_resume === 'uiux')
-          .map(r => ({ ...r, match_score: 96 }));
+        sampleResumeText = "Pranjali Ghode. UI/UX Designer, Figma, wireframing, prototyping, user research, design, usability testing, Fresher, B.E. Engineering.";
+        currentRoles = MASTER_ROLES.filter(r => r.target_resume === 'uiux');
       }
+
+      currentRoles = applyPerJobAtsScoring(currentRoles, sampleResumeText);
 
       try {
         const res = await fetch(`/api/live-jobs?track=${encodeURIComponent(type)}`);
@@ -1619,24 +1773,15 @@
         }
       }
 
-      // Fallback analyzer: detect role from resume text + filename
+      // Fallback analyzer: detect role from resume text + filename without fabricating missing fields
       const fileName = fileInput.files.length > 0 ? fileInput.files[0].name : "";
       const combinedText = `${fileName} ${textInput}`;
-      const content = combinedText.toLowerCase();
-      detectedSkills = [];
-      const testKeywords = ["python", "aws", "kubernetes", "sql", "linux", "rag", "langchain", "faiss", "figma", "grafana", "incident", "sla", "rca", "opsgenie", "docker", "ci/cd", "ui/ux", "wireframing"];
-      
-      testKeywords.forEach(k => {
-        if (content.includes(k)) detectedSkills.push(k.toUpperCase());
-      });
-
-      if (detectedSkills.length === 0) {
-        detectedSkills = ["PYTHON", "AWS", "KUBERNETES", "SQL", "LINUX", "INCIDENT MANAGEMENT"];
-      }
+      const resumeProfile = parseResumeProfileJS(combinedText);
+      detectedSkills = resumeProfile.skills.map(s => s.toUpperCase());
 
       const nameElem = document.getElementById('display-candidate-name');
-      if (nameElem) nameElem.innerText = "Pranjali Ghode (Resume Analyzed)";
-      currentRoles = filterRolesForResumeText(combinedText);
+      if (nameElem) nameElem.innerText = "Candidate (Resume Analyzed)";
+      currentRoles = applyPerJobAtsScoring(filterRolesForResumeText(combinedText), combinedText);
       showResultsView();
     }
 
@@ -1809,8 +1954,8 @@
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider font-mono">
                   ${jobSource} • ${r.category}
                 </span>
-                <span class="inline-flex items-center text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-zinc-700">
-                  ${r.match_score || 95}% Match
+                <span class="inline-flex items-center text-xs font-mono font-bold px-2.5 py-1 rounded-full ${(r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0)) >= 75 ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'} border">
+                  ${r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0)}% Est. ATS
                 </span>
               </div>
               
@@ -1860,6 +2005,37 @@
               </div>
             </div>
 
+            <!-- Job-Specific Estimated ATS Compatibility Breakdown -->
+            ${r.ats_breakdown ? `
+              <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/50 p-3 space-y-2">
+                <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <span>Estimated ATS Breakdown</span>
+                  <span class="font-bold text-slate-800 dark:text-slate-200">${r.ats_breakdown.overall}%</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                  <div class="bg-white dark:bg-zinc-800/80 rounded-lg px-2 py-1.5 border border-slate-100 dark:border-zinc-700/60">
+                    <div class="flex justify-between font-semibold text-slate-700 dark:text-slate-200"><span>Skills</span><span>${r.ats_breakdown.skills.score}%</span></div>
+                    <div class="text-[10px] text-slate-400 truncate" title="${r.ats_breakdown.skills.note}">${r.ats_breakdown.skills.note}</div>
+                  </div>
+                  <div class="bg-white dark:bg-zinc-800/80 rounded-lg px-2 py-1.5 border border-slate-100 dark:border-zinc-700/60">
+                    <div class="flex justify-between font-semibold text-slate-700 dark:text-slate-200"><span>Experience</span><span>${r.ats_breakdown.experience.score}%</span></div>
+                    <div class="text-[10px] text-slate-400 truncate" title="${r.ats_breakdown.experience.note}">${r.ats_breakdown.experience.note}</div>
+                  </div>
+                  <div class="bg-white dark:bg-zinc-800/80 rounded-lg px-2 py-1.5 border border-slate-100 dark:border-zinc-700/60">
+                    <div class="flex justify-between font-semibold text-slate-700 dark:text-slate-200"><span>Duties</span><span>${r.ats_breakdown.responsibility.score}%</span></div>
+                    <div class="text-[10px] text-slate-400 truncate" title="${r.ats_breakdown.responsibility.note}">${r.ats_breakdown.responsibility.note}</div>
+                  </div>
+                  <div class="bg-white dark:bg-zinc-800/80 rounded-lg px-2 py-1.5 border border-slate-100 dark:border-zinc-700/60">
+                    <div class="flex justify-between font-semibold text-slate-700 dark:text-slate-200"><span>Qualification</span><span>${r.ats_breakdown.qualification.score}%</span></div>
+                    <div class="text-[10px] text-slate-400 truncate" title="${r.ats_breakdown.qualification.note}">${r.ats_breakdown.qualification.note}</div>
+                  </div>
+                </div>
+                <p class="text-[10px] text-slate-400 leading-snug">
+                  Estimated compatibility based on your resume vs. this posting — not an official employer ATS score.
+                </p>
+              </div>
+            ` : ''}
+
             <!-- Single Platform Application Link -->
             <div class="pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-2">
               <a href="${applyUrl}" target="_blank" rel="noopener noreferrer" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow-xs flex items-center justify-between transition">
@@ -1886,16 +2062,6 @@
 
     async function triggerAutoApplySingle(roleId) {
       await executeAutopilotDispatch([roleId]);
-    }
-
-    async function triggerCustomUrlApply() {
-      const url = document.getElementById('custom-apply-url').value.trim();
-      const resume = document.getElementById('custom-resume-select').value;
-      if (!url) {
-        alert("Please paste a valid job application URL (Greenhouse, Lever, Workday, Breezy, etc.)");
-        return;
-      }
-      await executeAutopilotDispatch(["custom"], url, resume);
     }
 
     async function executeAutopilotDispatch(jobIds, customUrl = null, customResume = "support") {

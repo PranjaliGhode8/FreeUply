@@ -645,29 +645,20 @@ def analyze_resume_text(text):
     applicant_pool = [0, 1, 2, 2, 3, 4, 4, 5, 6, 7, 8, 9]
     hours_pool = [1, 2, 3, 5, 6, 8, 11, 14, 16, 18, 20, 22]
 
+    resume_profile = ats_fetcher.parse_resume_profile(text)
+
     for idx, role in enumerate(ROLE_DATABASE):
         matching_skills = [s for s in role["core_skills"] if s in text_lower]
-        score = int((len(matching_skills) / max(len(role["core_skills"]) * 0.6, 1)) * 100)
-        score = min(98, max(45, score))
 
         if (role["category"] == "Support & Cloud Operations" and is_support) or \
            (role["category"] == "Generative AI & LLMs" and is_genai) or \
            (role["category"] == "UI/UX & Product Design" and is_uiux) or \
            (role["category"] == "DevOps & Infrastructure" and (is_devops or is_support)) or \
            (not is_support and not is_genai and not is_uiux and not is_devops):
-            if role["category"] == "Support & Cloud Operations" and is_support:
-                score = max(score, 98)
-            elif role["category"] == "Generative AI & LLMs" and is_genai:
-                score = max(score, 96)
-            elif role["category"] == "UI/UX & Product Design" and is_uiux:
-                score = max(score, 95)
-            elif role["category"] == "DevOps & Infrastructure" and (is_devops or is_support):
-                score = max(score, 92)
-
             applicants = applicant_pool[(idx + len(text_lower)) % len(applicant_pool)]
             hours_ago = hours_pool[(idx * 2 + len(text_lower)) % len(hours_pool)]
 
-            matched_roles.append({
+            item = {
                 "id": role["id"],
                 "title": role["title"],
                 "company": role.get("company", role["sample_companies"][0]),
@@ -680,14 +671,19 @@ def analyze_resume_text(text):
                 "hours_ago": hours_ago,
                 "date_posted": f"{hours_ago} hour{'s' if hours_ago > 1 else ''} ago",
                 "date_posted_str": f"Posted {hours_ago} hour{'s' if hours_ago > 1 else ''} ago",
-                "match_score": score,
+                "skills": role["core_skills"],
                 "matching_skills": matching_skills if matching_skills else role["core_skills"][:4],
                 "sample_companies": role["sample_companies"],
                 "direct_apply_url": role.get("direct_apply_url", ""),
                 "portal_type": role.get("portal_type", "All Hiring Sites"),
                 "pitch": role["pitch"],
+                "jd_snippet": role["pitch"],
                 "target_resume": role.get("target_resume", "support")
-            })
+            }
+            ats = ats_fetcher.compute_job_ats_score(resume_profile, item)
+            item["match_score"] = ats["overall"]
+            item["ats_breakdown"] = ats
+            matched_roles.append(item)
 
     # Merge live exact ATS jobs (Greenhouse, Lever, Ashby, Workday)
     try:
