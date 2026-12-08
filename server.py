@@ -17,7 +17,7 @@ import datetime
 import urllib.parse
 import subprocess
 import sqlite3
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 import ats_fetcher
 import application_agent
 import career_matcher
@@ -85,7 +85,7 @@ ROLE_DATABASE = [
         "id": "prod_support",
         "title": "Production Support Engineer",
         "company": "Zact Inc.",
-        "category": "Support & Cloud Operations",
+        "category": "Support & Technical Operations",
         "core_skills": ["production support", "incident management", "troubleshooting", "sql", "linux", "sla", "rca", "runbooks", "monitoring"],
         "recommended_experience": "1-4 years",
         "sample_companies": ["Zact Inc.", "Reward360", "FIS Global", "InfoCepts", "Persistent"],
@@ -98,7 +98,7 @@ ROLE_DATABASE = [
         "id": "app_support",
         "title": "Application Support Analyst",
         "company": "Zact Inc.",
-        "category": "Support & Cloud Operations",
+        "category": "Support & Technical Operations",
         "core_skills": ["application support", "sql", "linux", "api", "incident response", "log analysis", "ticketing", "service now", "jira"],
         "recommended_experience": "1-3 years",
         "sample_companies": ["Zact Inc.", "Enterprise SaaS"],
@@ -493,6 +493,30 @@ def extract_text_from_pdf(pdf_bytes):
         print(f"Error parsing PDF: {e}")
         return ""
 
+
+def extract_text_from_uploaded_file(file_bytes, filename=""):
+    """Extract resume text from PDF, DOCX, or plain-text/Markdown uploads."""
+    low_name = (filename or "").lower()
+    if low_name.endswith(".docx") or file_bytes[:4] == b"PK\x03\x04":
+        try:
+            import io
+            import xml.etree.ElementTree as ET
+            import zipfile
+            with zipfile.ZipFile(io.BytesIO(file_bytes)) as zf:
+                if "word/document.xml" in zf.namelist():
+                    root = ET.fromstring(zf.read("word/document.xml"))
+                    return "\n".join("".join(p.itertext()) for p in root.iter() if p.tag.endswith("}p")).strip()
+        except Exception as e:
+            print(f"Error parsing DOCX: {e}")
+    if low_name.endswith((".txt", ".md")) or file_bytes[:4] != b"%PDF":
+        try:
+            decoded = file_bytes.decode("utf-8", errors="ignore").strip()
+            if decoded and sum(c.isprintable() or c in "\r\n\t" for c in decoded[:500]) / max(1, min(500, len(decoded))) > 0.85:
+                return decoded
+        except Exception:
+            pass
+    return extract_text_from_pdf(file_bytes)
+
 def analyze_resume_text(text, profile=None):
     lines = [l.strip() for l in (text or "").split("\n") if l.strip()]
     name = "Candidate"
@@ -587,7 +611,54 @@ def analyze_resume_text(text, profile=None):
         "roles": matched_roles,
     }
 
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB upload cap
+
+_LOCAL_TRUSTED_ORIGINS = {
+    "http://127.0.0.1:5050",
+    "http://localhost:5050",
+}
+_PUBLIC_READ_ORIGINS = _LOCAL_TRUSTED_ORIGINS | {
+    "https://freeuply.in",
+    "http://freeuply.in",
+    "https://www.freeuply.in",
+    "https://pranjalighode8.github.io",
+}
+_PUBLIC_CORS_PATHS = {
+    "/api/live-jobs",
+    "/api/search-jobs",
+    "/api/jobs/verify",
+    "/api/career/analyze",
+    "/api/agent/draft-answers",
+}
+
+
 class RequestHandler(SimpleHTTPRequestHandler):
+    def address_string(self):
+        # Skip blocking reverse-DNS lookups on local/concurrent requests
+        return self.client_address[0]
+
+    def _is_trusted_origin(self, origin, allow_public=False):
+        if not origin:
+            return True
+        allowed = _PUBLIC_READ_ORIGINS if allow_public else _LOCAL_TRUSTED_ORIGINS
+        if origin in allowed or origin.startswith("chrome-extension://"):
+            return True
+        return False
+
+    def send_header(self, keyword, value):
+        # Never expose wildcard '*' CORS to arbitrary websites; reflect allowlisted origin cleanly
+        if keyword.lower() == "access-control-allow-origin" and value == "*":
+            origin = (self.headers.get("Origin") or "").strip()
+            path_only = self.path.split("?", 1)[0]
+            allow_pub = path_only in _PUBLIC_CORS_PATHS
+            if origin and self._is_trusted_origin(origin, allow_public=allow_pub):
+                super().send_header(keyword, origin)
+                super().send_header("Vary", "Origin")
+            elif not origin:
+                super().send_header(keyword, "http://127.0.0.1:5050")
+            return
+        super().send_header(keyword, value)
+
     def translate_path(self, path):
         path = path.split('?', 1)[0].split('#', 1)[0]
         trailing_slash = path.rstrip().endswith('/')
@@ -609,6 +680,10 @@ class RequestHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
+        origin = (self.headers.get("Origin") or "").strip()
+        if origin and not self._is_trusted_origin(origin, allow_public=(parsed.path in _PUBLIC_CORS_PATHS)):
+            self.send_error(403, "Origin not allowed")
+            return
 
         if parsed.path == '/api/profile':
             profile = db_load_profile()
@@ -711,7 +786,19 @@ class RequestHandler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
-        content_length = int(self.headers.get('Content-Length', 0))
+        path_only = self.path.split("?", 1)[0]
+        origin = (self.headers.get("Origin") or "").strip()
+        if origin and not self._is_trusted_origin(origin, allow_public=(path_only in _PUBLIC_CORS_PATHS)):
+            self.send_error(403, "Origin not allowed")
+            return
+        try:
+            content_length = int(self.headers.get('Content-Length', 0))
+        except ValueError:
+            self.send_error(400, "Invalid Content-Length")
+            return
+        if content_length < 0 or content_length > MAX_UPLOAD_BYTES:
+            self.send_error(413, "Payload too large (10 MB max)")
+            return
         post_data = self.rfile.read(content_length)
 
         if self.path == '/api/profile':
@@ -915,15 +1002,18 @@ class RequestHandler(SimpleHTTPRequestHandler):
         elif self.path == '/api/open-portal':
             try:
                 data = json.loads(post_data.decode('utf-8'))
-                url = data.get("url")
-                if url:
-                    subprocess.run(["open", url])
-                    self.send_response(200)
-                    self.send_header('Content-Type', 'application/json')
-                    self.send_header('Access-Control-Allow-Origin', '*')
-                    self.end_headers()
-                    self.wfile.write(json.dumps({"status": "opened", "url": url}).encode('utf-8'))
+                url = (data.get("url") or "").strip()
+                parsed_u = urllib.parse.urlparse(url)
+                if parsed_u.scheme not in ("http", "https") or not parsed_u.netloc:
+                    self.send_error(400, "Only http/https portal URLs are allowed")
                     return
+                subprocess.run(["open", url])
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(json.dumps({"status": "opened", "url": url}).encode('utf-8'))
+                return
             except Exception as e:
                 self.send_error(400, str(e))
                 return
@@ -932,19 +1022,24 @@ class RequestHandler(SimpleHTTPRequestHandler):
             content_type = self.headers.get('Content-Type', '')
             resume_text = ""
             if 'multipart/form-data' in content_type:
-                boundary = content_type.split("boundary=")[1].encode()
-                parts = post_data.split(b'--' + boundary)
-                for part in parts:
-                    if b'filename="' in part:
-                        header_end = part.find(b'\r\n\r\n')
-                        if header_end != -1:
-                            file_bytes = part[header_end+4:].rstrip(b'\r\n')
-                            resume_text = extract_text_from_pdf(file_bytes)
-                            break
-                    elif b'name="resume_text"' in part:
-                        header_end = part.find(b'\r\n\r\n')
-                        if header_end != -1:
-                            resume_text = part[header_end+4:].rstrip(b'\r\n').decode('utf-8', errors='ignore')
+                m_bnd = re.search(r'boundary="?([^";\s]+)"?', content_type)
+                if m_bnd:
+                    boundary = m_bnd.group(1).encode()
+                    parts = post_data.split(b'--' + boundary)
+                    for part in parts:
+                        if b'filename="' in part:
+                            header_end = part.find(b'\r\n\r\n')
+                            if header_end != -1:
+                                hdr_bytes = part[:header_end]
+                                m_fn = re.search(rb'filename="([^"]*)"', hdr_bytes)
+                                fname = m_fn.group(1).decode('utf-8', errors='ignore') if m_fn else ""
+                                file_bytes = part[header_end+4:].rstrip(b'\r\n')
+                                resume_text = extract_text_from_uploaded_file(file_bytes, fname)
+                                break
+                        elif b'name="resume_text"' in part:
+                            header_end = part.find(b'\r\n\r\n')
+                            if header_end != -1:
+                                resume_text = part[header_end+4:].rstrip(b'\r\n').decode('utf-8', errors='ignore')
             elif 'application/json' in content_type:
                 try:
                     data = json.loads(post_data.decode('utf-8'))
@@ -1074,9 +1169,14 @@ class RequestHandler(SimpleHTTPRequestHandler):
         self.send_header('Access-Control-Allow-Headers', 'Content-Type')
         self.end_headers()
 
+class _ThreadingServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+
 def run_server():
     server_address = ('127.0.0.1', PORT)
-    httpd = HTTPServer(server_address, RequestHandler)
+    httpd = _ThreadingServer(server_address, RequestHandler)
     print(f"[*] FreeUply Real Autopilot running at http://127.0.0.1:{PORT}")
     httpd.serve_forever()
 

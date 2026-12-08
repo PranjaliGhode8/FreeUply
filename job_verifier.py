@@ -158,17 +158,7 @@ def is_search_or_listing_url(url):
     return False, ""
 
 
-def _cache_get(url):
-    now_ts = int(time.time())
-    with _db_lock:
-        conn = sqlite3.connect(DB_PATH)
-        conn.row_factory = sqlite3.Row
-        cur = conn.cursor()
-        cur.execute("SELECT * FROM job_verification_cache WHERE url = ?", (url,))
-        row = cur.fetchone()
-        conn.close()
-    if not row:
-        return None
+def _row_to_cache_dict(row, now_ts):
     age = now_ts - int(row["checked_at"])
     status = row["status"]
     ttl = (
@@ -189,6 +179,41 @@ def _cache_get(url):
         "checked_at": datetime.datetime.fromtimestamp(int(row["checked_at"]), tz=datetime.timezone.utc).isoformat(),
         "cached": True,
     }
+
+
+def _cache_get(url):
+    now_ts = int(time.time())
+    with _db_lock:
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM job_verification_cache WHERE url = ?", (url,))
+        row = cur.fetchone()
+        conn.close()
+    return _row_to_cache_dict(row, now_ts) if row else None
+
+
+def _cache_get_many(urls):
+    """Fetch valid cached verification results for a batch of URLs in one SQLite query."""
+    clean = [u for u in set(urls) if u]
+    if not clean:
+        return {}
+    now_ts = int(time.time())
+    out = {}
+    with _db_lock:
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+        for i in range(0, len(clean), 200):
+            batch = clean[i:i + 200]
+            placeholders = ",".join("?" for _ in batch)
+            cur.execute(f"SELECT * FROM job_verification_cache WHERE url IN ({placeholders})", batch)
+            for row in cur.fetchall():
+                item = _row_to_cache_dict(row, now_ts)
+                if item:
+                    out[item["url"]] = item
+        conn.close()
+    return out
 
 
 def _cache_set(result):
@@ -467,6 +492,8 @@ def verify_jobs_batch(jobs, max_needed=18, max_workers=10, use_cache=True):
             continue
         candidates.append(job)
 
+    cached_map = _cache_get_many([j.get("direct_apply_url") or j.get("apply_url") or "" for j in candidates]) if use_cache else {}
+
     # Verify in ranked chunks so we stop cleanly once max_needed live jobs are confirmed
     chunk_size = max(max_needed, 12)
     idx = 0
@@ -474,23 +501,24 @@ def verify_jobs_batch(jobs, max_needed=18, max_workers=10, use_cache=True):
         while idx < len(candidates) and len(verified) < max_needed:
             chunk = candidates[idx:idx + chunk_size]
             idx += chunk_size
-            fut_map = {
-                pool.submit(
-                    verify_job_url,
-                    job.get("direct_apply_url") or job.get("apply_url") or "",
-                    job.get("title", ""),
-                    job.get("company", ""),
-                    use_cache,
-                ): job
-                for job in chunk
-            }
+            fut_map = {}
+            for job in chunk:
+                jurl = (job.get("direct_apply_url") or job.get("apply_url") or "").strip()
+                if jurl in cached_map:
+                    continue
+                fut_map[pool.submit(verify_job_url, jurl, job.get("title", ""), job.get("company", ""), False)] = job
+
             # Preserve ranked chunk order
             for job in chunk:
-                fut = next(f for f, j in fut_map.items() if j is job)
-                try:
-                    vres = fut.result()
-                except Exception as e:
-                    vres = _build_result(job.get("direct_apply_url", ""), False, "temporary_error", False, str(e))
+                jurl = (job.get("direct_apply_url") or job.get("apply_url") or "").strip()
+                if jurl in cached_map:
+                    vres = cached_map[jurl]
+                else:
+                    fut = next(f for f, j in fut_map.items() if j is job)
+                    try:
+                        vres = fut.result()
+                    except Exception as e:
+                        vres = _build_result(jurl, False, "temporary_error", False, str(e))
 
                 if vres["available"]:
                     enriched = dict(job)

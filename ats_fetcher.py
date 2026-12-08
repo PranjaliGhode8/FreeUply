@@ -84,6 +84,15 @@ def _strip_html(raw_html):
     return re.sub(r"\s+", " ", text).strip()
 
 
+def _truncate_words(text, limit=260):
+    """Truncate cleanly at a word boundary without cutting words in half."""
+    clean = re.sub(r"\s+", " ", (text or "").strip())
+    if len(clean) <= limit:
+        return clean
+    cut = clean[:limit].rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return (cut or clean[:limit]).strip() + "..."
+
+
 def _extract_experience(text):
     if not text:
         return "Not specified"
@@ -195,7 +204,7 @@ def fetch_greenhouse(board_slug, company_name):
                 "skills": _extract_skills(f"{title} {jd_plain}"),
                 "category": category,
                 "target_resume": target_resume,
-                "jd_snippet": jd_plain[:260],
+                "jd_snippet": _truncate_words(jd_plain, 260),
                 "jd_full": jd_plain[:3000],
             })
     except Exception:
@@ -241,7 +250,7 @@ def fetch_lever(company_slug, company_name):
                 "skills": _extract_skills(f"{title} {jd_plain}"),
                 "category": category,
                 "target_resume": target_resume,
-                "jd_snippet": jd_plain[:260],
+                "jd_snippet": _truncate_words(jd_plain, 260),
                 "jd_full": jd_plain[:3000],
             })
     except Exception:
@@ -283,7 +292,7 @@ def fetch_ashby(company_slug, company_name):
                 "skills": _extract_skills(f"{title} {jd_plain}"),
                 "category": category,
                 "target_resume": target_resume,
-                "jd_snippet": jd_plain[:260],
+                "jd_snippet": _truncate_words(jd_plain, 260),
                 "jd_full": jd_plain[:3000],
             })
     except Exception:
@@ -375,7 +384,7 @@ def fetch_jsonld_job(url):
                         "skills": _extract_skills(f"{title} {jd_plain}"),
                         "category": category,
                         "target_resume": target_resume,
-                        "jd_snippet": jd_plain[:260],
+                        "jd_snippet": _truncate_words(jd_plain, 260),
                     }
     except Exception:
         pass
@@ -483,6 +492,43 @@ def compute_job_ats_score(resume_profile, job):
     return ats_engine.evaluate_ats_compatibility(resume_profile, job)
 
 
+def _collapse_duplicate_jobs(jobs):
+    """Collapse multi-location regional clones sharing (company, normalized title) into clean entries."""
+    grouped = {}
+    order = []
+    for job in jobs:
+        key = (
+            (job.get("company") or "").strip().lower(),
+            re.sub(r"\s+", " ", (job.get("title") or "").strip().lower()),
+        )
+        loc = (job.get("location") or "").strip()
+        if key not in grouped:
+            entry = dict(job)
+            entry["_locs"] = [loc] if loc else []
+            grouped[key] = entry
+            order.append(entry)
+        else:
+            existing = grouped[key]
+            if loc and loc not in existing["_locs"]:
+                existing["_locs"].append(loc)
+                # Prefer India/Remote location label if primary was US/Europe-only
+                if any(k in loc.lower() for k in ("india", "pune", "bengaluru", "bangalore", "remote")) and not any(k in (existing.get("location") or "").lower() for k in ("india", "pune", "bengaluru", "bangalore", "remote")):
+                    existing["location"] = loc
+                    if job.get("direct_apply_url"):
+                        existing["direct_apply_url"] = job["direct_apply_url"]
+
+    out = []
+    for item in order:
+        locs = item.pop("_locs", [])
+        if len(locs) > 1:
+            item["alternate_locations"] = [l for l in locs if l != item.get("location")][:5]
+            item["jd_snippet"] = _truncate_words(item.get("jd_snippet") or item.get("pitch") or "", 260)
+        elif item.get("jd_snippet"):
+            item["jd_snippet"] = _truncate_words(item["jd_snippet"], 260)
+        out.append(item)
+    return out
+
+
 def match_live_jobs_to_resume(resume_text, extracted_skills, limit=24, verify_live=True, return_meta=False, profile=None, discovery=None):
     """Discover transferable roles and match, explain, and live-verify real ATS jobs."""
     jobs = [
@@ -499,9 +545,9 @@ def match_live_jobs_to_resume(resume_text, extracted_skills, limit=24, verify_li
         jobs,
         profile=profile,
         discovery=discovery,
-        limit=max(limit * 3, 45),
+        limit=max(limit * 4, 80),
     )
-    ranked_candidates = scored["jobs"]
+    ranked_candidates = _collapse_duplicate_jobs(scored["jobs"])[:max(limit * 2, 40)]
 
     if not verify_live:
         out = ranked_candidates[:limit]
@@ -588,7 +634,8 @@ def search_verified_live_jobs(query, location="", limit=18):
         scored.append(item)
 
     scored.sort(key=lambda x: (-x["_rel"], x.get("hours_ago", 999)))
-    ver = job_verifier.verify_jobs_batch(scored[:max(limit * 3, 45)], max_needed=limit, max_workers=10, use_cache=True)
+    deduped = _collapse_duplicate_jobs(scored)[:max(limit * 3, 45)]
+    ver = job_verifier.verify_jobs_batch(deduped, max_needed=limit, max_workers=10, use_cache=True)
     for j in ver["verified_jobs"]:
         j.pop("_rel", None)
     return ver

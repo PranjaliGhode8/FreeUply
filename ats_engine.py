@@ -32,15 +32,20 @@ DEFAULT_ATS_WEIGHTS = {
 
 # Canonical technical & functional skills (distinct from tools & responsibilities)
 CANONICAL_SKILLS = [
-    "python", "java", "javascript", "typescript", "sql", "linux", "bash",
+    "python", "java", "javascript", "typescript", "c++", "golang", "rust", "ruby",
+    "flutter", "react", "node.js", "sql", "linux", "bash",
     "incident management", "root cause analysis", "sla management",
-    "production support", "application support", "cloud support",
+    "production support", "application support", "cloud support", "technical support",
     "troubleshooting", "monitoring", "log analysis", "sre", "devops",
     "ci/cd", "rest api", "microservices", "machine learning",
     "generative ai", "rag", "prompt engineering", "vector search",
     "ui/ux design", "wireframing", "prototyping", "user research",
-    "usability testing", "design systems", "relational databases",
-    "cloud infrastructure", "container orchestration", "automation scripting",
+    "usability testing", "design systems", "visual design",
+    "relational databases", "cloud infrastructure", "container orchestration",
+    "automation scripting", "cybersecurity", "network security", "penetration testing",
+    "sales development", "outbound sales", "b2b sales", "account management",
+    "recruiting", "talent acquisition", "human resources", "payroll", "accounting",
+    "product management", "legal",
 ]
 
 # Technical tools, platforms, and frameworks (kept separate from conceptual skills to avoid double-counting)
@@ -50,7 +55,8 @@ CANONICAL_TOOLS = [
     "prometheus", "datadog", "opsgenie", "pagerduty", "servicenow", "jira",
     "splunk", "elk", "postgresql", "mysql", "mongodb", "redis", "faiss",
     "langchain", "openai", "streamlit", "pandas", "scikit-learn", "figma",
-    "sketch", "adobe xd", "git", "postman",
+    "sketch", "adobe xd", "git", "postman", "django", "fastapi", "flask",
+    "salesforce", "hubspot", "llvm", "gcc",
 ]
 
 # Conceptual responsibility patterns (action/duty phrases, not bare tool names)
@@ -62,7 +68,8 @@ RESPONSIBILITY_PATTERNS = {
     "deployment_cicd": ["deploy", "ci/cd", "pipeline", "release", "autoscaling", "container lifecycle"],
     "api_db_investigation": ["database", "query", "stored procedure", "api integration", "microservice"],
     "ai_rag_building": ["rag", "retrieval", "vector", "embedding", "llm", "agentic", "prompt"],
-    "ux_design_process": ["wireframe", "prototype", "user research", "usability", "journey map", "component system", "case study"],
+    "ux_design_process": ["wireframe", "prototyping", "interactive prototype", "ui prototype", "ux prototype", "user research", "usability testing", "journey map", "component system", "case study"],
+    "gtm_and_sales_ops": ["quota attainment", "outbound prospecting", "cold outreach", "pipeline generation", "contract negotiation", "account management"],
 }
 
 # Semantic / equivalent / transferable groups (partial credit when exact term is absent)
@@ -205,11 +212,12 @@ def parse_job_description(job):
             min_years = 0.0
 
     seniority = "mid"
-    if any(k in title.lower() for k in ["senior", "sr.", "staff", "lead", "principal", "architect", "manager", "vp", "vice president"]):
+    t_low = title.lower()
+    if any(k in t_low for k in ["senior", "sr.", "sr ", "staff", "lead", "principal", "architect", "manager", "vp", "vice president"]) or re.search(r"\b(iii|iv|v|l[5-7])\b", t_low):
         seniority = "senior"
         if min_years is None:
             min_years = 5.0
-    elif any(k in title.lower() for k in ["junior", "jr.", "associate", "fresher", "intern", "trainee", "entry"]):
+    elif any(k in t_low for k in ["junior", "jr.", "associate", "fresher", "intern", "trainee", "entry", "new grad", "graduate"]):
         seniority = "junior"
 
     req_quals = [q for q in QUALIFICATION_TERMS if _word_present(q, low)]
@@ -276,7 +284,7 @@ def evaluate_ats_compatibility(resume_profile, job, weights=None):
                 missing_mandatory.append(rs)
         req_skills_score = round((skill_pts / len(req_skills)) * 100)
     else:
-        req_skills_score = 45 if cand_combined else 0
+        req_skills_score = 35 if cand_combined else 0
 
     # 2. Relevant Work Experience (25%)
     cand_yrs = resume_profile.get("years_exp")
@@ -367,11 +375,16 @@ def evaluate_ats_compatibility(resume_profile, job, weights=None):
         + pref_score * w["preferred_and_certs"]
     )
 
-    # Penalty for missing critical mandatory requirements
+    # Penalty for missing critical mandatory requirements or zero skill overlap
     critical_missing = missing_mandatory + missing_tools
     total_critical = len(req_skills) + len(req_tools)
     if len(req_skills) >= 2 and len(missing_mandatory) == len(req_skills):
         raw_overall = min(raw_overall, 35)
+    elif total_critical > 0 and len(matched_req_details) == 0 and len(matched_tools_details) == 0:
+        raw_overall = min(raw_overall, 32)
+    elif total_critical == 0 and len(matched_resp if jd_resps else []) == 0:
+        # Unknown stack / non-matching JD: avoid high inflated default from degree/years alone
+        raw_overall = min(raw_overall, 38)
     elif total_critical > 0 and (len(critical_missing) / total_critical) > 0.5:
         raw_overall = max(10, raw_overall - min(8, len(critical_missing)))
 

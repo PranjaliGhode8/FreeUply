@@ -74,6 +74,12 @@
           About Us
         </a>
 
+        <!-- History Button -->
+        <button onclick="openHistoryModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-zinc-700 hover:border-slate-400 dark:hover:border-zinc-500 transition shadow-xs">
+          <span>History</span>
+          <span id="nav-app-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-slate-100 dark:bg-zinc-700 text-slate-700 dark:text-slate-200">0</span>
+        </button>
+
         <!-- Candidate Vault Button -->
         <button onclick="openVaultModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-zinc-700 hover:border-slate-400 dark:hover:border-zinc-500 transition shadow-xs">
           <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -222,7 +228,7 @@
       <!-- ==================================================== -->
       <!-- STEP 2: RESUME ANALYSIS RESULTS PANEL (BEFORE JOBS)  -->
       <!-- ==================================================== -->
-      <div id="resume-analysis-panel" class="hidden max-w-5xl mx-auto bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6 card-shadow">
+      <div id="resume-analysis-panel" class="hidden scroll-mt-24 max-w-5xl mx-auto bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6 card-shadow">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-zinc-800 pb-4">
           <div>
             <span class="text-xs font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Resume Extraction Complete</span>
@@ -316,12 +322,20 @@
           List of Jobs under 10 applicants. Start applying
         </h1>
 
-        <!-- Dynamic Location, Domain, Sort & Tracking Filter Controls -->
+        <!-- Dynamic Search, Location, Domain, Sort & Tracking Filter Controls -->
         <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <div class="flex items-center gap-1.5 bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 px-3 py-1.5 rounded-xl shadow-xs">
+            <input type="search" id="live-search-input" onkeydown="if(event.key==='Enter'){event.preventDefault();executeLiveJobSearch();}" placeholder="Search role, skill, company..." class="bg-transparent text-xs sm:text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none w-52 sm:w-72">
+            <button type="button" onclick="executeLiveJobSearch()" class="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition">
+              Search
+            </button>
+          </div>
+
           <div class="flex items-center gap-2 bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 px-3.5 py-2 rounded-xl shadow-xs">
             <span class="text-xs text-slate-500 font-medium">📍 Location:</span>
             <select id="location-select" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer">
-              <option value="Pune" selected>Pune, Maharashtra</option>
+              <option value="all" selected>All Locations</option>
+              <option value="Pune">Pune, Maharashtra</option>
               <option value="India">All India</option>
               <option value="Remote">100% Remote</option>
               <option value="Bengaluru">Bengaluru, Karnataka</option>
@@ -556,10 +570,10 @@
           <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
             2. Compensation &amp; Availability
           </h4>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div class="sm:col-span-2">
               <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Notice Period</label>
-              <input type="text" id="vault-notice" placeholder="15 Days (Immediate/Negotiable)" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <input type="text" id="vault-notice" placeholder="15 Days (Immediate / Negotiable)" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Current CTC</label>
@@ -648,7 +662,7 @@
         </div>
 
         <!-- Section 5: Resume File Mappings on Disk -->
-        <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-zinc-800">
+        <div id="vault-disk-section" class="space-y-3 pt-2 border-t border-slate-100 dark:border-zinc-800">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
               5. Role-Specific Target Resume Routing (On Disk)
@@ -1121,7 +1135,7 @@
         source: "Breezy HR",
         work_mode: "Full-time · Remote",
         salary: "₹7.0 – 9.5 LPA",
-        category: "Support & Cloud Operations",
+        category: "Support & Technical Operations",
         applicants: 0,
         hours_ago: 2,
         date_posted: "2 hours ago",
@@ -1142,7 +1156,7 @@
         source: "Breezy HR",
         work_mode: "Full-time · Remote",
         salary: "See posting",
-        category: "Support & Cloud Operations",
+        category: "Support & Technical Operations",
         applicants: null,
         hours_ago: 5,
         date_posted: "Active",
@@ -1157,8 +1171,30 @@
       }
     ];
 
+    const HAS_LOCAL_BACKEND = ['localhost', '127.0.0.1', '0.0.0.0', '[::1]'].includes(window.location.hostname) || window.location.port === '5050';
     let currentRoles = [...MASTER_ROLES];
     let detectedSkills = [];
+    let analyzedCandidateName = "";
+
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    const RESPONSIBILITY_LABELS = {
+      incident_triage: 'Incident Triage & SLAs',
+      root_cause_debugging: 'Root Cause Analysis & Debugging',
+      monitoring_reliability: 'Monitoring & Observability',
+      automation_scripting: 'Automation & Scripting',
+      deployment_cicd: 'Deployment & CI/CD',
+      api_db_investigation: 'API & Database Investigation',
+      ai_rag_building: 'AI / LLM & RAG Engineering',
+      ux_design_process: 'UI/UX Design & Prototyping'
+    };
 
     // Default clean empty Candidate Profile for public privacy (saved strictly per user browser / local Vault)
     let candidateProfile = {
@@ -1190,7 +1226,7 @@
       await checkSessionStatus();
       updateBookmarklet();
       
-      currentRoles.sort((a, b) => a.applicants - b.applicants);
+      currentRoles.sort((a, b) => (a.applicants ?? 999999) - (b.applicants ?? 999999));
       
       if (window.location.hash === '#results') {
         showResultsView();
@@ -1216,18 +1252,23 @@
 
     // Profile & Vault Storage Sync with SQLite backend
     async function loadProfileFromBackendOrStorage() {
-      try {
-        const res = await fetch('/api/profile');
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.name) {
-            candidateProfile = { ...candidateProfile, ...data };
+      let loadedFromBackend = false;
+      if (HAS_LOCAL_BACKEND) {
+        try {
+          const res = await fetch('/api/profile');
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.name) {
+              candidateProfile = { ...candidateProfile, ...data };
+              loadedFromBackend = true;
+            }
           }
-        }
-      } catch (e) {
+        } catch (e) {}
+      }
+      if (!loadedFromBackend) {
         const local = localStorage.getItem('rj_candidate_profile');
         if (local) {
-          try { candidateProfile = JSON.parse(local); } catch (err) {}
+          try { candidateProfile = { ...candidateProfile, ...JSON.parse(local) }; } catch (err) {}
         }
       }
       populateVaultFormFields();
@@ -1236,15 +1277,20 @@
     }
 
     async function loadHistoryFromBackendOrStorage() {
-      try {
-        const res = await fetch('/api/applications');
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            applicationHistory = data;
+      let loadedFromBackend = false;
+      if (HAS_LOCAL_BACKEND) {
+        try {
+          const res = await fetch('/api/applications');
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) {
+              applicationHistory = data;
+              loadedFromBackend = true;
+            }
           }
-        }
-      } catch (e) {
+        } catch (e) {}
+      }
+      if (!loadedFromBackend) {
         const local = localStorage.getItem('rj_application_history');
         if (local) {
           try { applicationHistory = JSON.parse(local); } catch (err) {}
@@ -1254,6 +1300,7 @@
     }
 
     async function checkSessionStatus() {
+      if (!HAS_LOCAL_BACKEND) return;
       try {
         const res = await fetch('/api/session-status');
         if (res.ok) {
@@ -1289,6 +1336,10 @@
     }
 
     function connectPortal(portal) {
+      if (!HAS_LOCAL_BACKEND) {
+        alert(`Persistent desktop browser login requires the local Python backend (python3 server.py).\n\nOn GitHub Pages static mode, you can log into ${portal} directly in your browser and use the "⚡ Universal AutoFill" bookmarklet!`);
+        return;
+      }
       fetch('/api/connect-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1309,7 +1360,7 @@
       const t = (title || '').toLowerCase();
       if (/ui\/ux|ux|product designer|design/.test(t)) return ['UI/UX & Product Design', 'uiux'];
       if (/generative ai|genai|llm|ai engineer|ml engineer|machine learning/.test(t)) return ['Generative AI & LLMs', 'genai'];
-      if (/support|incident|application support|production support|technical support/.test(t)) return ['Support & Cloud Operations', 'support'];
+      if (/support|incident|application support|production support|technical support/.test(t)) return ['Support & Technical Operations', 'support'];
       if (/sre|site reliability|devops|infrastructure|cloud|platform/.test(t)) return ['DevOps & Infrastructure', 'support'];
       return ['Engineering & Tech', 'support'];
     }
@@ -1425,18 +1476,20 @@
     }
 
     async function loadVerifiedLiveJobs(track = 'all') {
-      try {
-        const res = await fetch(`/api/live-jobs?track=${encodeURIComponent(track)}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.roles)) {
-            currentRoles = data.roles;
-            lastFilteredOutCount = Number(data.filtered_out_count || 0);
-            renderRoles();
-            return;
+      if (HAS_LOCAL_BACKEND) {
+        try {
+          const res = await fetch(`/api/live-jobs?track=${encodeURIComponent(track)}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.roles)) {
+              currentRoles = data.roles;
+              lastFilteredOutCount = Number(data.filtered_out_count || 0);
+              renderRoles();
+              return;
+            }
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
 
       // Public static hosting fallback (https://freeuply.in): fetch directly from CORS-enabled public ATS boards
       const pubJobs = await fetchPublicAtsJobsClientSide();
@@ -1450,33 +1503,39 @@
     }
 
     async function executeLiveJobSearch() {
-      const q = document.getElementById('live-search-input').value.trim();
-      const loc = document.getElementById('location-select').value;
+      const q = (document.getElementById('live-search-input')?.value || '').trim();
+      const loc = document.getElementById('location-select')?.value || 'all';
+      const locParam = loc === 'all' ? '' : loc;
       if (!q) {
         await loadVerifiedLiveJobs('all');
         return;
       }
 
-      try {
-        const res = await fetch(`/api/search-jobs?q=${encodeURIComponent(q)}&location=${encodeURIComponent(loc)}`);
-        if (res.ok) {
-          const data = await res.json();
-          currentRoles = data.roles || [];
-          lastFilteredOutCount = Number(data.filtered_out_count || 0);
-          renderRoles();
-          return;
-        }
-      } catch (e) {}
+      const resumeSrc = (document.getElementById('resume-text-input')?.value?.trim() || activeExtractedPdfText || '');
+      if (HAS_LOCAL_BACKEND) {
+        try {
+          const res = await fetch(`/api/search-jobs?q=${encodeURIComponent(q)}&location=${encodeURIComponent(locParam)}`);
+          if (res.ok) {
+            const data = await res.json();
+            const rawRoles = data.roles || [];
+            currentRoles = resumeSrc ? applyPerJobAtsScoring(rawRoles, resumeSrc) : rawRoles;
+            lastFilteredOutCount = Number(data.filtered_out_count || 0);
+            renderRoles();
+            return;
+          }
+        } catch (e) {}
+      }
 
       // Public static hosting search: filter real CORS-fetched ATS jobs + verified MASTER_ROLES (never search URLs)
       const qLow = q.toLowerCase();
       const pool = await fetchPublicAtsJobsClientSide();
       const combinedPool = [...pool, ...MASTER_ROLES];
-      currentRoles = combinedPool.filter(r =>
+      const matchedPool = combinedPool.filter(r =>
         r.direct_apply_url &&
         !isSearchOrListingUrlJS(r.direct_apply_url) &&
         (`${r.title} ${r.company} ${r.location} ${(r.skills || []).join(' ')} ${r.pitch || ''}`).toLowerCase().includes(qLow)
       ).slice(0, 30);
+      currentRoles = resumeSrc ? applyPerJobAtsScoring(matchedPool, resumeSrc) : matchedPool;
       lastFilteredOutCount = 0;
       renderRoles();
     }
@@ -1555,14 +1614,16 @@
       localStorage.setItem('rj_candidate_profile', JSON.stringify(candidateProfile));
 
       // Save to SQLite backend
-      try {
-        await fetch('/api/profile', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(candidateProfile)
-        });
-      } catch (err) {
-        console.log("Vault saved in localStorage mode:", err);
+      if (HAS_LOCAL_BACKEND) {
+        try {
+          await fetch('/api/profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(candidateProfile)
+          });
+        } catch (err) {
+          console.log("Vault saved in localStorage mode:", err);
+        }
       }
 
       const statusElem = document.getElementById('vault-save-status');
@@ -1935,7 +1996,7 @@
       deployment_cicd: ["deploy", "ci/cd", "pipeline", "release", "autoscaling", "container lifecycle"],
       api_db_investigation: ["database", "query", "stored procedure", "api integration", "microservice"],
       ai_rag_building: ["rag", "retrieval", "vector", "embedding", "llm", "agentic", "prompt"],
-      ux_design_process: ["wireframe", "prototype", "user research", "usability", "journey map", "component system", "case study"]
+      ux_design_process: ["wireframe", "prototyping", "interactive prototype", "ui prototype", "ux prototype", "user research", "usability testing", "journey map", "component system", "case study"]
     };
 
     const ATS_SEMANTIC_EQUIV = {
@@ -2019,8 +2080,8 @@
       }
       if (emailMatch) { candidateProfile.email = emailMatch[0]; changed = true; }
       if (phoneMatch) { candidateProfile.phone = phoneMatch[0].trim(); changed = true; }
-      if (linkedinMatch) { candidateProfile.linkedin = linkedinMatch[0]; changed = true; }
-      if (githubMatch) { candidateProfile.github = githubMatch[0]; changed = true; }
+      if (linkedinMatch) { candidateProfile.linkedin_url = linkedinMatch[0]; changed = true; }
+      if (githubMatch) { candidateProfile.github_url = githubMatch[0]; changed = true; }
 
       if (changed) {
         localStorage.setItem('rj_candidate_profile', JSON.stringify(candidateProfile));
@@ -2215,7 +2276,7 @@
       if (detectedSkills.length > 0) {
         skillsEl.innerHTML = detectedSkills.map(s => `
           <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-zinc-700">
-            ${s}
+            ${escHtml(s)}
           </span>
         `).join('');
       } else {
@@ -2224,14 +2285,14 @@
 
       // 2. Experience & Years
       const expEl = document.getElementById('analysis-experience-text');
+      const respNote = profile.responsibilities && profile.responsibilities.length > 0
+        ? ` Observed responsibilities: ${profile.responsibilities.slice(0, 6).map(r => RESPONSIBILITY_LABELS[r] || r.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())).join(', ')}.`
+        : '';
       if (profile.yearsExp !== null && profile.yearsExp !== undefined) {
         const expLabel = profile.yearsExp === 0 ? "Fresher / Entry-level (0 years)" : `${profile.yearsExp} year(s) of experience`;
-        const respNote = profile.responsibilities && profile.responsibilities.length > 0
-          ? ` Observed responsibilities: ${profile.responsibilities.slice(0, 6).join(', ')}.`
-          : '';
         expEl.innerText = `${expLabel}.${respNote}`;
       } else {
-        expEl.innerText = "Years of experience not found in resume. (This is reflected conservatively in job compatibility scores.)";
+        expEl.innerText = `Years of experience not found in resume. (This is reflected conservatively in job compatibility scores.)${respNote}`;
       }
 
       // 3. Educational Qualifications
@@ -2295,7 +2356,7 @@
         return;
       }
 
-      if (fileInput.files.length > 0 || textInput.trim().length > 0) {
+      if (HAS_LOCAL_BACKEND && (fileInput.files.length > 0 || textInput.trim().length > 0)) {
         try {
           const formData = new FormData();
           if (fileInput.files.length > 0) {
@@ -2307,8 +2368,10 @@
           const res = await fetch('/api/parse-resume', { method: 'POST', body: formData });
           if (res.ok) {
             const data = await res.json();
+            const parsedTitle = data.candidate_name || '';
+            analyzedCandidateName = parsedTitle.replace(/\s*—.*$/, '').replace(/\s*\(Resume Analyzed\).*$/i, '').trim();
             const nameElem = document.getElementById('display-candidate-name');
-            if (nameElem) nameElem.innerText = data.candidate_name;
+            if (nameElem) nameElem.innerText = parsedTitle;
             detectedSkills = (data.extracted_skills || []).map(s => s.toUpperCase());
             currentRoles = data.roles || [];
             lastFilteredOutCount = Number(data.filtered_out_count || 0);
@@ -2317,7 +2380,7 @@
             renderCareerPathsUI();
             const rp = data.resume_profile || {};
             renderResumeAnalysisPanel(
-              data.candidate_name || "Resume Analysis Summary",
+              parsedTitle || "Resume Analysis Summary",
               {
                 skills: detectedSkills,
                 yearsExp: rp.years_exp !== undefined ? rp.years_exp : null,
@@ -2337,6 +2400,7 @@
       // Fallback analyzer: detect capabilities & transferable roles in-browser without fabricating fields
       const effectiveText = textInput.trim() || activeExtractedPdfText || "";
       syncCandidateProfileFromResumeText(effectiveText);
+      analyzedCandidateName = (candidateProfile.name || '').trim();
       const fileName = fileInput.files.length > 0 ? fileInput.files[0].name : "";
       const combinedText = `${fileName}\n${effectiveText}`;
       const resumeProfile = parseResumeProfileJS(combinedText);
@@ -2450,13 +2514,13 @@
               ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
               : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800');
           return `
-            <button type="button" onclick="searchByRelatedRoleTitle('${(cp.title || '').replace(/'/g, "\\'")}')" class="text-left p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 hover:border-indigo-400 transition space-y-1">
+            <button type="button" data-role="${escHtml(cp.title || '')}" onclick="searchByRelatedRoleTitle(this.dataset.role)" class="text-left p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 hover:border-indigo-400 transition space-y-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-slate-900 dark:text-white">${cp.title}</span>
-                <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${badgeCls}">${cp.tier} · ${cp.compatibility_score}%</span>
+                <span class="text-xs font-bold text-slate-900 dark:text-white">${escHtml(cp.title)}</span>
+                <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${badgeCls}">${escHtml(cp.tier)} · ${escHtml(cp.compatibility_score)}%</span>
               </div>
-              <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">${cp.why_relevant || ''}</p>
-              ${(cp.skills_to_learn && cp.skills_to_learn.length > 0) ? `<div class="text-[10px] text-slate-400 font-mono">To learn: ${cp.skills_to_learn.slice(0, 3).join(', ')}</div>` : ''}
+              <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">${escHtml(cp.why_relevant || '')}</p>
+              ${(cp.skills_to_learn && cp.skills_to_learn.length > 0) ? `<div class="text-[10px] text-slate-400 font-mono">To learn: ${escHtml(cp.skills_to_learn.slice(0, 3).join(', '))}</div>` : ''}
             </button>
           `;
         }).join('');
@@ -2464,8 +2528,8 @@
       }
       if (rBar && rChips) {
         rChips.innerHTML = discoveredCareerPaths.slice(0, 10).map(cp => `
-          <button type="button" onclick="searchByRelatedRoleTitle('${(cp.title || '').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-zinc-800 hover:bg-indigo-600 hover:text-white text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-zinc-700 transition">
-            ${cp.title} (${cp.compatibility_score}%)
+          <button type="button" data-role="${escHtml(cp.title || '')}" onclick="searchByRelatedRoleTitle(this.dataset.role)" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-zinc-800 hover:bg-indigo-600 hover:text-white text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-zinc-700 transition">
+            ${escHtml(cp.title)} (${escHtml(cp.compatibility_score)}%)
           </button>
         `).join('');
         rBar.classList.remove('hidden');
@@ -2477,7 +2541,7 @@
       if (!cloud) return;
       cloud.innerHTML = detectedSkills.map(s => `
         <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs sm:text-sm font-mono font-medium bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-zinc-700">
-          ${s}
+          ${escHtml(s)}
         </span>
       `).join('');
     }
@@ -2526,12 +2590,16 @@
 
     function openLivePortal(url) {
       if (!url) return;
+      if (!HAS_LOCAL_BACKEND) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+        return;
+      }
       fetch('/api/open-portal', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: url })
       }).catch(() => {
-        window.open(url, '_blank');
+        window.open(url, '_blank', 'noopener,noreferrer');
       });
     }
 
@@ -2617,8 +2685,22 @@
       }
 
       let filtered = currentRoles.filter(r => {
-        if (catFilter === 'all') return true;
-        return r.category === catFilter;
+        if (catFilter !== 'all' && r.category !== catFilter) return false;
+        if (location && location !== 'all') {
+          const jobLoc = `${r.location || ''} ${r.work_mode || ''} ${(r.alternate_locations || []).join(' ')}`.toLowerCase();
+          const locLow = location.toLowerCase();
+          if (locLow === 'remote') {
+            if (!jobLoc.includes('remote') && !jobLoc.includes('anywhere') && !jobLoc.includes('distributed')) return false;
+          } else if (locLow === 'india') {
+            const indiaTokens = ['india', 'pune', 'bengaluru', 'bangalore', 'mumbai', 'nagpur', 'hyderabad', 'delhi', 'ncr', 'chennai', 'noida', 'gurugram', 'gurgaon', 'kolkata', 'ahmedabad', 'remote'];
+            if (!indiaTokens.some(tok => jobLoc.includes(tok))) return false;
+          } else if (locLow === 'bengaluru') {
+            if (!jobLoc.includes('bengaluru') && !jobLoc.includes('bangalore')) return false;
+          } else {
+            if (!jobLoc.includes(locLow)) return false;
+          }
+        }
+        return true;
       });
 
       // Expand into individual single-platform job cards
@@ -2646,7 +2728,9 @@
           return (a.hours_ago ?? 999) - (b.hours_ago ?? 999) || bAts - aAts;
         }
         if (sortMode === 'applicants') {
-          return (a.applicants ?? 999) - (b.applicants ?? 999) || bAts - aAts;
+          const aApp = (a.applicants !== null && a.applicants !== undefined) ? Number(a.applicants) : 999999;
+          const bApp = (b.applicants !== null && b.applicants !== undefined) ? Number(b.applicants) : 999999;
+          return aApp - bApp || bAts - aAts;
         }
         return bAts - aAts || (a.hours_ago ?? 999) - (b.hours_ago ?? 999);
       });
@@ -2697,6 +2781,7 @@
               ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
               : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-zinc-700'));
 
+        const safeCardId = escHtml(r.id);
         return `
           <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 hover:border-slate-400 dark:hover:border-zinc-600 rounded-2xl p-6 flex flex-col justify-between space-y-4 transition-all card-shadow">
             
@@ -2704,34 +2789,36 @@
             <div>
               <div class="flex items-center justify-between gap-2 mb-2">
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider font-mono">
-                  ${jobSource} • ${r.category}
+                  ${escHtml(jobSource)} • ${escHtml(r.category)}
                 </span>
                 <div class="flex flex-wrap items-center justify-end gap-1.5">
-                  <span class="inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800" title="${r.verification_reason || 'Direct individual posting URL verified'}">
+                  <span class="inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800" title="${escHtml(r.verification_reason || 'Direct individual posting URL verified')}">
                     ✓ Verified Live
                   </span>
                   ${r.match_tier ? `
                     <span class="inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full ${r.match_tier === 'High Match' ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800' : (r.match_tier === 'Transferable Match' ? 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800')} border">
-                      ${r.match_tier}
+                      ${escHtml(r.match_tier)}
                     </span>
                   ` : ''}
+                  ${(r.ats_breakdown || (r.match_score || 0) > 0) ? `
                   <span class="inline-flex items-center text-xs font-mono font-bold px-2.5 py-1 rounded-full ${(r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0)) >= 75 ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'} border">
-                    ${r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0)}% Est. ATS
+                    ${escHtml(r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0))}% Est. ATS
                   </span>
+                  ` : ''}
                 </div>
               </div>
               
               <h4 class="font-serif-luxury font-bold text-lg sm:text-xl text-slate-900 dark:text-white leading-snug">
-                ${r.title}
+                ${escHtml(r.title)}
               </h4>
               <p class="text-sm font-semibold text-slate-800 dark:text-slate-200 mt-1">
-                ${r.company || 'Hiring Tech Co'}
+                ${escHtml(r.company || 'Hiring Tech Co')}
               </p>
               <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                <span>📍 ${jobLocation}</span>
-                <span>💼 ${r.work_mode || 'Full-time'}</span>
-                <span>🎯 Exp: ${r.recommended_exp || '1–3 years'}</span>
-                ${r.salary ? `<span>💰 ${r.salary}</span>` : ''}
+                <span title="${escHtml((r.alternate_locations || []).join(', '))}">📍 ${escHtml(jobLocation)}${Array.isArray(r.alternate_locations) && r.alternate_locations.length > 0 ? ` (+${r.alternate_locations.length})` : ''}</span>
+                <span>💼 ${escHtml(r.work_mode || 'Full-time')}</span>
+                <span>🎯 Exp: ${escHtml(r.recommended_exp || '1–3 years')}</span>
+                ${r.salary ? `<span>💰 ${escHtml(r.salary)}</span>` : ''}
               </div>
             </div>
 
@@ -2742,7 +2829,7 @@
               <div class="p-3 rounded-xl border flex flex-col justify-center ${applicantBadgeClass}">
                 <span class="text-[10px] sm:text-xs uppercase font-mono tracking-wider opacity-75">Applicants</span>
                 <div class="text-sm sm:text-base font-mono font-extrabold mt-0.5">
-                  ${applicantText}
+                  ${escHtml(applicantText)}
                 </div>
               </div>
 
@@ -2750,7 +2837,7 @@
               <div class="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 flex flex-col justify-center">
                 <span class="text-[10px] sm:text-xs uppercase font-mono tracking-wider text-slate-400">Date Posted</span>
                 <div class="text-sm sm:text-base font-mono font-bold text-slate-800 dark:text-slate-200 mt-0.5">
-                  ${datePostedText}
+                  ${escHtml(datePostedText)}
                 </div>
               </div>
 
@@ -2761,7 +2848,7 @@
               <div class="flex flex-wrap gap-1.5">
                 ${(r.skills || r.core_skills || ["Python", "Cloud", "Troubleshooting"]).slice(0, 4).map(s => `
                   <span class="text-xs bg-slate-50 dark:bg-zinc-900 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-md border border-slate-200 dark:border-zinc-800 font-mono">
-                    ${s}
+                    ${escHtml(s)}
                   </span>
                 `).join('')}
               </div>
@@ -2770,10 +2857,10 @@
             ${(r.why_it_matches || (r.resume_evidence && r.resume_evidence.length > 0)) ? `
               <div class="rounded-xl border border-indigo-200/70 dark:border-indigo-900/50 bg-indigo-50/40 dark:bg-indigo-950/20 p-2.5 space-y-1 text-[11px]">
                 <div class="font-semibold text-indigo-900 dark:text-indigo-200">
-                  Why This Matches (${r.matched_via_role || r.category || 'Transferable Skills'}):
+                  Why This Matches (${escHtml(r.matched_via_role || r.category || 'Transferable Skills')}):
                 </div>
-                ${r.why_it_matches ? `<p class="text-slate-700 dark:text-slate-300 leading-snug">${r.why_it_matches}</p>` : ''}
-                ${(r.resume_evidence && r.resume_evidence.length > 0) ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 italic truncate" title="${r.resume_evidence[0]}">Resume evidence: "${r.resume_evidence[0]}"</div>` : ''}
+                ${r.why_it_matches ? `<p class="text-slate-700 dark:text-slate-300 leading-snug">${escHtml(r.why_it_matches)}</p>` : ''}
+                ${(r.resume_evidence && r.resume_evidence.length > 0) ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 italic truncate" title="${escHtml(r.resume_evidence[0])}">Resume evidence: "${escHtml(r.resume_evidence[0])}"</div>` : ''}
               </div>
             ` : ''}
 
@@ -2782,48 +2869,48 @@
               <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/50 p-3 space-y-2.5">
                 <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   <span>Estimated ATS Breakdown</span>
-                  <span class="font-bold text-slate-800 dark:text-slate-200">${r.ats_breakdown.overall}%</span>
+                  <span class="font-bold text-slate-800 dark:text-slate-200">${escHtml(r.ats_breakdown.overall)}%</span>
                 </div>
                 <div class="grid grid-cols-2 gap-1.5 text-[11px]">
                   <div class="bg-white dark:bg-zinc-800/80 rounded-lg px-2 py-1.5 border border-slate-100 dark:border-zinc-700/60">
-                    <div class="flex justify-between font-semibold text-slate-700 dark:text-slate-200"><span>Skills</span><span>${r.ats_breakdown.skills.score}%</span></div>
-                    <div class="text-[10px] text-slate-400 truncate" title="${r.ats_breakdown.skills.note}">${r.ats_breakdown.skills.note}</div>
+                    <div class="flex justify-between font-semibold text-slate-700 dark:text-slate-200"><span>Skills</span><span>${escHtml(r.ats_breakdown.skills.score)}%</span></div>
+                    <div class="text-[10px] text-slate-400 truncate" title="${escHtml(r.ats_breakdown.skills.note)}">${escHtml(r.ats_breakdown.skills.note)}</div>
                   </div>
                   <div class="bg-white dark:bg-zinc-800/80 rounded-lg px-2 py-1.5 border border-slate-100 dark:border-zinc-700/60">
-                    <div class="flex justify-between font-semibold text-slate-700 dark:text-slate-200"><span>Experience</span><span>${r.ats_breakdown.experience.score}%</span></div>
-                    <div class="text-[10px] text-slate-400 truncate" title="${r.ats_breakdown.experience.note}">${r.ats_breakdown.experience.note}</div>
+                    <div class="flex justify-between font-semibold text-slate-700 dark:text-slate-200"><span>Experience</span><span>${escHtml(r.ats_breakdown.experience.score)}%</span></div>
+                    <div class="text-[10px] text-slate-400 truncate" title="${escHtml(r.ats_breakdown.experience.note)}">${escHtml(r.ats_breakdown.experience.note)}</div>
                   </div>
                   <div class="bg-white dark:bg-zinc-800/80 rounded-lg px-2 py-1.5 border border-slate-100 dark:border-zinc-700/60">
-                    <div class="flex justify-between font-semibold text-slate-700 dark:text-slate-200"><span>Duties</span><span>${r.ats_breakdown.responsibility.score}%</span></div>
-                    <div class="text-[10px] text-slate-400 truncate" title="${r.ats_breakdown.responsibility.note}">${r.ats_breakdown.responsibility.note}</div>
+                    <div class="flex justify-between font-semibold text-slate-700 dark:text-slate-200"><span>Duties</span><span>${escHtml(r.ats_breakdown.responsibility.score)}%</span></div>
+                    <div class="text-[10px] text-slate-400 truncate" title="${escHtml(r.ats_breakdown.responsibility.note)}">${escHtml(r.ats_breakdown.responsibility.note)}</div>
                   </div>
                   <div class="bg-white dark:bg-zinc-800/80 rounded-lg px-2 py-1.5 border border-slate-100 dark:border-zinc-700/60">
-                    <div class="flex justify-between font-semibold text-slate-700 dark:text-slate-200"><span>Qualification</span><span>${r.ats_breakdown.qualification.score}%</span></div>
-                    <div class="text-[10px] text-slate-400 truncate" title="${r.ats_breakdown.qualification.note}">${r.ats_breakdown.qualification.note}</div>
+                    <div class="flex justify-between font-semibold text-slate-700 dark:text-slate-200"><span>Qualification</span><span>${escHtml(r.ats_breakdown.qualification.score)}%</span></div>
+                    <div class="text-[10px] text-slate-400 truncate" title="${escHtml(r.ats_breakdown.qualification.note)}">${escHtml(r.ats_breakdown.qualification.note)}</div>
                   </div>
                 </div>
 
                 ${(r.ats_breakdown.key_strengths && r.ats_breakdown.key_strengths.length > 0) ? `
                   <div class="text-[11px] text-emerald-700 dark:text-emerald-400 leading-snug">
-                    <strong>Strengths:</strong> ${r.ats_breakdown.key_strengths.join(', ')}
+                    <strong>Strengths:</strong> ${escHtml(r.ats_breakdown.key_strengths.join(', '))}
                   </div>
                 ` : ''}
 
                 ${(r.ats_breakdown.missing_mandatory_skills && r.ats_breakdown.missing_mandatory_skills.length > 0) ? `
                   <div class="text-[11px] text-rose-600 dark:text-rose-400 leading-snug">
-                    <strong>Missing required:</strong> ${r.ats_breakdown.missing_mandatory_skills.join(', ')}
+                    <strong>Missing required:</strong> ${escHtml(r.ats_breakdown.missing_mandatory_skills.join(', '))}
                   </div>
                 ` : ''}
 
                 ${(r.ats_breakdown.gap_areas && r.ats_breakdown.gap_areas.length > 0) ? `
                   <div class="text-[11px] text-amber-700 dark:text-amber-400 leading-snug">
-                    <strong>Gaps:</strong> ${r.ats_breakdown.gap_areas.join(' · ')}
+                    <strong>Gaps:</strong> ${escHtml(r.ats_breakdown.gap_areas.join(' · '))}
                   </div>
                 ` : ''}
 
                 ${r.ats_breakdown.insufficient_data_warning ? `
                   <div class="text-[10px] bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 rounded-lg px-2 py-1">
-                    ⚠️ ${r.ats_breakdown.insufficient_data_warning}
+                    ⚠️ ${escHtml(r.ats_breakdown.insufficient_data_warning)}
                   </div>
                 ` : ''}
 
@@ -2837,34 +2924,34 @@
             <div class="pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-2">
               <div class="flex items-center justify-between gap-2 text-[11px]">
                 <span class="font-mono text-slate-400">Status:</span>
-                <span class="px-2 py-0.5 rounded-full font-mono font-semibold border ${statusColor}">${cardStatus}</span>
+                <span class="px-2 py-0.5 rounded-full font-mono font-semibold border ${statusColor}">${escHtml(cardStatus)}</span>
               </div>
               ${otherPortals.length > 0 ? `
                 <div class="text-[11px] text-slate-400 font-mono">
-                  Also listed on: ${otherPortals.join(', ')}
+                  Also listed on: ${escHtml(otherPortals.join(', '))}
                 </div>
               ` : ''}
 
               <div class="grid grid-cols-2 gap-2">
-                <button onclick="verifyAndStartApply('${r.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-center gap-1 transition">
+                <button data-cid="${safeCardId}" onclick="verifyAndStartApply(this.dataset.cid)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-center gap-1 transition">
                   <span>Assisted Apply</span>
                 </button>
-                <button onclick="verifyAndOpenJob('${r.id}')" class="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-xs py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-between transition">
-                  <span class="truncate">Open ${jobSource}</span>
+                <button data-cid="${safeCardId}" onclick="verifyAndOpenJob(this.dataset.cid)" class="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-xs py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-between transition">
+                  <span class="truncate">Open ${escHtml(jobSource)}</span>
                   <span class="font-mono">↗</span>
                 </button>
               </div>
 
               <div class="grid grid-cols-2 gap-2">
-                <button onclick="toggleCardApplied('${r.id}')" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold border transition ${isApplied ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700' : 'bg-white dark:bg-zinc-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-zinc-700 hover:bg-slate-50'}">
+                <button data-cid="${safeCardId}" onclick="toggleCardApplied(this.dataset.cid)" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold border transition ${isApplied ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700' : 'bg-white dark:bg-zinc-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-zinc-700 hover:bg-slate-50'}">
                   ${isApplied ? '✓ Applied' : 'Mark Applied'}
                 </button>
-                <button onclick="toggleCardSaved('${r.id}')" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold border transition ${isSaved ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700' : 'bg-white dark:bg-zinc-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-zinc-700 hover:bg-slate-50'}">
+                <button data-cid="${safeCardId}" onclick="toggleCardSaved(this.dataset.cid)" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold border transition ${isSaved ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700' : 'bg-white dark:bg-zinc-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-zinc-700 hover:bg-slate-50'}">
                   ${isSaved ? '★ Saved' : '☆ Save'}
                 </button>
               </div>
 
-              <button onclick="openPitchModal('${r.id}')" class="w-full py-1.5 text-center text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium hover:bg-slate-50 dark:hover:bg-zinc-800 rounded-lg transition flex items-center justify-center gap-1">
+              <button data-cid="${safeCardId}" onclick="openPitchModal(this.dataset.cid)" class="w-full py-1.5 text-center text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium hover:bg-slate-50 dark:hover:bg-zinc-800 rounded-lg transition flex items-center justify-center gap-1">
                 View Application Summary &amp; Screening Notes &rarr;
               </button>
             </div>
@@ -2906,16 +2993,17 @@
       progressText.innerText = '10%';
       statusText.innerText = customUrl ? `Dispatching Playwright to ${customUrl}...` : 'Initializing Playwright automated browser...';
       consoleLog.innerHTML = `
-        <div class="text-slate-400">[*] Candidate Vault: ${candidateProfile.name} (${candidateProfile.email})</div>
+        <div class="text-slate-400">[*] Candidate Vault: ${escHtml(candidateProfile.name)} (${escHtml(candidateProfile.email)})</div>
         <div class="text-slate-400">[*] Mode: ${isVisible ? 'Visible Desktop Window' : 'Background Headless with Proof Screenshot'}</div>
         <div class="text-slate-400">[*] Auto-Submit: ${isAutoSubmit ? 'Yes (Submit Form)' : 'No (Fill, Attach Resume, & Capture Proof)'}</div>
-        <div class="text-slate-400">[*] Target Resume: ${candidateProfile.resumes[customResume] || candidateProfile.resumes.support}</div>
+        <div class="text-slate-400">[*] Target Resume: ${escHtml(candidateProfile.resumes[customResume] || candidateProfile.resumes.support)}</div>
         <div class="text-slate-400">[*] Persistent Session Profile: Active (.browser_profile)</div>
       `;
 
       let newlyApplied = [];
 
       try {
+        if (!HAS_LOCAL_BACKEND) throw new Error('Static hosting mode');
         const logLine = document.createElement('div');
         logLine.className = 'text-indigo-400 font-mono text-[11px]';
         logLine.innerText = customUrl 
@@ -2965,8 +3053,8 @@
           candidate_name: candidateProfile.name,
           candidate_email: candidateProfile.email,
           candidate_phone: candidateProfile.phone,
-          expected_ctc: candidateProfile.expectedCtc,
-          notice_period: candidateProfile.noticePeriod,
+          expected_ctc: candidateProfile.expected_ctc || candidateProfile.expectedCtc || '',
+          notice_period: candidateProfile.notice_period || candidateProfile.noticePeriod || '',
           resume_attached: t.resume || 'Target Resume',
           status: 'Ready for Universal AutoFill Bookmarklet',
           method: 'Static Web Mode (Use Bookmarklet on Portal)',
@@ -2998,23 +3086,23 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <div class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
-                <span>${rec.company}</span>
+                <span>${escHtml(rec.company)}</span>
                 <span class="text-slate-400">•</span>
-                <span class="font-normal text-slate-600 dark:text-slate-300">${rec.role}</span>
+                <span class="font-normal text-slate-600 dark:text-slate-300">${escHtml(rec.role)}</span>
               </div>
               <div class="text-[11px] text-slate-500 font-mono mt-0.5">
-                Resume: <strong>${rec.resume_attached}</strong> • Method: ${rec.method}
+                Resume: <strong>${escHtml(rec.resume_attached)}</strong> • Method: ${escHtml(rec.method)}
               </div>
             </div>
             <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 self-start sm:self-auto">
-              ${rec.status}
+              ${escHtml(rec.status)}
             </span>
           </div>
 
           ${rec.proof_url ? `
             <div class="pt-2 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-between">
               <span class="text-[11px] font-mono text-slate-500">Full-Page Proof Screenshot:</span>
-              <button onclick="openProofModal('${rec.proof_url}', '${rec.company} - ${rec.role}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1.5">
+              <button data-proof="${escHtml(rec.proof_url)}" data-title="${escHtml((rec.company || '') + ' - ' + (rec.role || ''))}" onclick="openProofModal(this.dataset.proof, this.dataset.title)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1.5">
                 <span>🔍</span>
                 <span>View Full Proof Screenshot</span>
               </button>
@@ -3043,6 +3131,8 @@
 
     function openVaultModal() {
       populateVaultFormFields();
+      const diskSec = document.getElementById('vault-disk-section');
+      if (diskSec) diskSec.classList.toggle('hidden', !HAS_LOCAL_BACKEND);
       document.getElementById('vault-modal').classList.remove('hidden');
     }
 
@@ -3100,30 +3190,30 @@
         <div class="bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div class="space-y-1">
             <div class="flex items-center gap-2">
-              <span class="font-bold text-sm text-slate-900 dark:text-white">${item.company}</span>
+              <span class="font-bold text-sm text-slate-900 dark:text-white">${escHtml(item.company)}</span>
               <span class="text-slate-400">•</span>
-              <span class="font-semibold text-slate-700 dark:text-slate-300">${item.role}</span>
-              ${item.category ? `<span class="text-[10px] bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded font-mono">${item.category}</span>` : ''}
+              <span class="font-semibold text-slate-700 dark:text-slate-300">${escHtml(item.role)}</span>
+              ${item.category ? `<span class="text-[10px] bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded font-mono">${escHtml(item.category)}</span>` : ''}
             </div>
             <div class="text-[11px] text-slate-500 font-mono flex flex-wrap items-center gap-3">
-              <span>Time: <strong>${item.applied_at}</strong></span>
-              <span>Resume: <strong class="text-slate-700 dark:text-slate-300">${item.resume_attached}</strong></span>
-              <span>Method: ${item.method || 'Playwright'}</span>
+              <span>Time: <strong>${escHtml(item.applied_at)}</strong></span>
+              <span>Resume: <strong class="text-slate-700 dark:text-slate-300">${escHtml(item.resume_attached)}</strong></span>
+              <span>Method: ${escHtml(item.method || 'Playwright')}</span>
             </div>
             <div class="text-[11px] text-indigo-600 dark:text-indigo-400 font-mono">
-              Confirmation: ${item.confirmation || item.id}
+              Confirmation: ${escHtml(item.confirmation || item.id)}
             </div>
           </div>
 
           <div class="shrink-0 flex items-center gap-2">
             ${item.proof_url ? `
-              <button onclick="openProofModal('${item.proof_url}', '${item.company} - ${item.role}')" class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-mono text-[11px] hover:bg-indigo-100 transition">
+              <button data-proof="${escHtml(item.proof_url)}" data-title="${escHtml((item.company || '') + ' - ' + (item.role || ''))}" onclick="openProofModal(this.dataset.proof, this.dataset.title)" class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-mono text-[11px] hover:bg-indigo-100 transition">
                 🔍 View Screenshot
               </button>
             ` : ''}
             <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              ${item.status || 'Submitted'}
+              ${escHtml(item.status || 'Submitted')}
             </span>
           </div>
         </div>
@@ -3137,9 +3227,9 @@
       document.getElementById('pitch-modal-title').innerText = `Application Summary: ${role.title} (${role.company || 'Employer'})`;
       const ats = role.ats_breakdown;
       const lines = [
-        `Candidate: ${candidateProfile.name || 'Candidate'}`,
+        `Candidate: ${analyzedCandidateName || candidateProfile.name || 'Candidate'}`,
         `Email: ${candidateProfile.email || 'Not set'} | Phone: ${candidateProfile.phone || 'Not set'}`,
-        `Notice Period: ${candidateProfile.noticePeriod || 'Not set'} | Expected CTC: ${candidateProfile.expectedCtc || 'Not set'}`,
+        `Notice Period: ${candidateProfile.notice_period || candidateProfile.noticePeriod || 'Not set'} | Expected CTC: ${candidateProfile.expected_ctc || candidateProfile.expectedCtc || 'Not set'}`,
         ``,
         `Role: ${role.title} @ ${role.company || 'Company'} (${role.source || role.portal_type || 'Portal'})`,
       ];
@@ -3181,6 +3271,7 @@
     let activeAgentCard = null;
 
     async function loadAgentRunsFromBackend() {
+      if (!HAS_LOCAL_BACKEND) return;
       try {
         const res = await fetch('/api/agent/runs');
         if (res.ok) {
@@ -3250,12 +3341,12 @@
         const engineLabel = run.draft_engine === 'gemini'
           ? 'Drafted via Google Gemini'
           : (run.draft_engine === 'chatgpt' ? 'Drafted via ChatGPT' : 'Drafted semantically from your Resume');
-        qFields.innerHTML = `<div class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">${engineLabel} — review &amp; edit before continuing:</div>` + run.pending_questions.map(q => {
+        qFields.innerHTML = `<div class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">${escHtml(engineLabel)} — review &amp; edit before continuing:</div>` + run.pending_questions.map(q => {
           const val = (run.custom_answers && run.custom_answers[q.key]) || (run.draft_answers && run.draft_answers[q.key]) || '';
           return `
             <div>
-              <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">${q.label}</label>
-              <textarea rows="3" data-qkey="${q.key}" class="agent-q-input w-full bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs">${val}</textarea>
+              <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">${escHtml(q.label)}</label>
+              <textarea rows="3" data-qkey="${escHtml(q.key)}" class="agent-q-input w-full bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs">${escHtml(val)}</textarea>
             </div>
           `;
         }).join('');
@@ -3310,6 +3401,7 @@
       });
 
       try {
+        if (!HAS_LOCAL_BACKEND) throw new Error('Static hosting mode');
         const res = await fetch('/api/agent/start', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -3479,30 +3571,32 @@
         alert('Removed invalid or search-page listing before applying.');
         return null;
       }
-      try {
-        const res = await fetch('/api/jobs/verify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            url: targetUrl,
-            title: card.title || '',
-            company: card.company || '',
-            fresh: true
-          })
-        });
-        if (res.ok) {
-          const v = await res.json();
-          if (!v.available) {
-            currentRoles = currentRoles.filter(r => r.id !== card.id && r.id !== card.base_id);
-            lastFilteredOutCount += 1;
-            renderRoles();
-            alert(`This job is no longer available and was removed (${v.reason || v.status}).`);
-            return null;
+      if (HAS_LOCAL_BACKEND) {
+        try {
+          const res = await fetch('/api/jobs/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              url: targetUrl,
+              title: card.title || '',
+              company: card.company || '',
+              fresh: true
+            })
+          });
+          if (res.ok) {
+            const v = await res.json();
+            if (!v.available) {
+              currentRoles = currentRoles.filter(r => r.id !== card.id && r.id !== card.base_id);
+              lastFilteredOutCount += 1;
+              renderRoles();
+              alert(`This job is no longer available and was removed (${v.reason || v.status}).`);
+              return null;
+            }
+            if (v.final_url) card.direct_apply_url = card.apply_url = v.final_url;
           }
-          if (v.final_url) card.direct_apply_url = card.apply_url = v.final_url;
+        } catch (e) {
+          // Static hosting mode without backend: client search-URL guard already ran above
         }
-      } catch (e) {
-        // Static hosting mode without backend: client search-URL guard already ran above
       }
       return card;
     }

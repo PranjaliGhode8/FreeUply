@@ -99,8 +99,22 @@ CAPABILITY_CLUSTERS = {
         "label": "UI/UX Design & Prototyping",
         "signals": {
             "ui/ux design", "figma", "sketch", "adobe xd", "wireframing",
-            "prototyping", "user research", "usability testing", "design systems",
-            "ux_design_process",
+            "prototyping", "visual design", "user research", "usability testing",
+            "design systems", "ux_design_process",
+        },
+    },
+    "gtm_and_business_ops": {
+        "label": "B2B Sales, GTM & Revenue Operations",
+        "signals": {
+            "sales development", "outbound sales", "b2b sales", "account management",
+            "salesforce", "hubspot", "gtm_and_sales_ops", "customer support",
+        },
+    },
+    "product_and_program_mgmt": {
+        "label": "Product Strategy & Technical Program Management",
+        "signals": {
+            "product management", "jira", "stakeholder", "user research",
+            "sql", "rest api", "metrics", "roadmap",
         },
     },
 }
@@ -268,6 +282,38 @@ ROLE_ARCHETYPES = [
         "min_years": 0.0,
         "typical_seniority": "junior",
     },
+    {
+        "title": "UX Researcher & Usability Specialist",
+        "search_terms": ["ux researcher", "design researcher", "usability specialist"],
+        "clusters": ["product_and_ux_design"],
+        "core_skills": ["user research", "usability testing", "wireframing", "figma"],
+        "min_years": 0.5,
+        "typical_seniority": "junior",
+    },
+    {
+        "title": "Visual & Design Systems Designer",
+        "search_terms": ["visual designer", "design systems", "interaction designer"],
+        "clusters": ["product_and_ux_design"],
+        "core_skills": ["figma", "visual design", "design systems", "prototyping"],
+        "min_years": 0.5,
+        "typical_seniority": "junior",
+    },
+    {
+        "title": "Sales Development Representative (SDR / BDR)",
+        "search_terms": ["sales development representative", "business development representative", "sdr", "bdr"],
+        "clusters": ["gtm_and_business_ops"],
+        "core_skills": ["sales development", "outbound sales", "b2b sales", "salesforce"],
+        "min_years": 0.5,
+        "typical_seniority": "junior",
+    },
+    {
+        "title": "Account Executive / Revenue Operations",
+        "search_terms": ["account executive", "sales executive", "revenue operations", "customer success manager"],
+        "clusters": ["gtm_and_business_ops"],
+        "core_skills": ["b2b sales", "account management", "salesforce", "hubspot"],
+        "min_years": 1.5,
+        "typical_seniority": "mid",
+    },
 ]
 
 _FUNDAMENTAL_CUES = re.compile(
@@ -275,7 +321,7 @@ _FUNDAMENTAL_CUES = re.compile(
     re.I,
 )
 _EXPERIENCE_SEC_CUES = re.compile(
-    r"\b(experience|employment|work history|career|aunalytics|engineer at|analyst at|intern at|months?|years?)\b",
+    r"\b(experience|employment|work history|career|engineer at|analyst at|developer at|intern at|months?|years?)\b",
     re.I,
 )
 _PROJECT_SEC_CUES = re.compile(
@@ -666,12 +712,29 @@ def discover_related_roles(resume_text, profile=None, use_ai=True):
 
 def _infer_job_search_alignment(job, recommended_roles, cap_profile):
     """Find best related career-path match for a real ATS job posting."""
-    title_low = (job.get("title") or "").lower()
+    title = job.get("title") or ""
+    title_low = title.lower()
     jd_low = (job.get("jd_full") or job.get("jd_snippet") or job.get("pitch") or "").lower()
     blob = f"{title_low} {jd_low[:500]}"
 
-    # Reject non-technical / unrelated keyword-trap postings early
-    unrelated_title = bool(re.search(r"\b(accountant|accounting|payroll|recruiter|talent acquisition|legal counsel|sales executive|account executive|marketing|brand manager|copywriter|collections|bookkeeper|audit manager)\b", title_low))
+    # Skip non-Latin scripts when candidate's resume is Latin/English
+    if re.search(r"[\u3040-\u30ff\u4e00-\u9fff\u0400-\u04ff\u0600-\u06ff\uac00-\ud7af]", title):
+        return None, -1.0
+
+    # Reject domain-mismatched keyword traps unless candidate's discovered roles explicitly match them
+    domain_trap_rx = (
+        r"\b(accountant|accounting|payroll|recruiter|recruitment|talent acquisition|legal counsel|paralegal|"
+        r"sales development|business development|sales executive|account executive|marketing|brand manager|"
+        r"copywriter|collections|bookkeeper|audit manager|creative producer|hr generalist|people operations|"
+        r"représentant|representante|sdr|bdr)\b"
+    )
+    unrelated_title = bool(re.search(domain_trap_rx, title_low))
+
+    generic_title_words = {
+        "engineer", "associate", "junior", "senior", "specialist", "analyst", "manager",
+        "operations", "production", "product", "design", "management", "coordinator",
+        "researcher", "systems", "software", "enterprise", "graduate", "intern", "trainee",
+    }
 
     best_role = None
     best_overlap = 0.0
@@ -687,16 +750,14 @@ def _infer_job_search_alignment(job, recommended_roles, cap_profile):
             if not st_low:
                 continue
             if st_low in title_low:
-                title_hit = max(title_hit, 1.3 if st_low == rec_title_low else 1.1)
+                title_hit = max(title_hit, 1.35 if st_low == rec_title_low else 1.15)
             else:
-                words = [
-                    w for w in re.findall(r"[a-z0-9]{3,}", st_low)
-                    if w not in ("engineer", "associate", "junior", "senior", "specialist", "analyst", "manager", "operations", "production")
-                ]
-                if words and all(w in title_low for w in words):
-                    title_hit = max(title_hit, 0.85)
-                elif len(words) >= 2 and any(w in title_low for w in words):
-                    title_hit = max(title_hit, 0.4)
+                words = [w for w in re.findall(r"[a-z0-9]{2,}", st_low) if w not in generic_title_words]
+                if len(words) >= 2 and all(w in title_low for w in words):
+                    title_hit = max(title_hit, 0.9)
+                elif len(words) == 1 and re.search(r"(?<![a-z0-9])" + re.escape(words[0]) + r"(?![a-z0-9])", title_low):
+                    if words[0] in ("devops", "sre", "rag", "llm", "qa", "sdet", "ux", "ui", "backend", "support", "cloud", "mlops"):
+                        title_hit = max(title_hit, 0.65)
 
         if title_hit > 0:
             comb = title_hit * (rec.get("compatibility_score", 50) / 100.0)
@@ -707,19 +768,26 @@ def _infer_job_search_alignment(job, recommended_roles, cap_profile):
     if unrelated_title and best_overlap < 0.7:
         return None, -1.0
 
-    # Fallback: direct cluster check against job description if title is novel (e.g., "Forward Deployed Engineer")
+    # Strict check: don't match Product Design / Product Management unless candidate has UX or PM role
+    rec_titles_joined = " ".join(r.get("title", "").lower() for r in recommended_roles)
+    if ("product design" in title_low or "visual designer" in title_low) and "design" not in rec_titles_joined:
+        return None, -1.0
+    if "product management" in title_low and "product manager" not in rec_titles_joined:
+        return None, -1.0
+
+    # Fallback: require >= 3 candidate technical signals present in JD if title didn't align cleanly
     if not best_role and not unrelated_title:
         cand_sigs = set(cap_profile.get("candidate_signals", []))
         jd_hits = [s for s in cand_sigs if len(s) >= 3 and ats_engine._word_present(s, blob)]
-        if len(jd_hits) >= 2:
+        if len(jd_hits) >= 3:
             best_role = {
                 "title": job.get("title", ""),
                 "tier": "Transferable Match",
-                "compatibility_score": 60,
+                "compatibility_score": 58,
                 "matched_skills": jd_hits[:5],
                 "why_relevant": f"Shares overlapping hands-on responsibilities ({', '.join(jd_hits[:3])}) with your background.",
             }
-            best_overlap = 0.5
+            best_overlap = 0.55
 
     return best_role, round(best_overlap, 2)
 
@@ -739,32 +807,33 @@ def score_and_explain_jobs(resume_text, jobs, profile=None, discovery=None, limi
     enriched_list = []
     for job in jobs:
         best_role, title_align = _infer_job_search_alignment(job, recs, cap)
-        if title_align < 0:
+        if title_align < 0 or best_role is None:
             continue
         ats = ats_engine.evaluate_ats_compatibility(cap, job)
 
-        # Combine 6-criteria ATS evaluation cleanly without artificial inflation
+        # Require at least one matched skill or tool so blank/unmatched JDs never score High Match
+        skill_strengths = [s for s in ats.get("key_strengths", []) if "yrs" not in s and "experience" not in s]
+        if not skill_strengths and ats["overall"] >= 45:
+            ats["overall"] = 36
+
         overall = ats["overall"]
 
-        # Seniority calibration: cap scores when candidate lacks seniority for Senior/Staff/Lead/Principal
+        # Seniority calibration: detect Senior, Staff, Lead, Principal, III, IV, V, L5-L7
         title_low = (job.get("title") or "").lower()
-        is_senior_post = bool(re.search(r"\b(senior|sr\.|staff|lead|principal|architect|director|vp|manager)\b", title_low))
+        is_senior_post = bool(
+            re.search(r"\b(?:senior|sr(?=\s|\.|$)|staff|lead|principal|architect|director|vp|manager|iii|iv|v|l[5-7])\b", title_low)
+        )
         seniority_gap = bool(is_senior_post and (cand_yrs is None or cand_yrs < 3.5))
-        if seniority_gap and overall > 68:
-            overall = 68
+        if seniority_gap and overall > 64:
+            overall = 64
 
-        # Reject irrelevant postings or unrelated titles lacking strong capability overlap
-        if best_role is None and overall < 55:
-            continue
-
-        # Also drop jobs whose skills are purely foundational on a non-junior role AND score is low
         tier = _classify_score_tier(
             overall,
             ats["experience"]["score"],
             ats.get("missing_mandatory_skills", []),
             seniority_gap=seniority_gap,
         )
-        if tier == "Low Match" and (title_align < 0.4 or overall < 35):
+        if tier == "Low Match" and (title_align < 0.45 or overall < 35):
             continue
 
         matched_skills_display = ats.get("key_strengths", [])[:4]
