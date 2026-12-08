@@ -353,26 +353,6 @@
         </div>
       </div>
 
-      <!-- Candidate Insights Bar -->
-      <div id="analysis-summary-bar" class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-3.5 card-shadow">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-zinc-800 pb-3">
-          <div>
-            <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Active Profile Extracted</span>
-            <h3 id="display-candidate-name" class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">
-              Pranjali Ghode — Production Support (3 Yrs Exp)
-            </h3>
-          </div>
-          <span id="role-count-badge" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-mono font-bold px-3 py-1 rounded-full">
-            11 Opportunities Across All Sites
-          </span>
-        </div>
-
-        <div>
-          <span class="text-xs font-medium text-slate-500 block mb-2">Extracted Core Capabilities:</span>
-          <div id="skills-cloud" class="flex flex-wrap gap-2"></div>
-        </div>
-      </div>
-
       <!-- Job Cards Grid (Multi-Hiring-Sites Buttons + Auto-Apply) -->
       <div id="roles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <!-- Injected via JavaScript -->
@@ -1574,19 +1554,19 @@
       const nameElem = document.getElementById('display-candidate-name');
 
       if (type === 'support') {
-        nameElem.innerText = "Pranjali Ghode — Production Support & DevOps (3 Yrs Exp)";
+        if (nameElem) nameElem.innerText = "Pranjali Ghode — Production Support & DevOps (3 Yrs Exp)";
         detectedSkills = ["Production Support", "AWS (EC2/S3/RDS)", "Kubernetes (Rancher)", "SQL", "Linux", "Incident Response", "Grafana", "Opsgenie", "Python Automation"];
         currentRoles = MASTER_ROLES
           .filter(r => r.target_resume === 'support')
           .map(r => ({ ...r, match_score: r.category.includes("Support") ? 98 : 92 }));
       } else if (type === 'genai') {
-        nameElem.innerText = "Pranjali Ghode — Entry-Level Generative AI Engineer (fresher (4).pdf)";
+        if (nameElem) nameElem.innerText = "Pranjali Ghode — Entry-Level Generative AI Engineer (fresher (4).pdf)";
         detectedSkills = ["Python", "Generative AI", "RAG", "LangChain", "FAISS Vector DB", "OpenAI APIs", "Prompt Engineering", "Streamlit", "REST APIs"];
         currentRoles = MASTER_ROLES
           .filter(r => r.target_resume === 'genai')
           .map(r => ({ ...r, match_score: 97 }));
       } else if (type === 'uiux') {
-        nameElem.innerText = "Pranjali Ghode — UI/UX Designer & Prototyping (UXUI.pdf)";
+        if (nameElem) nameElem.innerText = "Pranjali Ghode — UI/UX Designer & Prototyping (UXUI.pdf)";
         detectedSkills = ["Figma", "UI/UX Design", "AI Prototyping", "User Research", "Wireframing", "Component Systems", "Earthen Knot Case Study"];
         currentRoles = MASTER_ROLES
           .filter(r => r.target_resume === 'uiux')
@@ -1613,7 +1593,8 @@
           const res = await fetch('/api/parse-resume', { method: 'POST', body: formData });
           if (res.ok) {
             const data = await res.json();
-            document.getElementById('display-candidate-name').innerText = data.candidate_name;
+            const nameElem = document.getElementById('display-candidate-name');
+            if (nameElem) nameElem.innerText = data.candidate_name;
             detectedSkills = data.extracted_skills.map(s => s.toUpperCase());
             currentRoles = data.roles;
             currentRoles.sort((a, b) => a.applicants - b.applicants);
@@ -1640,13 +1621,15 @@
         detectedSkills = ["PYTHON", "AWS", "KUBERNETES", "SQL", "LINUX", "INCIDENT MANAGEMENT"];
       }
 
-      document.getElementById('display-candidate-name').innerText = "Pranjali Ghode (Resume Analyzed)";
+      const nameElem = document.getElementById('display-candidate-name');
+      if (nameElem) nameElem.innerText = "Pranjali Ghode (Resume Analyzed)";
       currentRoles = filterRolesForResumeText(combinedText);
       showResultsView();
     }
 
     function renderSkills() {
       const cloud = document.getElementById('skills-cloud');
+      if (!cloud) return;
       cloud.innerHTML = detectedSkills.map(s => `
         <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs sm:text-sm font-mono font-medium bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-zinc-700">
           ${s}
@@ -1720,7 +1703,8 @@
       // ALWAYS enforce ASCENDING order of applicants (0 to 9)
       filtered.sort((a, b) => a.applicants - b.applicants);
 
-      document.getElementById('role-count-badge').innerText = `${filtered.length} Opportunities Across All Sites`;
+      const countBadge = document.getElementById('role-count-badge');
+      if (countBadge) countBadge.innerText = `${filtered.length} Opportunities Across All Sites`;
 
       if (filtered.length === 0) {
         grid.innerHTML = `
