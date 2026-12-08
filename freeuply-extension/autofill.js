@@ -189,7 +189,10 @@
       } else if (label.includes("current") && (label.includes("ctc") || label.includes("salary") || label.includes("compensation"))) {
         if (setNativeValue(el, profile.currentCtc || "")) filled++;
       } else if ((label.includes("expected") || label.includes("desired") || label.includes("csalary")) && (label.includes("ctc") || label.includes("salary") || label.includes("compensation"))) {
-        if (setNativeValue(el, profile.expectedCtc || "")) filled++;
+        const rawSal = String(profile.expectedCtc || "");
+        const nums = rawSal.match(/\d+(?:\.\d+)?/g);
+        const cleanSal = (label.includes("csalary") && nums && nums.length > 0) ? nums[nums.length - 1] : rawSal;
+        if (setNativeValue(el, cleanSal)) filled++;
       } else if (label.includes("experience") && (label.includes("year") || label.includes("total"))) {
         if (setNativeValue(el, profile.experience || "")) filled++;
       } else if (el.tagName === "TEXTAREA" && (label.includes("cover") || label.includes("ccoverletter"))) {
