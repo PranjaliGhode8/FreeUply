@@ -1,16 +1,18 @@
-// FreeUply Content Script: Auto-fills ATS & job portal forms and attaches saved resume
+// FreeUply Content Script: Auto-clicks Apply, fills multi-step ATS forms, attaches resume, and advances steps
 (function () {
   if (window.__freeuplyLoaded) return;
   window.__freeuplyLoaded = true;
 
   let cachedData = null;
   let autoFillEnabled = true;
+  let autoStepEnabled = true;
   let fillTimer = null;
+  let lastActionAt = 0;
 
   function setNativeValue(el, val) {
     if (!el || val === undefined || val === null || val === "") return false;
     if (el.type === "password" || el.type === "hidden" || el.disabled || el.readOnly) return false;
-    if (el.value && el.value.trim() !== "") return false; // Do not overwrite user-typed values
+    if (el.value && el.value.trim() !== "") return false;
 
     const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
     const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
@@ -62,7 +64,6 @@
       fileInputs.forEach((input) => {
         if (input.files && input.files.length > 0) return;
         const label = getFieldLabel(input);
-        // Skip cover-letter-only inputs if a resume input exists
         if (label.includes("cover") && fileInputs.length > 1) return;
 
         const dt = new DataTransfer();
@@ -78,8 +79,68 @@
     return attachedCount;
   }
 
-  function runAutoFill(profile, resumeObj) {
-    if (!profile) return { filled: 0, attached: 0 };
+  function isVisible(el) {
+    if (!el) return false;
+    const style = window.getComputedStyle(el);
+    return style.display !== "none" && style.visibility !== "hidden" && el.offsetParent !== null;
+  }
+
+  function tryAutoClickApplyOrNext(filledCount, attachedCount) {
+    const now = Date.now();
+    if (now - lastActionAt < 1800) return null;
+
+    // 1. Workday / ATS Job Description page -> click "Apply"
+    const applySelectors = [
+      '[data-automation-id="adventureButton"]',
+      'a[data-automation-id="applyButton"]',
+      'button[data-automation-id="applyButton"]',
+      '#apply_button',
+      'a.postings-btn[href*="/apply"]'
+    ];
+    for (const sel of applySelectors) {
+      const btn = document.querySelector(sel);
+      if (btn && isVisible(btn) && /\bapply\b/i.test(btn.innerText || btn.getAttribute("aria-label") || "apply")) {
+        lastActionAt = now;
+        btn.click();
+        return "Clicked Apply";
+      }
+    }
+
+    // 2. Workday Apply Modal -> click "Autofill with Resume"
+    const autofillBtn = document.querySelector('[data-automation-id="autofillWithResume"], a[href*="/apply/autofillWithResume"]');
+    if (autofillBtn && isVisible(autofillBtn)) {
+      lastActionAt = now;
+      autofillBtn.click();
+      return "Selected Autofill with Resume";
+    }
+
+    // 3. Do NOT auto-click if a login / create-account / password / CAPTCHA screen is active
+    const hasPasswordOrCaptcha = Boolean(
+      document.querySelector('input[type="password"], iframe[src*="captcha"], iframe[src*="recaptcha"], iframe[src*="turnstile"]')
+    );
+    if (hasPasswordOrCaptcha) {
+      return "Paused at Login / Account step";
+    }
+
+    // 4. Advance multi-step wizard ("Save and Continue" / "Next") if we filled or attached on this step
+    if (autoStepEnabled && (filledCount > 0 || attachedCount > 0)) {
+      const nextBtn = document.querySelector(
+        '[data-automation-id="bottom-navigation-next-button"], button[data-automation-id="pageFooterNextButton"]'
+      );
+      if (nextBtn && isVisible(nextBtn) && !nextBtn.disabled) {
+        const txt = (nextBtn.innerText || "").toLowerCase();
+        if (!txt.includes("submit")) {
+          lastActionAt = now;
+          setTimeout(() => nextBtn.click(), 600);
+          return "Advancing to next step...";
+        }
+      }
+    }
+    return null;
+  }
+
+  function runAutoFill(profile, resumeObj, allowStepAdvance = false) {
+    if (!profile) return { filled: 0, attached: 0, action: "No synced profile" };
 
     const fullName = (profile.name || "").trim();
     const nameParts = fullName.split(/\s+/);
@@ -92,6 +153,7 @@
     let filled = 0;
 
     inputs.forEach((el) => {
+      if (!isVisible(el)) return;
       const type = (el.type || "").toLowerCase();
       if (["hidden", "submit", "button", "file", "checkbox", "radio", "password"].includes(type)) return;
 
@@ -124,8 +186,19 @@
       }
     });
 
+    // Tick standard consent / agreement checkboxes if present & unchecked
+    document.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+      if (!isVisible(cb) || cb.checked) return;
+      const lbl = getFieldLabel(cb);
+      if (lbl.includes("agree") || lbl.includes("consent") || lbl.includes("terms") || lbl.includes("acknowledge")) {
+        cb.click();
+        filled++;
+      }
+    });
+
     const attached = attachResumeToFileInputs(resumeObj);
-    return { filled, attached };
+    const action = allowStepAdvance ? tryAutoClickApplyOrNext(filled, attached) : null;
+    return { filled, attached, action };
   }
 
   function showFloatingBadge(statusText) {
@@ -157,14 +230,16 @@
     badge.innerHTML = `
       <span id="freeuply-ext-status">${statusText}</span>
       <button id="freeuply-ext-btn" style="background:#fff;color:#0f172a;border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">
-        Fill Step
+        Auto-Fill Step
       </button>
     `;
     badge.querySelector("#freeuply-ext-btn").onclick = () => {
       if (!cachedData) return;
-      const res = runAutoFill(cachedData.freeuplyProfile, cachedData.freeuplyResume);
-      badge.querySelector("#freeuply-ext-status").innerText =
-        `FreeUply: Filled ${res.filled} field(s)` + (res.attached ? ` · Attached ${cachedData.freeuplyResume.name}` : "");
+      const res = runAutoFill(cachedData.freeuplyProfile, cachedData.freeuplyResume, true);
+      const parts = [`FreeUply: Filled ${res.filled}`];
+      if (res.attached) parts.push(`Attached ${cachedData.freeuplyResume.name}`);
+      if (res.action) parts.push(res.action);
+      badge.querySelector("#freeuply-ext-status").innerText = parts.join(" · ");
     };
   }
 
@@ -172,14 +247,12 @@
     if (!autoFillEnabled || !cachedData || !cachedData.freeuplyProfile) return;
     clearTimeout(fillTimer);
     fillTimer = setTimeout(() => {
-      const res = runAutoFill(cachedData.freeuplyProfile, cachedData.freeuplyResume);
-      if (res.filled > 0 || res.attached > 0) {
-        showFloatingBadge(
-          `FreeUply: Filled ${res.filled} field(s)` + (res.attached ? ` · Attached resume` : "")
-        );
-      } else {
-        showFloatingBadge("FreeUply Ready");
-      }
+      const res = runAutoFill(cachedData.freeuplyProfile, cachedData.freeuplyResume, true);
+      const parts = [];
+      if (res.filled > 0) parts.push(`Filled ${res.filled}`);
+      if (res.attached > 0) parts.push("Attached resume");
+      if (res.action) parts.push(res.action);
+      showFloatingBadge(parts.length > 0 ? `FreeUply: ${parts.join(" · ")}` : "FreeUply Ready");
     }, 900);
   }
 
@@ -188,10 +261,11 @@
     autoFillEnabled = data.freeuplyAutoEnabled !== false;
     if (data.freeuplyProfile) {
       scheduleFill();
+    } else {
+      showFloatingBadge("FreeUply: Open FreeUply to sync profile");
     }
   });
 
-  // Re-run when multi-step ATS forms (like Workday) render new steps dynamically
   const observer = new MutationObserver(() => {
     scheduleFill();
   });
@@ -201,8 +275,11 @@
     if (msg && msg.type === "FREEUPLY_MANUAL_FILL") {
       chrome.storage.local.get(["freeuplyProfile", "freeuplyResume"], (data) => {
         cachedData = data;
-        const res = runAutoFill(data.freeuplyProfile, data.freeuplyResume);
-        showFloatingBadge(`FreeUply: Filled ${res.filled} field(s)` + (res.attached ? ` · Attached resume` : ""));
+        const res = runAutoFill(data.freeuplyProfile, data.freeuplyResume, true);
+        const parts = [`Filled ${res.filled}`];
+        if (res.attached) parts.push("Attached resume");
+        if (res.action) parts.push(res.action);
+        showFloatingBadge(`FreeUply: ${parts.join(" · ")}`);
         sendResponse(res);
       });
       return true;
