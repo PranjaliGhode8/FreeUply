@@ -1,4 +1,4 @@
-// FreeUply Content Script: Auto-clicks Apply, fills multi-step ATS forms, attaches resume, and advances steps
+// FreeUply Content Script: Auto-clicks Apply, fills multi-step ATS forms, attaches resume, advances steps, and submits when ready
 (function () {
   if (window.__freeuplyLoaded) return;
   window.__freeuplyLoaded = true;
@@ -6,8 +6,10 @@
   let cachedData = null;
   let autoFillEnabled = true;
   let autoStepEnabled = true;
+  let autoSubmitEnabled = true;
   let fillTimer = null;
   let lastActionAt = 0;
+  let hasSubmitted = false;
 
   function setNativeValue(el, val) {
     if (!el || val === undefined || val === null || val === "") return false;
@@ -94,6 +96,49 @@
     return style.display !== "none" && style.visibility !== "hidden" && el.offsetParent !== null;
   }
 
+  function hasBlockingGate() {
+    const captcha = document.querySelector(
+      'iframe[src*="captcha"], iframe[src*="recaptcha"], iframe[src*="turnstile"], iframe[src*="hcaptcha"], .g-recaptcha, .cf-turnstile'
+    );
+    const password = document.querySelector('input[type="password"]');
+    if (captcha && isVisible(captcha)) return "Paused: Solve CAPTCHA to continue";
+    if (password && isVisible(password)) return "Paused: Sign in / Create Account required";
+    return null;
+  }
+
+  function findSubmitButton() {
+    const selectors = [
+      '[data-automation-id="submit"]',
+      '#submit_app',
+      'button.postings-btn-submit',
+      'button[type="submit"]',
+      'input[type="submit"]'
+    ];
+    for (const sel of selectors) {
+      const candidates = Array.from(document.querySelectorAll(sel));
+      for (const btn of candidates) {
+        if (!isVisible(btn) || btn.disabled) continue;
+        const txt = (btn.innerText || btn.value || btn.getAttribute("aria-label") || "").toLowerCase();
+        if (txt.includes("submit") || txt.includes("apply") || sel === "#submit_app" || sel === '[data-automation-id="submit"]') {
+          return btn;
+        }
+      }
+    }
+    return null;
+  }
+
+  function hasUnfilledRequiredFields() {
+    const reqs = Array.from(document.querySelectorAll("[required], [aria-required='true']"));
+    for (const el of reqs) {
+      if (!isVisible(el) || isHoneypot(el)) continue;
+      if (el.type === "checkbox" && !el.checked) return true;
+      if ((el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT") && (!el.value || !el.value.trim())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function tryAutoClickApplyOrNext(filledCount, attachedCount) {
     const now = Date.now();
     if (now - lastActionAt < 1800) return null;
@@ -123,13 +168,9 @@
       return "Selected Autofill with Resume";
     }
 
-    // 3. Do NOT auto-click if a login / create-account / password / CAPTCHA screen is active
-    const hasPasswordOrCaptcha = Boolean(
-      document.querySelector('input[type="password"], iframe[src*="captcha"], iframe[src*="recaptcha"], iframe[src*="turnstile"]')
-    );
-    if (hasPasswordOrCaptcha) {
-      return "Paused at Login / Account step";
-    }
+    // 3. Stop if CAPTCHA or Login/Password gate is present
+    const gate = hasBlockingGate();
+    if (gate) return gate;
 
     // 4. Advance multi-step wizard ("Save and Continue" / "Next") if we filled or attached on this step
     if (autoStepEnabled && (filledCount > 0 || attachedCount > 0)) {
@@ -143,6 +184,20 @@
           setTimeout(() => nextBtn.click(), 600);
           return "Advancing to next step...";
         }
+      }
+    }
+
+    // 5. Auto-Submit when all required fields are filled and resume is attached (no CAPTCHA/login)
+    if (autoSubmitEnabled && !hasSubmitted && (filledCount > 0 || attachedCount > 0)) {
+      if (hasUnfilledRequiredFields()) {
+        return "Paused: Fill remaining required field(s) to submit";
+      }
+      const submitBtn = findSubmitButton();
+      if (submitBtn) {
+        hasSubmitted = true;
+        lastActionAt = now;
+        setTimeout(() => submitBtn.click(), 900);
+        return "Submitting application...";
       }
     }
     return null;
@@ -272,15 +327,19 @@
     }, 900);
   }
 
-  chrome.storage.local.get(["freeuplyProfile", "freeuplyResume", "freeuplyAutoEnabled"], (data) => {
-    cachedData = data;
-    autoFillEnabled = data.freeuplyAutoEnabled !== false;
-    if (data.freeuplyProfile) {
-      scheduleFill();
-    } else {
-      showFloatingBadge("FreeUply: Open FreeUply to sync profile");
+  chrome.storage.local.get(
+    ["freeuplyProfile", "freeuplyResume", "freeuplyAutoEnabled", "freeuplyAutoSubmit"],
+    (data) => {
+      cachedData = data;
+      autoFillEnabled = data.freeuplyAutoEnabled !== false;
+      autoSubmitEnabled = data.freeuplyAutoSubmit !== false;
+      if (data.freeuplyProfile) {
+        scheduleFill();
+      } else {
+        showFloatingBadge("FreeUply: Open FreeUply to sync profile");
+      }
     }
-  });
+  );
 
   const observer = new MutationObserver(() => {
     scheduleFill();
@@ -289,8 +348,9 @@
 
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg && msg.type === "FREEUPLY_MANUAL_FILL") {
-      chrome.storage.local.get(["freeuplyProfile", "freeuplyResume"], (data) => {
+      chrome.storage.local.get(["freeuplyProfile", "freeuplyResume", "freeuplyAutoSubmit"], (data) => {
         cachedData = data;
+        autoSubmitEnabled = data.freeuplyAutoSubmit !== false;
         const res = runAutoFill(data.freeuplyProfile, data.freeuplyResume, true);
         const parts = [`Filled ${res.filled}`];
         if (res.attached) parts.push("Attached resume");

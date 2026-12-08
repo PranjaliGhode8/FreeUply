@@ -1,12 +1,14 @@
 chrome.storage.local.get(
-  ["freeuplyProfile", "freeuplyResume", "freeuplySyncedAt", "freeuplyAutoEnabled"],
+  ["freeuplyProfile", "freeuplyResume", "freeuplySyncedAt", "freeuplyAutoEnabled", "freeuplyAutoSubmit"],
   (data) => {
     const syncState = document.getElementById("sync-state");
     const candInfo = document.getElementById("cand-info");
     const resumeInfo = document.getElementById("resume-info");
     const autoToggle = document.getElementById("auto-toggle");
+    const autoSubmitToggle = document.getElementById("autosubmit-toggle");
 
     autoToggle.checked = data.freeuplyAutoEnabled !== false;
+    if (autoSubmitToggle) autoSubmitToggle.checked = data.freeuplyAutoSubmit !== false;
 
     if (data.freeuplyProfile) {
       syncState.innerText = "Synced with FreeUply";
@@ -26,6 +28,13 @@ chrome.storage.local.get(
 document.getElementById("auto-toggle").addEventListener("change", (e) => {
   chrome.storage.local.set({ freeuplyAutoEnabled: e.target.checked });
 });
+
+const autoSubmitEl = document.getElementById("autosubmit-toggle");
+if (autoSubmitEl) {
+  autoSubmitEl.addEventListener("change", (e) => {
+    chrome.storage.local.set({ freeuplyAutoSubmit: e.target.checked });
+  });
+}
 
 document.getElementById("fill-now").addEventListener("click", () => {
   const statusEl = document.getElementById("status");
