@@ -594,6 +594,7 @@ def analyze_resume_text(text, profile=None):
         "resume_profile": {
             "years_exp": cap.get("years_exp"),
             "qualifications": cap.get("qualifications", []),
+            "education_details": cap.get("education_details", []),
             "responsibilities": cap.get("responsibilities", []),
             "projects": cap.get("projects", []),
         },

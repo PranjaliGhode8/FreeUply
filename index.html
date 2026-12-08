@@ -264,7 +264,7 @@
           </div>
 
           <div class="p-4 rounded-xl bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 space-y-1.5">
-            <h4 class="text-xs font-mono uppercase tracking-wider text-blue-950/65 dark:text-blue-200/75">Relevant Projects &amp; Profile Details</h4>
+            <h4 class="text-xs font-mono uppercase tracking-wider text-blue-950/65 dark:text-blue-200/75">Projects</h4>
             <p id="analysis-projects-text" class="text-sm text-black dark:text-white leading-relaxed"></p>
           </div>
 
@@ -272,17 +272,6 @@
             <h4 class="text-xs font-mono uppercase tracking-wider text-blue-950/65 dark:text-blue-200/75">Overall Resume Analysis</h4>
             <p id="analysis-overall-text" class="text-sm text-black dark:text-white leading-relaxed"></p>
           </div>
-        </div>
-
-        <!-- Discovered Related Roles & Transferable Career Paths -->
-        <div id="analysis-career-paths-box" class="hidden space-y-2.5 pt-2 border-t border-blue-100 dark:border-blue-900/70">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h4 class="text-xs font-mono uppercase tracking-wider text-blue-950/65 dark:text-blue-200/75">
-              Transferable Career Paths &amp; Related Roles (<span id="career-engine-label">AI Matcher</span>)
-            </h4>
-            <span class="text-[11px] text-blue-900/55 dark:text-blue-300/80">Click any role to search verified open jobs</span>
-          </div>
-          <div id="analysis-career-paths-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
         </div>
 
         <!-- Separate Bottom Start Applying CTA -->
@@ -374,11 +363,6 @@
           <label class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs cursor-pointer text-xs sm:text-sm font-semibold text-black/85 dark:text-blue-100">
             <input type="checkbox" id="hide-applied-toggle" onchange="renderRoles()" class="rounded text-black">
             <span>Hide Applied</span>
-          </label>
-
-          <label class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs cursor-pointer text-xs sm:text-sm font-semibold text-black/85 dark:text-blue-100">
-            <input type="checkbox" id="saved-only-toggle" onchange="renderRoles()" class="rounded text-black">
-            <span>Saved Only</span>
           </label>
         </div>
       </div>
@@ -2273,9 +2257,77 @@
       showResultsView();
     }
 
+    const SECTION_BREAK_RX_JS = /^(?:work\s+experience|professional\s+experience|experience|employment(?:\s+history)?|education(?:al)?(?:\s+qualifications?)?|academic(?:\s+background)?|(?:technical\s+|core\s+|key\s+)?skills?|tools?(?:\s+&\s+technologies)?|certifications?|licenses?|achievements?|awards?|publications?|summary|profile|objective|languages?|interests?|hobbies?|references?|declaration|contact)\b/i;
+    const PROJECT_HEADER_RX_JS = /^(?:personal\s+|academic\s+|key\s+|major\s+|selected\s+|relevant\s+)?projects?\s*[:\-–—]?\s*(.*)$/i;
+    const EDU_HEADER_RX_JS = /^(?:education(?:al)?(?:\s+(?:qualifications?|background|details))?|academics?)\s*[:\-–—]?\s*(.*)$/i;
+    const DISPLAY_DEGREE_TERMS_JS = [
+      "b.tech", "m.tech", "b.e", "m.e", "bachelor", "master", "mca", "bca",
+      "b.sc", "m.sc", "mba", "bba", "b.des", "m.des", "ph.d", "phd",
+      "b.com", "m.com", "b.a", "m.a", "diploma", "computer science", "information technology"
+    ];
+
     function extractProjectLinesJS(text) {
       const lines = (text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      return lines.filter(l => /\b(project|built|developed|architected|designed|implemented|automated)\b/i.test(l)).slice(0, 4);
+      const sectionProjects = [];
+      let inProjects = false;
+      for (const raw of lines) {
+        const clean = /^[•\-*\u2022]/.test(raw) ? raw.replace(/^[•\-*\u2022\d.)\s]+/, '').trim() : raw;
+        const mHdr = clean.match(PROJECT_HEADER_RX_JS);
+        if (mHdr && clean.split(/\s+/).length <= 5 && !clean.includes(':')) {
+          inProjects = true;
+          continue;
+        }
+        if (inProjects) {
+          if (SECTION_BREAK_RX_JS.test(clean) && clean.split(/\s+/).length <= 6) {
+            inProjects = false;
+            continue;
+          }
+          const item = clean.replace(/^(?:projects?\s*[:\-–—]\s*)/i, '').trim();
+          if (item && !/^(?:personal\s+|academic\s+|key\s+|major\s+|selected\s+|relevant\s+)?projects?\s*[:\-–—]?$/i.test(item)) {
+            sectionProjects.push(item);
+          }
+          if (sectionProjects.length >= 6) break;
+        }
+      }
+      if (sectionProjects.length > 0) return sectionProjects;
+
+      const inlineProjects = [];
+      for (const raw of lines) {
+        const mInline = raw.match(PROJECT_HEADER_RX_JS);
+        if (mInline && mInline[1] && mInline[1].trim()) {
+          inlineProjects.push(mInline[1].trim());
+        } else if (/\bproject\b/i.test(raw) && raw.split(/\s+/).length >= 3) {
+          const cleaned = raw.replace(/^(?:projects?\s*[:\-–—]\s*)/i, '').trim();
+          if (cleaned) inlineProjects.push(cleaned);
+        }
+      }
+      return [...new Set(inlineProjects)].slice(0, 5);
+    }
+
+    function extractEducationLinesJS(text) {
+      const lines = (text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const secLines = [];
+      let inEdu = false;
+      for (const raw of lines) {
+        const mHdr = raw.match(EDU_HEADER_RX_JS);
+        if (mHdr && raw.split(/\s+/).length <= 5 && !(mHdr[1] || '').trim()) {
+          inEdu = true;
+          continue;
+        }
+        if (inEdu) {
+          if ((SECTION_BREAK_RX_JS.test(raw) || PROJECT_HEADER_RX_JS.test(raw)) && raw.split(/\s+/).length <= 6) {
+            inEdu = false;
+            continue;
+          }
+          secLines.push(raw);
+          if (secLines.length >= 4) break;
+        } else if (mHdr && (mHdr[1] || '').trim()) {
+          secLines.push(mHdr[1].trim());
+        }
+      }
+      if (secLines.length > 0) return [...new Set(secLines)];
+      const low = (text || "").toLowerCase();
+      return DISPLAY_DEGREE_TERMS_JS.filter(q => wordPresentJS(q, low)).map(q => q.toUpperCase());
     }
 
     function renderResumeAnalysisPanel(candidateTitle, profile, roles) {
@@ -2296,32 +2348,35 @@
         skillsEl.innerHTML = `<span class="text-sm text-blue-950/65 dark:text-blue-200/80">No specific technical skills detected in the provided resume text.</span>`;
       }
 
-      // 2. Experience & Years
+      // 2. Professional Experience (Years Only)
       const expEl = document.getElementById('analysis-experience-text');
-      const respNote = profile.responsibilities && profile.responsibilities.length > 0
-        ? ` Observed responsibilities: ${profile.responsibilities.slice(0, 6).map(r => RESPONSIBILITY_LABELS[r] || r.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())).join(', ')}.`
-        : '';
       if (profile.yearsExp !== null && profile.yearsExp !== undefined) {
-        const expLabel = profile.yearsExp === 0 ? "Fresher / Entry-level (0 years)" : `${profile.yearsExp} year(s) of experience`;
-        expEl.innerText = `${expLabel}.${respNote}`;
+        expEl.innerText = profile.yearsExp === 0
+          ? "Fresher / Entry-level (0 years)"
+          : `${profile.yearsExp} year(s) of experience`;
       } else {
-        expEl.innerText = `Years of experience not found in resume. (This is reflected conservatively in job compatibility scores.)${respNote}`;
+        expEl.innerText = "Years of experience not found in resume.";
       }
 
-      // 3. Educational Qualifications
+      // 3. Educational Qualifications (Qualifications Only)
       const eduEl = document.getElementById('analysis-education-text');
-      if (profile.qualifications && profile.qualifications.length > 0) {
-        eduEl.innerText = `Detected qualifications: ${profile.qualifications.map(q => q.toUpperCase()).join(', ')}.`;
+      const eduDetails = Array.isArray(profile.educationDetails) && profile.educationDetails.length > 0
+        ? profile.educationDetails
+        : (profile.qualifications || [])
+            .filter(q => !['degree', 'graduate', 'engineering'].includes(String(q).toLowerCase()))
+            .map(q => String(q).toUpperCase());
+      if (eduDetails.length > 0) {
+        eduEl.innerText = eduDetails.join(', ');
       } else {
         eduEl.innerText = "Educational qualifications not found in resume.";
       }
 
-      // 4. Projects & Profile Details
+      // 4. Projects (Projects Only)
       const projEl = document.getElementById('analysis-projects-text');
       if (profile.projects && profile.projects.length > 0) {
         projEl.innerText = profile.projects.join(' • ');
       } else {
-        projEl.innerText = "No explicit project lines detected in resume text.";
+        projEl.innerText = "No projects found in resume.";
       }
 
       // 5. Overall Resume Analysis
@@ -2398,6 +2453,7 @@
                 skills: detectedSkills,
                 yearsExp: rp.years_exp !== undefined ? rp.years_exp : null,
                 qualifications: rp.qualifications || [],
+                educationDetails: rp.education_details || [],
                 responsibilities: rp.responsibilities || [],
                 projects: rp.projects || []
               },
@@ -2418,6 +2474,7 @@
       const combinedText = `${fileName}\n${effectiveText}`;
       const resumeProfile = parseResumeProfileJS(combinedText);
       resumeProfile.projects = extractProjectLinesJS(effectiveText);
+      resumeProfile.educationDetails = extractEducationLinesJS(effectiveText);
       detectedSkills = [...resumeProfile.skills, ...resumeProfile.tools].map(s => s.toUpperCase());
 
       discoveredCareerPaths = discoverCareerPathsJS(combinedText, resumeProfile);
@@ -2659,7 +2716,6 @@
     }
 
     let appliedCardsMap = JSON.parse(localStorage.getItem('rj_applied_cards') || '{}');
-    let savedCardsMap = JSON.parse(localStorage.getItem('rj_saved_cards') || '{}');
     let lastRenderedCards = [];
 
     function toggleCardApplied(cardId) {
@@ -2672,23 +2728,12 @@
       renderRoles();
     }
 
-    function toggleCardSaved(cardId) {
-      if (savedCardsMap[cardId]) {
-        delete savedCardsMap[cardId];
-      } else {
-        savedCardsMap[cardId] = true;
-      }
-      localStorage.setItem('rj_saved_cards', JSON.stringify(savedCardsMap));
-      renderRoles();
-    }
-
     function renderRoles() {
       const grid = document.getElementById('roles-grid');
       const catFilter = document.getElementById('category-filter').value;
       const location = document.getElementById('location-select').value;
       const sortMode = document.getElementById('sort-select') ? document.getElementById('sort-select').value : 'ats';
       const hideApplied = document.getElementById('hide-applied-toggle') ? document.getElementById('hide-applied-toggle').checked : false;
-      const savedOnly = document.getElementById('saved-only-toggle') ? document.getElementById('saved-only-toggle').checked : false;
 
       const sortBadge = document.getElementById('results-sort-badge');
       if (sortBadge) {
@@ -2729,9 +2774,6 @@
 
       if (hideApplied) {
         cards = cards.filter(c => !appliedCardsMap[c.id]);
-      }
-      if (savedOnly) {
-        cards = cards.filter(c => Boolean(savedCardsMap[c.id]));
       }
 
       cards.sort((a, b) => {
@@ -2781,7 +2823,6 @@
         const datePostedText = r.date_posted || r.date_posted_str || `${r.hours_ago}h ago`;
         const applyUrl = r.apply_url || r.direct_apply_url || '#';
         const isApplied = Boolean(appliedCardsMap[r.id]);
-        const isSaved = Boolean(savedCardsMap[r.id]);
         const dupKey = `${(r.company || '').toLowerCase()}::${(r.title || '').toLowerCase()}`;
         const otherPortals = [...(groupPlatforms[dupKey] || [])].filter(p => p !== jobSource);
         const agentRun = getRunForCard(r, applyUrl);
@@ -2877,62 +2918,6 @@
               </div>
             ` : ''}
 
-            <!-- Job-Specific Estimated ATS Compatibility Breakdown -->
-            ${r.ats_breakdown ? `
-              <div class="rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/60 dark:bg-[#060b16] p-3 space-y-2.5">
-                <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-blue-950/65 dark:text-blue-200/75">
-                  <span>Estimated ATS Breakdown</span>
-                  <span class="font-bold text-black dark:text-white">${escHtml(r.ats_breakdown.overall)}%</span>
-                </div>
-                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-                  <div class="bg-white dark:bg-[#0b1326] rounded-lg px-2 py-1.5 border border-blue-100 dark:border-blue-800/60">
-                    <div class="flex justify-between font-semibold text-black/85 dark:text-white"><span>Skills</span><span>${escHtml(r.ats_breakdown.skills.score)}%</span></div>
-                    <div class="text-[10px] text-blue-900/55 truncate dark:text-blue-300/80" title="${escHtml(r.ats_breakdown.skills.note)}">${escHtml(r.ats_breakdown.skills.note)}</div>
-                  </div>
-                  <div class="bg-white dark:bg-[#0b1326] rounded-lg px-2 py-1.5 border border-blue-100 dark:border-blue-800/60">
-                    <div class="flex justify-between font-semibold text-black/85 dark:text-white"><span>Experience</span><span>${escHtml(r.ats_breakdown.experience.score)}%</span></div>
-                    <div class="text-[10px] text-blue-900/55 truncate dark:text-blue-300/80" title="${escHtml(r.ats_breakdown.experience.note)}">${escHtml(r.ats_breakdown.experience.note)}</div>
-                  </div>
-                  <div class="bg-white dark:bg-[#0b1326] rounded-lg px-2 py-1.5 border border-blue-100 dark:border-blue-800/60">
-                    <div class="flex justify-between font-semibold text-black/85 dark:text-white"><span>Duties</span><span>${escHtml(r.ats_breakdown.responsibility.score)}%</span></div>
-                    <div class="text-[10px] text-blue-900/55 truncate dark:text-blue-300/80" title="${escHtml(r.ats_breakdown.responsibility.note)}">${escHtml(r.ats_breakdown.responsibility.note)}</div>
-                  </div>
-                  <div class="bg-white dark:bg-[#0b1326] rounded-lg px-2 py-1.5 border border-blue-100 dark:border-blue-800/60">
-                    <div class="flex justify-between font-semibold text-black/85 dark:text-white"><span>Qualification</span><span>${escHtml(r.ats_breakdown.qualification.score)}%</span></div>
-                    <div class="text-[10px] text-blue-900/55 truncate dark:text-blue-300/80" title="${escHtml(r.ats_breakdown.qualification.note)}">${escHtml(r.ats_breakdown.qualification.note)}</div>
-                  </div>
-                </div>
-
-                ${(r.ats_breakdown.key_strengths && r.ats_breakdown.key_strengths.length > 0) ? `
-                  <div class="text-[11px] text-blue-700 dark:text-blue-400 leading-snug">
-                    <strong>Strengths:</strong> ${escHtml(r.ats_breakdown.key_strengths.join(', '))}
-                  </div>
-                ` : ''}
-
-                ${(r.ats_breakdown.missing_mandatory_skills && r.ats_breakdown.missing_mandatory_skills.length > 0) ? `
-                  <div class="text-[11px] text-black dark:text-blue-200 leading-snug">
-                    <strong>Missing required:</strong> ${escHtml(r.ats_breakdown.missing_mandatory_skills.join(', '))}
-                  </div>
-                ` : ''}
-
-                ${(r.ats_breakdown.gap_areas && r.ats_breakdown.gap_areas.length > 0) ? `
-                  <div class="text-[11px] text-black/80 dark:text-blue-300 leading-snug">
-                    <strong>Gaps:</strong> ${escHtml(r.ats_breakdown.gap_areas.join(' · '))}
-                  </div>
-                ` : ''}
-
-                ${r.ats_breakdown.insufficient_data_warning ? `
-                  <div class="text-[10px] bg-white dark:bg-black text-black dark:text-white border border-black/25 dark:border-blue-700 rounded-lg px-2 py-1">
-                    ⚠️ ${escHtml(r.ats_breakdown.insufficient_data_warning)}
-                  </div>
-                ` : ''}
-
-                <p class="text-[10px] text-blue-900/55 leading-snug dark:text-blue-300/80">
-                  Estimated compatibility based on your resume vs. this posting — not an official employer ATS score.
-                </p>
-              </div>
-            ` : ''}
-
             <!-- Single Platform Application Link & Tracking Actions -->
             <div class="pt-3 border-t border-blue-100 dark:border-blue-900/70 space-y-2">
               <div class="flex items-center justify-between gap-2 text-[11px]">
@@ -2955,14 +2940,9 @@
                 </button>
               </div>
 
-              <div class="grid grid-cols-2 gap-2">
-                <button data-cid="${safeCardId}" onclick="toggleCardApplied(this.dataset.cid)" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold border transition ${isApplied ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border-blue-400 dark:border-blue-600' : 'bg-white dark:bg-[#0b1326] text-black/75 dark:text-blue-100 border-blue-200 dark:border-blue-800/80 hover:bg-blue-50'}">
-                  ${isApplied ? '✓ Applied' : 'Mark Applied'}
-                </button>
-                <button data-cid="${safeCardId}" onclick="toggleCardSaved(this.dataset.cid)" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold border transition ${isSaved ? 'bg-white dark:bg-black text-black dark:text-white border-black dark:border-blue-600' : 'bg-white dark:bg-[#0b1326] text-black/75 dark:text-blue-100 border-blue-200 dark:border-blue-800/80 hover:bg-blue-50'}">
-                  ${isSaved ? '★ Saved' : '☆ Save'}
-                </button>
-              </div>
+              <button data-cid="${safeCardId}" onclick="toggleCardApplied(this.dataset.cid)" class="w-full py-1.5 px-2.5 rounded-lg text-xs font-semibold border transition ${isApplied ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border-blue-400 dark:border-blue-600' : 'bg-white dark:bg-[#0b1326] text-black/75 dark:text-blue-100 border-blue-200 dark:border-blue-800/80 hover:bg-blue-50'}">
+                ${isApplied ? '✓ Applied' : 'Mark Applied'}
+              </button>
 
               <button data-cid="${safeCardId}" onclick="openPitchModal(this.dataset.cid)" class="w-full py-1.5 text-center text-xs text-black/75 dark:text-blue-200/75 hover:text-blue-700 dark:hover:text-white font-medium hover:bg-blue-50 dark:hover:bg-blue-950 rounded-lg transition flex items-center justify-center gap-1">
                 View Application Summary &amp; Screening Notes &rarr;

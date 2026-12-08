@@ -116,6 +116,86 @@ def _word_present(term, text_low):
     return bool(re.search(r"(?<![a-z0-9])" + escaped + r"(?![a-z0-9])", text_low))
 
 
+_SECTION_BREAK_RX = re.compile(
+    r"^(?:work\s+experience|professional\s+experience|experience|employment(?:\s+history)?|"
+    r"education(?:al)?(?:\s+qualifications?)?|academic(?:\s+background)?|"
+    r"(?:technical\s+|core\s+|key\s+)?skills?|tools?(?:\s+&\s+technologies)?|"
+    r"certifications?|licenses?|achievements?|awards?|publications?|summary|profile|objective|"
+    r"languages?|interests?|hobbies?|references?|declaration|contact)\b",
+    re.I,
+)
+_PROJECT_HEADER_RX = re.compile(
+    r"^(?:personal\s+|academic\s+|key\s+|major\s+|selected\s+|relevant\s+)?projects?\s*[:\-–—]?\s*(.*)$",
+    re.I,
+)
+_EDU_HEADER_RX = re.compile(
+    r"^(?:education(?:al)?(?:\s+(?:qualifications?|background|details))?|academics?)\s*[:\-–—]?\s*(.*)$",
+    re.I,
+)
+_DISPLAY_DEGREE_TERMS = [
+    "b.tech", "m.tech", "b.e", "m.e", "bachelor", "master", "mca", "bca",
+    "b.sc", "m.sc", "mba", "bba", "b.des", "m.des", "ph.d", "phd",
+    "b.com", "m.com", "b.a", "m.a", "diploma", "computer science", "information technology",
+]
+
+
+def _extract_projects(text):
+    lines = [l.strip() for l in (text or "").splitlines() if l.strip()]
+    section_projects = []
+    in_projects = False
+    for raw in lines:
+        clean = re.sub(r"^[•\-\*\u2022\d.)\s]+", "", raw).strip() if raw.startswith(("•", "-", "*", "\u2022")) else raw
+        m_hdr = _PROJECT_HEADER_RX.match(clean)
+        if m_hdr and len(clean.split()) <= 5 and ":" not in clean:
+            in_projects = True
+            continue
+        if in_projects:
+            if _SECTION_BREAK_RX.match(clean) and len(clean.split()) <= 6:
+                in_projects = False
+                continue
+            item = re.sub(r"^(?:projects?\s*[:\-–—]\s*)", "", clean, flags=re.I).strip()
+            if item and not _PROJECT_HEADER_RX.fullmatch(item):
+                section_projects.append(item)
+            if len(section_projects) >= 6:
+                break
+    if section_projects:
+        return section_projects
+
+    inline_projects = []
+    for raw in lines:
+        m_inline = _PROJECT_HEADER_RX.match(raw)
+        if m_inline and m_inline.group(1).strip():
+            inline_projects.append(m_inline.group(1).strip())
+        elif re.search(r"\bproject\b", raw, re.I) and len(raw.split()) >= 3:
+            cleaned = re.sub(r"^(?:projects?\s*[:\-–—]\s*)", "", raw, flags=re.I).strip()
+            if cleaned:
+                inline_projects.append(cleaned)
+    return list(dict.fromkeys(inline_projects))[:5]
+
+
+def _extract_education_lines(text, low_text):
+    lines = [l.strip() for l in (text or "").splitlines() if l.strip()]
+    sec_lines = []
+    in_edu = False
+    for raw in lines:
+        m_hdr = _EDU_HEADER_RX.match(raw)
+        if m_hdr and len(raw.split()) <= 5 and not m_hdr.group(1).strip():
+            in_edu = True
+            continue
+        if in_edu:
+            if (_SECTION_BREAK_RX.match(raw) or _PROJECT_HEADER_RX.match(raw)) and len(raw.split()) <= 6:
+                in_edu = False
+                continue
+            sec_lines.append(raw)
+            if len(sec_lines) >= 4:
+                break
+        elif m_hdr and m_hdr.group(1).strip():
+            sec_lines.append(m_hdr.group(1).strip())
+    if sec_lines:
+        return sec_lines
+    return [q.upper() for q in _DISPLAY_DEGREE_TERMS if _word_present(q, low_text)]
+
+
 def parse_resume_comprehensive(resume_text):
     """Extract only facts explicitly present in the candidate's resume."""
     text = resume_text or ""
@@ -150,11 +230,8 @@ def parse_resume_comprehensive(resume_text):
         if any(c in low for c in cues):
             responsibilities.append(resp_key)
 
-    lines = [l.strip() for l in text.splitlines() if l.strip()]
-    projects = [
-        l for l in lines
-        if any(k in l.lower() for k in ["project", "built ", "developed ", "architected ", "designed ", "implemented ", "automated "])
-    ][:5]
+    projects = _extract_projects(text)
+    education_details = _extract_education_lines(text, low)
 
     return {
         "raw_text_length": len(text.strip()),
@@ -162,6 +239,7 @@ def parse_resume_comprehensive(resume_text):
         "tools": list(dict.fromkeys(tools)),
         "years_exp": years_exp,
         "qualifications": list(dict.fromkeys(qualifications)),
+        "education_details": list(dict.fromkeys(education_details)),
         "certifications": list(dict.fromkeys(certifications)),
         "responsibilities": responsibilities,
         "projects": projects,
