@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us — FreeUply</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #faf9f6;
+      color: #0f172a;
+    }
+    .font-serif-luxury {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    .dark body {
+      background-color: #0b0c0e;
+      color: #f8fafc;
+    }
+    .card-shadow {
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px -1px rgba(15, 23, 42, 0.03);
+    }
+    .dark .card-shadow {
+      box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.4);
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen transition-colors duration-200 selection:bg-slate-900 selection:text-white dark:selection:bg-white dark:selection:text-slate-900">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-[#121316]/90 backdrop-blur border-b border-slate-200/80 dark:border-zinc-800 transition-colors">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between">
+      <a href="index.html" class="flex items-center space-x-3.5">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center font-serif-luxury font-bold text-lg tracking-tight shadow-xs">
+          RJ
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white tracking-tight">
+            FreeUply
+          </h1>
+        </div>
+      </a>
+
+      <div class="flex items-center space-x-2 sm:space-x-3">
+        <a href="index.html" class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 transition">
+          Home
+        </a>
+        <a href="about.html" class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-white transition">
+          About Us
+        </a>
+        <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-sm hover:bg-slate-50 dark:hover:bg-zinc-700 transition" title="Toggle theme">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+
+    <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-zinc-800 pb-4">
+      <a href="index.html" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition py-1.5 px-3 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        Back to Resume Upload
+      </a>
+    </div>
+
+    <section class="space-y-4">
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-bold tracking-tight text-slate-900 dark:text-white">
+        About Us
+      </h1>
+      <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+        Looking for a job takes far too much time when you have to open ten different websites, scroll past outdated listings, and guess whether your resume actually fits a role before applying. FreeUply was built to make that process calmer, clearer, and easier to manage from one place.
+      </p>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 space-y-2.5 card-shadow">
+        <h2 class="font-serif-luxury font-bold text-lg text-slate-900 dark:text-white">
+          1. Upload Your Resume Once
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          Upload your resume file or paste the text. FreeUply reads the skills, years of experience, responsibilities, and qualifications that are actually written in your resume—without making anything up.
+        </p>
+      </div>
+
+      <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 space-y-2.5 card-shadow">
+        <h2 class="font-serif-luxury font-bold text-lg text-slate-900 dark:text-white">
+          2. Discover Roles That Fit Your Background
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          Instead of showing unrelated openings, the job list focuses on roles aligned with what is in your resume. You see each job's title, company, location, experience level, posting date, and source platform clearly.
+        </p>
+      </div>
+
+      <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 space-y-2.5 card-shadow">
+        <h2 class="font-serif-luxury font-bold text-lg text-slate-900 dark:text-white">
+          3. Honest, Per-Job Compatibility Scores
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          Every job card calculates its own estimated ATS compatibility score by comparing your resume against that specific job's skills, experience, duties, and qualifications. If something is missing from your resume, the score reflects that honestly.
+        </p>
+      </div>
+
+      <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 space-y-2.5 card-shadow">
+        <h2 class="font-serif-luxury font-bold text-lg text-slate-900 dark:text-white">
+          4. Less Repetitive Searching Across Platforms
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          Instead of typing the same searches repeatedly on LinkedIn, Naukri, Indeed, Wellfound, Cutshort, and company career portals, FreeUply organizes each listing into its own card with a direct application link and prepared screening notes—saving time and effort.
+        </p>
+      </div>
+    </section>
+
+    <section class="bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 rounded-2xl p-6 text-sm text-slate-600 dark:text-slate-400 leading-relaxed space-y-2">
+      <p>
+        <strong class="text-slate-900 dark:text-white">Transparency note:</strong> The compatibility scores shown on FreeUply are estimates based on comparing your resume text against each job's requirements. They are meant to help you understand why a job matches your background before you apply, and are not official scores generated by an employer's ATS.
+      </p>
+    </section>
+
+    <div class="pt-2">
+      <a href="index.html" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-sm py-3 px-6 rounded-xl shadow-sm transition">
+        <span>Upload Your Resume &amp; Start</span>
+        <span>&rarr;</span>
+      </a>
+    </div>
+
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-t border-slate-200/70 dark:border-zinc-800 mt-12 text-center text-xs text-slate-400">
+    <p class="font-medium">FreeUply • Resume Analysis &amp; Job Discovery</p>
+  </footer>
+
+  <script>
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      if (html.classList.contains('dark')) {
+        html.classList.remove('dark');
+        icon.innerText = "🌙";
+      } else {
+        html.classList.add('dark');
+        icon.innerText = "☀️";
+      }
+    }
+  </script>
+</body>
+</html>
