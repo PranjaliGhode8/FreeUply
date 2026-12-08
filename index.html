@@ -1550,7 +1550,7 @@
         .sort((a, b) => a.applicants - b.applicants);
     }
 
-    function loadSampleProfileAndGo(type) {
+    async function loadSampleProfileAndGo(type) {
       const nameElem = document.getElementById('display-candidate-name');
 
       if (type === 'support') {
@@ -1573,7 +1573,26 @@
           .map(r => ({ ...r, match_score: 96 }));
       }
 
-      currentRoles.sort((a, b) => a.applicants - b.applicants);
+      try {
+        const res = await fetch(`/api/live-jobs?track=${encodeURIComponent(type)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.roles) && data.roles.length > 0) {
+            const seen = new Set(currentRoles.map(r => `${r.company.toLowerCase()}::${r.title.toLowerCase()}`));
+            data.roles.forEach(lj => {
+              const k = `${(lj.company || '').toLowerCase()}::${(lj.title || '').toLowerCase()}`;
+              if (!seen.has(k)) {
+                seen.add(k);
+                currentRoles.push(lj);
+              }
+            });
+          }
+        }
+      } catch (e) {
+        // Static GitHub Pages fallback uses curated track roles
+      }
+
+      currentRoles.sort((a, b) => (a.applicants ?? 999) - (b.applicants ?? 999));
       showResultsView();
     }
 
@@ -1700,8 +1719,8 @@
         return r.category === catFilter;
       });
 
-      // ALWAYS enforce ASCENDING order of applicants (0 to 9)
-      filtered.sort((a, b) => a.applicants - b.applicants);
+      // ALWAYS enforce ASCENDING order of applicants (0 to 9, then undisclosed)
+      filtered.sort((a, b) => (a.applicants ?? 999) - (b.applicants ?? 999) || (a.hours_ago ?? 999) - (b.hours_ago ?? 999));
 
       const countBadge = document.getElementById('role-count-badge');
       if (countBadge) countBadge.innerText = `${filtered.length} Opportunities Across All Sites`;
@@ -1720,9 +1739,13 @@
         const jobLocation = r.location || location;
         const links = getPlatformLinks(r.title, jobLocation);
 
+        const hasApplicantCount = r.applicants !== null && r.applicants !== undefined;
         const applicantBadgeClass = r.applicants === 0 
           ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-300/80 dark:border-emerald-700/60 font-bold" 
           : "bg-slate-50 dark:bg-zinc-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-zinc-700 font-semibold";
+        const applicantText = hasApplicantCount
+          ? `${r.applicants} ${r.applicants === 0 ? '(0 applicants)' : 'applicants'}`
+          : 'See portal';
 
         const isGenAI = r.category.includes("Generative AI");
         const jobSource = r.source || r.portal_type || "Hiring Portal";
@@ -1763,7 +1786,7 @@
               <div class="p-3 rounded-xl border flex flex-col justify-center ${applicantBadgeClass}">
                 <span class="text-[10px] sm:text-xs uppercase font-mono tracking-wider opacity-75">Applicants</span>
                 <div class="text-sm sm:text-base font-mono font-extrabold mt-0.5">
-                  ${r.applicants} ${r.applicants === 0 ? '(0 applicants)' : 'applicants'}
+                  ${applicantText}
                 </div>
               </div>
 
@@ -1798,8 +1821,13 @@
                 </button>
               </div>
 
-              <!-- Uniform Hiring Sites Chips Grid (LinkedIn, Naukri, Indeed, Google Jobs, Wellfound, Instahyre, Foundit, Cutshort, Hirist) -->
+              <!-- Uniform Hiring Sites Chips Grid (Direct Source + LinkedIn, Naukri, Indeed, Google Jobs, Wellfound, Instahyre, Foundit, Cutshort, Hirist) -->
               <div class="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
+                ${r.direct_apply_url ? `
+                  <a href="${r.direct_apply_url}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/50 font-semibold">
+                    ${jobSource} ↗
+                  </a>
+                ` : ''}
                 <a href="${links.linkedin}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-zinc-700 font-medium" title="LinkedIn: Under 10 Applicants & Past 24h">
                   LinkedIn (&lt;10)
                 </a>

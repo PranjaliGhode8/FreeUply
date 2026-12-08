@@ -18,6 +18,7 @@ import urllib.parse
 import subprocess
 import sqlite3
 from http.server import HTTPServer, SimpleHTTPRequestHandler
+import ats_fetcher
 
 PORT = 5050
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -688,7 +689,19 @@ def analyze_resume_text(text):
                 "target_resume": role.get("target_resume", "support")
             })
 
-    matched_roles.sort(key=lambda x: (x["applicants"], -x["match_score"], x["hours_ago"]))
+    # Merge live exact ATS jobs (Greenhouse, Lever, Ashby, Workday)
+    try:
+        live_matches = ats_fetcher.match_live_jobs_to_resume(text, extracted_skills, limit=18)
+        seen = {(r["company"].lower(), r["title"].lower()) for r in matched_roles}
+        for lj in live_matches:
+            key = (lj.get("company", "").lower(), lj.get("title", "").lower())
+            if key not in seen:
+                seen.add(key)
+                matched_roles.append(lj)
+    except Exception:
+        pass
+
+    matched_roles.sort(key=lambda x: (x.get("applicants") if x.get("applicants") is not None else 999, -x.get("match_score", 0), x.get("hours_ago", 999)))
     return {
         "candidate_name": name,
         "extracted_skills": extracted_skills,
@@ -756,6 +769,37 @@ class RequestHandler(SimpleHTTPRequestHandler):
             self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
             self.wfile.write(json.dumps({"roles": results}).encode('utf-8'))
+            return
+
+        elif parsed.path == '/api/live-jobs':
+            query_params = urllib.parse.parse_qs(parsed.query)
+            track = query_params.get("track", ["support"])[0]
+            refresh = query_params.get("refresh", ["0"])[0] == "1"
+            if refresh:
+                ats_fetcher.fetch_all_live_jobs(force_refresh=True)
+            track_prompts = {
+                "support": "production support application support incident management kubernetes linux sql devops sre",
+                "genai": "generative ai rag langchain llm faiss machine learning ai",
+                "uiux": "ui/ux figma wireframe prototyping product design",
+            }
+            prompt = track_prompts.get(track, track_prompts["support"])
+            live_roles = ats_fetcher.match_live_jobs_to_resume(prompt, prompt.split(), limit=18)
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(json.dumps({"roles": live_roles, "total": len(live_roles)}).encode('utf-8'))
+            return
+
+        elif parsed.path == '/api/job-from-url':
+            query_params = urllib.parse.parse_qs(parsed.query)
+            target_url = query_params.get("url", [""])[0]
+            job = ats_fetcher.fetch_jsonld_job(target_url) if target_url else None
+            self.send_response(200 if job else 404)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(json.dumps({"job": job}).encode('utf-8'))
             return
 
         super().do_GET()
