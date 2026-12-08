@@ -1223,6 +1223,13 @@
       } else {
         showUploadView();
       }
+      syncToChromeExtension();
+    });
+
+    window.addEventListener('message', (ev) => {
+      if (ev.data && ev.data.type === 'FREEUPLY_EXTENSION_READY') {
+        syncToChromeExtension();
+      }
     });
 
     window.addEventListener('hashchange', () => {
@@ -1449,8 +1456,36 @@
 
       updateHeaderBadges();
       updateBookmarklet();
+      syncToChromeExtension();
       const bannerCand = document.getElementById('banner-cand-name');
       if (bannerCand) bannerCand.innerText = candidateProfile.name;
+    }
+
+    let activeResumeBase64Payload = null;
+
+    function syncToChromeExtension() {
+      const normalizedProfile = {
+        name: candidateProfile.name || "",
+        email: candidateProfile.email || "",
+        phone: candidateProfile.phone || "",
+        location: candidateProfile.location || "",
+        noticePeriod: candidateProfile.notice_period || candidateProfile.noticePeriod || "15 Days",
+        currentCtc: candidateProfile.current_ctc || candidateProfile.currentCtc || "",
+        expectedCtc: candidateProfile.expected_ctc || candidateProfile.expectedCtc || "",
+        experience: candidateProfile.experience || "",
+        linkedin: candidateProfile.linkedin_url || candidateProfile.linkedin || "",
+        github: candidateProfile.github_url || candidateProfile.github || ""
+      };
+      window.postMessage(
+        {
+          type: "FREEUPLY_SYNC_DATA",
+          payload: {
+            profile: normalizedProfile,
+            resume: activeResumeBase64Payload
+          }
+        },
+        "*"
+      );
     }
 
     // ==========================================
@@ -1635,7 +1670,25 @@
       activeResumeFile = file;
       activeResumeObjectUrl = URL.createObjectURL(file);
       activeExtractedPdfText = "";
+      activeResumeBase64Payload = null;
       hasExtractedResume = false;
+
+      if (file.size <= 5 * 1024 * 1024) {
+        const b64Reader = new FileReader();
+        b64Reader.onload = () => {
+          const resultStr = String(b64Reader.result || "");
+          const commaIdx = resultStr.indexOf(",");
+          if (commaIdx !== -1) {
+            activeResumeBase64Payload = {
+              name: file.name,
+              type: file.type || "application/pdf",
+              base64: resultStr.slice(commaIdx + 1)
+            };
+            syncToChromeExtension();
+          }
+        };
+        b64Reader.readAsDataURL(file);
+      }
 
       document.getElementById('file-name').innerText = file.name;
       document.getElementById('file-size').innerText = Math.round(file.size / 1024) + " KB";
@@ -1835,6 +1888,7 @@
       if (changed) {
         localStorage.setItem('rj_candidate_profile', JSON.stringify(candidateProfile));
         populateVaultFormFields();
+        syncToChromeExtension();
       }
     }
 

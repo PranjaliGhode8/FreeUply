@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "FreeUply AutoFill Assistant",
+  "version": "1.0.0",
+  "description": "Automatically fills job application forms and attaches your FreeUply resume across Workday, Greenhouse, Lever, Ashby, Breezy, LinkedIn, Naukri, and Indeed.",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "FreeUply AutoFill Assistant"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1:5050/*",
+        "http://localhost:5050/*",
+        "https://pranjalighode8.github.io/*"
+      ],
+      "js": ["bridge.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://*.myworkdayjobs.com/*",
+        "*://boards.greenhouse.io/*",
+        "*://job-boards.greenhouse.io/*",
+        "*://jobs.lever.co/*",
+        "*://jobs.ashbyhq.com/*",
+        "*://*.breezy.hr/*",
+        "*://jobs.smartrecruiters.com/*",
+        "*://*.keka.com/*",
+        "*://www.linkedin.com/*",
+        "*://www.naukri.com/*",
+        "*://in.indeed.com/*"
+      ],
+      "js": ["autofill.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
