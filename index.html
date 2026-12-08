@@ -156,61 +156,55 @@
 
         </div>
 
-        <!-- 1-Click Pre-Configured Profiles (5 cols) -->
+        <!-- Uploaded Resume Status, ATS Score & Start Apply (5 cols) -->
         <div class="lg:col-span-5 bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-7 sm:p-8 space-y-5 card-shadow flex flex-col justify-between">
           
-          <div class="space-y-3">
+          <div class="space-y-4">
             <div class="border-b border-slate-100 dark:border-zinc-800 pb-3 flex items-center justify-between">
-              <h3 class="font-semibold text-base text-slate-900 dark:text-white">Sample Candidate Profiles</h3>
-              <span class="text-xs font-mono text-slate-400">1-Click Match</span>
+              <h3 class="font-semibold text-base text-slate-900 dark:text-white">Uploaded Resume</h3>
             </div>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-              Test directly using Pranjali Ghode's verified experience profiles:
-            </p>
 
-            <div class="space-y-2.5 pt-1">
-              <button onclick="loadSampleProfileAndGo('support')" class="w-full text-left p-4 rounded-xl border border-slate-200 dark:border-zinc-800 hover:border-slate-400 dark:hover:border-zinc-600 hover:bg-slate-50/80 dark:hover:bg-zinc-800/50 transition group">
-                <div class="flex items-center justify-between">
-                  <span class="font-semibold text-sm text-slate-900 dark:text-slate-100">
-                    Production Support (3 Yrs)
-                  </span>
-                  <span class="text-xs bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-400 font-mono px-2 py-0.5 rounded">
-                    Resume 2
-                  </span>
+            <!-- Single Uploaded Resume Card + Overall ATS Score -->
+            <div class="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-xs font-mono uppercase tracking-wider text-slate-400">Active Document</div>
+                  <div id="uploaded-resume-filename" class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white truncate mt-0.5">
+                    No resume uploaded yet
+                  </div>
+                  <div id="uploaded-resume-meta" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Upload a file or paste text, then click Extract Skills.
+                  </div>
                 </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">AWS, Kubernetes, SQL, Linux, Grafana, Opsgenie, 3,000+ Incidents</p>
-              </button>
 
-              <button onclick="loadSampleProfileAndGo('genai')" class="w-full text-left p-4 rounded-xl border border-slate-200 dark:border-zinc-800 hover:border-slate-400 dark:hover:border-zinc-600 hover:bg-slate-50/80 dark:hover:bg-zinc-800/50 transition group">
-                <div class="flex items-center justify-between">
-                  <span class="font-semibold text-sm text-slate-900 dark:text-slate-100">
-                    Generative AI &amp; RAG (Fresher)
-                  </span>
-                  <span class="text-xs bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-400 font-mono px-2 py-0.5 rounded">
-                    fresher (4).pdf
-                  </span>
+                <!-- Overall Resume ATS Score -->
+                <div class="text-right shrink-0">
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">ATS Score</div>
+                  <div id="uploaded-resume-ats-badge" class="mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-zinc-700">
+                    --
+                  </div>
                 </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Python, LangChain, FAISS, OpenAI APIs, Vector DB, Prompt Eng.</p>
-              </button>
+              </div>
 
-              <button onclick="loadSampleProfileAndGo('uiux')" class="w-full text-left p-4 rounded-xl border border-slate-200 dark:border-zinc-800 hover:border-slate-400 dark:hover:border-zinc-600 hover:bg-slate-50/80 dark:hover:bg-zinc-800/50 transition group">
-                <div class="flex items-center justify-between">
-                  <span class="font-semibold text-sm text-slate-900 dark:text-slate-100">
-                    UI/UX &amp; Product Design (0-1 Yr)
-                  </span>
-                  <span class="text-xs bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-400 font-mono px-2 py-0.5 rounded">
-                    UXUI.pdf
-                  </span>
-                </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Figma, AI Prototyping, Wireframing, User Research, Earthen Knot</p>
-              </button>
+              <p id="uploaded-resume-ats-desc" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                Your resume's overall estimated ATS score will be calculated from your extracted skills, experience, responsibilities, and qualifications against relevant job requirements.
+              </p>
+
+              <div class="pt-1">
+                <button onclick="previewUploadedResume()" id="btn-preview-resume" disabled class="w-full py-2 px-3 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-zinc-700 disabled:opacity-45 disabled:cursor-not-allowed transition flex items-center justify-center gap-1.5">
+                  <span>Preview / Open Resume</span>
+                  <span>↗</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          <!-- Guarantee Note -->
-          <div class="bg-slate-50 dark:bg-zinc-900/80 border border-slate-200 dark:border-zinc-800 rounded-xl p-3.5 text-xs text-slate-500 dark:text-slate-400 space-y-1">
-            <span class="font-semibold text-slate-700 dark:text-slate-300 block">Universal Coverage Guarantee:</span>
-            <p>Every link includes platform-specific parameters for <strong>&lt;24 hours</strong> &amp; <strong>under 10 applicants</strong> across all 12+ hiring platforms.</p>
+          <!-- Prominent Start Apply Button directly below Uploaded Resume -->
+          <div class="pt-2">
+            <button onclick="startApplyFromResume()" id="btn-start-apply" disabled class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-sm sm:text-base py-3.5 px-6 rounded-xl shadow-sm flex items-center justify-center gap-2 transition duration-200 disabled:opacity-45 disabled:cursor-not-allowed">
+              <span>Start Apply</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </button>
           </div>
 
         </div>
@@ -263,19 +257,10 @@
           </div>
         </div>
 
-        <!-- Job-Specific Estimated ATS Compatibility Preview -->
-        <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-zinc-800">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Job-Specific Estimated ATS Compatibility Scores</h4>
-            <span class="text-[11px] text-slate-400">Estimated against available job descriptions — not an official employer ATS score</span>
-          </div>
-          <div id="analysis-ats-preview" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </div>
-
         <!-- Separate Bottom Start Applying CTA -->
         <div class="pt-3 border-t border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Review your extracted profile and per-job ATS estimates above, then click <strong>Start Applying</strong> to open matching job listings.
+            Review your extracted profile above, then click <strong>Start Applying</strong> to open matching job listings.
           </p>
           <button onclick="goToResultsPage()" class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-sm sm:text-base py-3.5 px-8 rounded-xl shadow-sm flex items-center justify-center gap-2 transition shrink-0">
             <span>Start Applying</span>
@@ -920,6 +905,17 @@
   <!-- ========================================== -->
   <!-- JAVASCRIPT APPLICATION CORE                -->
   <!-- ========================================== -->
+  <!-- Resume Text Preview Modal -->
+  <div id="resume-preview-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-2xl w-full p-6 sm:p-7 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+        <h3 class="font-serif-luxury font-bold text-lg text-slate-900 dark:text-white">Uploaded Resume Preview</h3>
+        <button onclick="closeResumePreviewModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <pre id="resume-preview-body" class="max-h-96 overflow-y-auto whitespace-pre-wrap text-xs sm:text-sm font-mono bg-slate-50 dark:bg-zinc-900 p-4 rounded-xl border border-slate-200 dark:border-zinc-800 text-slate-800 dark:text-slate-200"></pre>
+    </div>
+  </div>
+
   <script>
     // Master Role Taxonomy
     const MASTER_ROLES = [
@@ -1572,13 +1568,36 @@
       }
     }
 
+    let activeResumeFile = null;
+    let activeResumeObjectUrl = null;
+    let hasExtractedResume = false;
+
     function handleFileSelected(event) {
       const file = event.target.files[0];
       if (!file) return;
 
+      if (activeResumeObjectUrl) {
+        URL.revokeObjectURL(activeResumeObjectUrl);
+        activeResumeObjectUrl = null;
+      }
+
+      activeResumeFile = file;
+      activeResumeObjectUrl = URL.createObjectURL(file);
+      hasExtractedResume = false;
+
       document.getElementById('file-name').innerText = file.name;
       document.getElementById('file-size').innerText = Math.round(file.size / 1024) + " KB";
       document.getElementById('file-info').classList.remove('hidden');
+
+      document.getElementById('uploaded-resume-filename').innerText = file.name;
+      document.getElementById('uploaded-resume-meta').innerText = `${Math.round(file.size / 1024)} KB • Ready for extraction`;
+      document.getElementById('btn-preview-resume').disabled = false;
+
+      const badge = document.getElementById('uploaded-resume-ats-badge');
+      badge.innerText = '--';
+      badge.className = "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-zinc-700";
+      document.getElementById('uploaded-resume-ats-desc').innerText = "Click Extract Skills to calculate your resume's estimated ATS compatibility score.";
+      document.getElementById('btn-start-apply').disabled = true;
 
       if (file.type.includes('text')) {
         const reader = new FileReader();
@@ -1587,6 +1606,30 @@
         };
         reader.readAsText(file);
       }
+    }
+
+    function previewUploadedResume() {
+      if (activeResumeObjectUrl) {
+        window.open(activeResumeObjectUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      const pasted = document.getElementById('resume-text-input').value.trim();
+      if (pasted) {
+        document.getElementById('resume-preview-body').innerText = pasted;
+        document.getElementById('resume-preview-modal').classList.remove('hidden');
+      }
+    }
+
+    function closeResumePreviewModal() {
+      document.getElementById('resume-preview-modal').classList.add('hidden');
+    }
+
+    function startApplyFromResume() {
+      if (!hasExtractedResume) {
+        alert("Please upload or paste your resume and click Extract Skills first.");
+        return;
+      }
+      goToResultsPage();
     }
 
     function filterRolesForResumeText(text) {
@@ -1951,88 +1994,26 @@
         : " Core sections (skills, experience, and qualifications) are present.";
       overallEl.innerText = `Found ${roles.length} matching role(s) with an average estimated ATS score of ${avgAts}%.${gapNote}`;
 
-      // 6. Per-Job ATS Compatibility Preview
-      const previewEl = document.getElementById('analysis-ats-preview');
-      previewEl.innerHTML = roles.slice(0, 6).map(r => {
-        const ats = r.ats_breakdown;
-        const score = ats ? ats.overall : (r.match_score || 0);
-        return `
-          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <div class="font-semibold text-sm text-slate-900 dark:text-white">${r.title}</div>
-                <div class="text-xs text-slate-500">${r.company} • ${r.source || r.portal_type || 'Hiring Portal'}</div>
-              </div>
-              <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full ${score >= 75 ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'} border shrink-0">
-                ${score}% Est. ATS
-              </span>
-            </div>
-            ${ats ? `
-              <div class="text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap gap-x-3 gap-y-0.5 font-mono">
-                <span>Skills: ${ats.skills.score}%</span>
-                <span>Exp: ${ats.experience.score}%</span>
-                <span>Duties: ${ats.responsibility.score}%</span>
-                <span>Qual: ${ats.qualification.score}%</span>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
+      // Update Uploaded Resume Card (single source of truth)
+      hasExtractedResume = true;
+      const fileInput = document.getElementById('resume-file-input');
+      const docName = (fileInput && fileInput.files.length > 0)
+        ? fileInput.files[0].name
+        : "Pasted Resume Text";
+      document.getElementById('uploaded-resume-filename').innerText = docName;
+      document.getElementById('uploaded-resume-meta').innerText = `${roles.length} matching role(s) evaluated`;
+      document.getElementById('btn-preview-resume').disabled = false;
+      document.getElementById('btn-start-apply').disabled = false;
+
+      const badge = document.getElementById('uploaded-resume-ats-badge');
+      badge.innerText = `${avgAts}%`;
+      badge.className = avgAts >= 75
+        ? "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
+        : "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800";
+      document.getElementById('uploaded-resume-ats-desc').innerText = `Average estimated ATS score (${avgAts}%) across ${roles.length} matching job(s) based on your uploaded resume's skills, experience, responsibilities, and qualifications (not an official employer ATS score).`;
 
       panel.classList.remove('hidden');
       panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    async function loadSampleProfileAndGo(type) {
-      const nameElem = document.getElementById('display-candidate-name');
-      let sampleResumeText = "";
-      let candidateTitle = "";
-
-      if (type === 'support') {
-        candidateTitle = "Pranjali Ghode — Production Support & DevOps (3 Yrs Exp)";
-        if (nameElem) nameElem.innerText = candidateTitle;
-        detectedSkills = ["Production Support", "AWS (EC2/S3/RDS)", "Kubernetes (Rancher)", "SQL", "Linux", "Incident Response", "Grafana", "Opsgenie", "Python Automation"];
-        sampleResumeText = "Pranjali Ghode. 3 years experience in Production Support, Application Support, Incident Management, RCA, SLA, Kubernetes, Rancher, Linux, SQL, AWS, Grafana, Opsgenie, Python automation, scripting, log analysis, B.E. Engineering.\nBuilt 15+ Python automation scripts reducing manual operational effort by 40%.";
-        currentRoles = MASTER_ROLES.filter(r => r.target_resume === 'support');
-      } else if (type === 'genai') {
-        candidateTitle = "Pranjali Ghode — Entry-Level Generative AI Engineer (fresher (4).pdf)";
-        if (nameElem) nameElem.innerText = candidateTitle;
-        detectedSkills = ["Python", "Generative AI", "RAG", "LangChain", "FAISS Vector DB", "OpenAI APIs", "Prompt Engineering", "Streamlit", "REST APIs"];
-        sampleResumeText = "Pranjali Ghode. Fresher entry-level Generative AI Engineer. Python, RAG, LangChain, FAISS, OpenAI, LLM, vector, REST API, machine learning, scripting, prototyping, B.E. Computer Science Engineering.\nBuilt RAG Document QA project using LangChain and FAISS semantic vector search.";
-        currentRoles = MASTER_ROLES.filter(r => r.target_resume === 'genai');
-      } else if (type === 'uiux') {
-        candidateTitle = "Pranjali Ghode — UI/UX Designer & Prototyping (UXUI.pdf)";
-        if (nameElem) nameElem.innerText = candidateTitle;
-        detectedSkills = ["Figma", "UI/UX Design", "AI Prototyping", "User Research", "Wireframing", "Component Systems", "Earthen Knot Case Study"];
-        sampleResumeText = "Pranjali Ghode. UI/UX Designer, Figma, wireframing, prototyping, user research, design, usability testing, Fresher, B.E. Engineering.\nDesigned Earthen Knot end-to-end UX case study and responsive Figma prototypes.";
-        currentRoles = MASTER_ROLES.filter(r => r.target_resume === 'uiux');
-      }
-
-      currentRoles = applyPerJobAtsScoring(currentRoles, sampleResumeText);
-
-      try {
-        const res = await fetch(`/api/live-jobs?track=${encodeURIComponent(type)}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.roles) && data.roles.length > 0) {
-            const seen = new Set(currentRoles.map(r => `${r.company.toLowerCase()}::${r.title.toLowerCase()}`));
-            data.roles.forEach(lj => {
-              const k = `${(lj.company || '').toLowerCase()}::${(lj.title || '').toLowerCase()}`;
-              if (!seen.has(k)) {
-                seen.add(k);
-                currentRoles.push(lj);
-              }
-            });
-          }
-        }
-      } catch (e) {
-        // Static GitHub Pages fallback uses curated track roles
-      }
-
-      currentRoles.sort((a, b) => (a.applicants ?? 999) - (b.applicants ?? 999));
-      const profile = parseResumeProfileJS(sampleResumeText);
-      profile.projects = extractProjectLinesJS(sampleResumeText);
-      renderResumeAnalysisPanel(candidateTitle, profile, currentRoles);
     }
 
     async function analyzeResumeAndProceed() {
