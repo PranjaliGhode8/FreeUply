@@ -15,9 +15,11 @@ Ensures FreeUply only displays verified, currently open, individual job postings
 
 import concurrent.futures
 import datetime
+import ipaddress
 import json
 import os
 import re
+import socket
 import sqlite3
 import threading
 import time
@@ -122,6 +124,18 @@ def is_search_or_listing_url(url):
     parsed = urllib.parse.urlparse(raw)
     if parsed.scheme not in ("http", "https") or not parsed.netloc:
         return True, "Invalid or non-HTTP URL"
+
+    # SSRF guard when running exposed publicly (FREEUPLY_PUBLIC_MODE=1)
+    if os.environ.get("FREEUPLY_PUBLIC_MODE") == "1":
+        host = (parsed.hostname or "").strip().lower()
+        if host in ("localhost", "0.0.0.0") or host.endswith((".local", ".internal")):
+            return True, "Local/internal host blocked in public mode"
+        try:
+            addr = ipaddress.ip_address(socket.gethostbyname(host))
+            if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved or addr.is_multicast:
+                return True, "Private/internal IP blocked in public mode"
+        except Exception:
+            pass
 
     low = raw.lower()
     for pat in SEARCH_URL_PATTERNS:

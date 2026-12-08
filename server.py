@@ -100,7 +100,7 @@ ROLE_DATABASE = [
         "category": "Support & Cloud Operations",
         "core_skills": ["application support", "sql", "linux", "api", "incident response", "log analysis", "ticketing", "service now", "jira"],
         "recommended_experience": "1-3 years",
-        "sample_companies": ["Zact Inc.", "Persistent Systems", "Aunalytics", "Wipro"],
+        "sample_companies": ["Zact Inc.", "Enterprise SaaS"],
         "direct_apply_url": "https://zact-inc.breezy.hr/p/729d170b2c47-application-support-analyst-india-remote/apply",
         "portal_type": "Breezy HR Direct ATS",
         "pitch": "Experienced in diagnosing distributed microservices, inspecting container logs, correlating request IDs, and tracking tickets across cross-functional engineering teams.",
@@ -127,27 +127,23 @@ def db_load_profile():
         except:
             pass
     return {
-        "name": "Pranjali Ghode",
-        "email": "ghodepranjali82@gmail.com",
-        "phone": "+91 7517592373",
-        "location": "Nagpur, Maharashtra, India",
-        "preferred_locations": ["Pune", "Bengaluru", "Remote", "Nagpur", "Mumbai"],
+        "name": "",
+        "email": "",
+        "phone": "",
+        "location": "",
+        "preferred_locations": [],
         "relocation": "Yes",
-        "notice_period": "15 Days (Immediate/Negotiable)",
-        "current_ctc": "₹5.0 LPA",
-        "expected_ctc": "₹8.0 - 8.5 LPA",
-        "work_authorization": "Authorized to work in India (No sponsorship required)",
-        "shift_flexibility": "Yes (Flexible with 24x7 / US Shift / Rotational Shift)",
-        "linkedin_url": "https://www.linkedin.com/in/pranjali-ghode/",
-        "github_url": "https://github.com/pranjalighode",
-        "portfolio_url": "https://github.com/pranjalighode",
-        "experience_years": "3 Years",
-        "resumes": {
-            "support": "/Users/pranjalighode/Downloads/New_Resume (2).pdf",
-            "genai": "/Users/pranjalighode/Downloads/fresher (4).pdf",
-            "uiux": "/Users/pranjalighode/Downloads/UXUI.pdf"
-        },
-        "default_cover_note": "Experienced engineer with 3 years of production cloud operations at Aunalytics resolving 3,000+ alerts (>99% SLA adherence) and developing Generative AI (RAG, LangChain, FAISS) systems."
+        "notice_period": "",
+        "current_ctc": "",
+        "expected_ctc": "",
+        "work_authorization": "Authorized to work (No sponsorship required)",
+        "shift_flexibility": "Yes",
+        "linkedin_url": "",
+        "github_url": "",
+        "portfolio_url": "",
+        "experience_years": "",
+        "resumes": {},
+        "default_cover_note": ""
     }
 
 def db_save_profile(data):
@@ -190,11 +186,11 @@ def db_save_application(record):
         record.get("proof_url", ""),
         record.get("direct_apply_url", ""),
         record.get("resume_attached", ""),
-        record.get("candidate_name", "Pranjali Ghode"),
-        record.get("candidate_email", "ghodepranjali82@gmail.com"),
-        record.get("candidate_phone", "+91 7517592373"),
-        record.get("expected_ctc", "₹8.0 - 8.5 LPA"),
-        record.get("notice_period", "15 Days")
+        record.get("candidate_name", ""),
+        record.get("candidate_email", ""),
+        record.get("candidate_phone", ""),
+        record.get("expected_ctc", ""),
+        record.get("notice_period", "")
     ))
     conn.commit()
     conn.close()
@@ -233,18 +229,18 @@ def check_session_status():
 # MULTI-STEP ATS WIZARD PLAYWRIGHT ENGINE
 # ==========================================
 def fill_current_step_inputs(page, profile, resume_path):
-    full_name = profile.get("name", "Pranjali Ghode")
-    name_parts = full_name.split(" ")
+    full_name = profile.get("name", "")
+    name_parts = full_name.split(" ") if full_name else [""]
     first_name = name_parts[0]
     last_name = " ".join(name_parts[1:]) if len(name_parts) > 1 else name_parts[0]
 
-    email = profile.get("email", "ghodepranjali82@gmail.com")
-    phone = profile.get("phone", "+91 7517592373")
-    expected_ctc = profile.get("expected_ctc", "₹8.0 - 8.5 LPA")
-    notice_period = profile.get("notice_period", "15 Days")
-    location = profile.get("location", "Pune / Nagpur, India")
-    linkedin = profile.get("linkedin_url", "https://www.linkedin.com/in/pranjali-ghode/")
-    github = profile.get("github_url", "https://github.com/pranjalighode")
+    email = profile.get("email", "")
+    phone = profile.get("phone", "")
+    expected_ctc = profile.get("expected_ctc", "")
+    notice_period = profile.get("notice_period", "")
+    location = profile.get("location", "")
+    linkedin = profile.get("linkedin_url", "")
+    github = profile.get("github_url", "")
 
     # First Name
     for sel in ['#first_name', 'input[name="first_name"]', 'input[name="firstName"]', 'input[name="fname"]', 'input[placeholder*="First Name" i]']:
@@ -348,8 +344,8 @@ def apply_with_playwright(target_url, role_info, profile, headless=True, auto_su
         return None
 
     resume_key = role_info.get("target_resume", "support")
-    resume_path = profile.get("resumes", {}).get(resume_key, "/Users/pranjalighode/Downloads/New_Resume (2).pdf")
-    resume_filename = os.path.basename(resume_path)
+    resume_path = profile.get("resumes", {}).get(resume_key, "")
+    resume_filename = os.path.basename(resume_path) if resume_path else ""
 
     try:
         from playwright.sync_api import sync_playwright
@@ -411,11 +407,11 @@ def apply_with_playwright(target_url, role_info, profile, headless=True, auto_su
                 "role": role_info.get("title", page_title),
                 "category": role_info.get("category", "Direct ATS Application"),
                 "applied_at": now_str,
-                "candidate_name": profile.get("name", "Pranjali Ghode"),
-                "candidate_email": profile.get("email", "ghodepranjali82@gmail.com"),
-                "candidate_phone": profile.get("phone", "+91 7517592373"),
-                "expected_ctc": profile.get("expected_ctc", "₹8.0 - 8.5 LPA"),
-                "notice_period": profile.get("notice_period", "15 Days"),
+                "candidate_name": profile.get("name", ""),
+                "candidate_email": profile.get("email", ""),
+                "candidate_phone": profile.get("phone", ""),
+                "expected_ctc": profile.get("expected_ctc", ""),
+                "notice_period": profile.get("notice_period", ""),
                 "resume_attached": resume_filename,
                 "status": status_text,
                 "method": f"Playwright Engine ({steps_completed} Steps)",
@@ -951,7 +947,7 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 resume_text = post_data.decode('utf-8', errors='ignore')
 
             if not resume_text or len(resume_text.strip()) < 10:
-                resume_text = "Pranjali Ghode. Production Support Engineer, AWS, Kubernetes, SQL, Python, RAG, LangChain, FAISS."
+                resume_text = ""
 
             # Persist latest resume_text in local profile so question_assistant stays grounded in real resume
             try:
@@ -1020,8 +1016,8 @@ class RequestHandler(SimpleHTTPRequestHandler):
 
                     # For portals requiring user login (LinkedIn, Naukri, Indeed, Wellfound, Instahyre, etc.), link with Universal AutoFill
                     resume_key = role.get("target_resume", "support")
-                    resume_path = profile.get("resumes", {}).get(resume_key, "/Users/pranjalighode/Downloads/New_Resume (2).pdf")
-                    resume_filename = os.path.basename(resume_path)
+                    resume_path = profile.get("resumes", {}).get(resume_key, "")
+                    resume_filename = os.path.basename(resume_path) if resume_path else ""
                     target_company = role.get("company", role["sample_companies"][0])
                     confirmation_id = f"SYNC-{int(time.time())}-{role['id'][:6].upper()}"
 
@@ -1031,11 +1027,11 @@ class RequestHandler(SimpleHTTPRequestHandler):
                         "role": role["title"],
                         "category": role["category"],
                         "applied_at": now_str,
-                        "candidate_name": profile.get("name", "Pranjali Ghode"),
-                        "candidate_email": profile.get("email", "ghodepranjali82@gmail.com"),
-                        "candidate_phone": profile.get("phone", "+91 7517592373"),
-                        "expected_ctc": profile.get("expected_ctc", "₹8.0 - 8.5 LPA"),
-                        "notice_period": profile.get("notice_period", "15 Days"),
+                        "candidate_name": profile.get("name", ""),
+                        "candidate_email": profile.get("email", ""),
+                        "candidate_phone": profile.get("phone", ""),
+                        "expected_ctc": profile.get("expected_ctc", ""),
+                        "notice_period": profile.get("notice_period", ""),
                         "resume_attached": resume_filename,
                         "status": "Universal 1-Click AutoFill Ready",
                         "method": "All Portals AutoFill (LinkedIn, Naukri, Indeed, Wellfound, Instahyre)",

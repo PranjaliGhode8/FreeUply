@@ -672,7 +672,7 @@ def run_application_agent(url, company, role, profile, target_resume="support", 
         run["current_step"] = "Pre-flight verification failed"
         return save_agent_run(run)
 
-    resume_path = (profile.get("resumes") or {}).get(target_resume, "/Users/pranjalighode/Downloads/New_Resume (2).pdf")
+    resume_path = (profile.get("resumes") or {}).get(target_resume, "")
     handler = get_platform_handler(platform)
 
     try:

@@ -498,7 +498,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Current / Last Company</label>
-              <input type="text" id="vault-curr-company" placeholder="Aunalytics" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <input type="text" id="vault-curr-company" placeholder="e.g. Acme Cloud Systems" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Total Experience (Years)</label>
@@ -632,15 +632,15 @@
           <div class="space-y-2 text-xs">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
               <span class="font-semibold text-slate-700 dark:text-slate-300">Support &amp; DevOps:</span>
-              <span class="font-mono text-slate-500 dark:text-slate-400 truncate max-w-sm" id="vault-resume-support">/Users/pranjalighode/Downloads/New_Resume (2).pdf</span>
+              <span class="font-mono text-slate-500 dark:text-slate-400 truncate max-w-sm" id="vault-resume-support">Upload PDF or configure local path</span>
             </div>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
               <span class="font-semibold text-slate-700 dark:text-slate-300">Generative AI &amp; LLMs:</span>
-              <span class="font-mono text-slate-500 dark:text-slate-400 truncate max-w-sm" id="vault-resume-genai">/Users/pranjalighode/Downloads/fresher (4).pdf</span>
+              <span class="font-mono text-slate-500 dark:text-slate-400 truncate max-w-sm" id="vault-resume-genai">Upload PDF or configure local path</span>
             </div>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
               <span class="font-semibold text-slate-700 dark:text-slate-300">UI/UX &amp; Product Design:</span>
-              <span class="font-mono text-slate-500 dark:text-slate-400 truncate max-w-sm" id="vault-resume-uiux">/Users/pranjalighode/Downloads/UXUI.pdf</span>
+              <span class="font-mono text-slate-500 dark:text-slate-400 truncate max-w-sm" id="vault-resume-uiux">Upload PDF or configure local path</span>
             </div>
           </div>
         </div>
@@ -791,7 +791,7 @@
 
       <!-- Console Dispatch Stream -->
       <div class="bg-slate-900 text-slate-100 rounded-xl p-4 font-mono text-xs space-y-1.5 max-h-48 overflow-y-auto border border-slate-800" id="dispatch-console">
-        <div class="text-slate-400">[*] Candidate Vault: Pranjali Ghode (ghodepranjali82@gmail.com)</div>
+        <div class="text-slate-400">[*] Candidate Vault: Ready (stored privately in your browser/Vault)</div>
         <div class="text-slate-400">[*] Preparing job match details</div>
       </div>
 
@@ -918,7 +918,7 @@
 
           <div class="text-xs text-slate-500 dark:text-slate-400 space-y-1">
             <p><strong>Step 2:</strong> Whenever you open ANY job application page, click <strong>"⚡ Universal RJ AutoFill"</strong> on your bookmarks bar.</p>
-            <p class="text-emerald-600 dark:text-emerald-400 font-semibold">✓ Instantly fills: First Name, Last Name, Full Name, Email, Phone (+91 7517592373), Notice Period (15 Days), Current CTC (₹5.0 LPA), Expected CTC (₹8.5 LPA), Experience (3 Years), City (Pune/Nagpur), LinkedIn, GitHub, selects your saved target resume, and ticks 'Yes' to Work Authorization &amp; Rotational Shifts!</p>
+            <p class="text-emerald-600 dark:text-emerald-400 font-semibold">✓ Instantly fills: Name, Email, Phone, Notice Period, CTC, Experience, City, LinkedIn, GitHub, Resume &amp; Work Authorization directly from your own Profile Vault!</p>
           </div>
         </div>
 
@@ -1049,7 +1049,7 @@
         <div id="agent-questions-fields" class="space-y-2"></div>
         <div class="pt-1 border-t border-slate-200 dark:border-zinc-800 space-y-1.5">
           <div class="flex flex-col sm:flex-row gap-1.5">
-            <input type="text" id="agent-ai-hint" placeholder="Optional smart guidance (e.g. emphasize Aunalytics SLAs & API webhooks)..." class="flex-1 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200">
+            <input type="text" id="agent-ai-hint" placeholder="Optional smart guidance (e.g. emphasize SLAs, APIs, or key metrics)..." class="flex-1 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200">
             <button type="button" onclick="regenerateAgentDrafts()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold whitespace-nowrap">
               ✨ Re-Draft with AI
             </button>
@@ -1105,8 +1105,8 @@
         direct_apply_url: "https://zact-inc.breezy.hr/p/842649a2f53a-application-support-engineer/apply",
         portal_type: "Breezy HR",
         skills: ["Production Support", "Incident Management", "SQL", "Linux", "RCA", "SLA", "Kubernetes", "Grafana"],
-        companies: ["Zact Inc.", "Reward360", "FIS Global", "InfoCepts"],
-        pitch: "At Aunalytics, I supported enterprise cloud SaaS platforms managing 30+ daily alerts across P0-P5 incident tiers with >99% SLA adherence. My daily workflow involved diagnosing container logs in Kubernetes (Rancher), correlating request IDs, and investigating SQL databases, accompanied by 15+ Python automation scripts."
+        companies: ["Zact Inc."],
+        pitch: "Troubleshooting enterprise cloud SaaS platforms, managing incident tiers with SLA discipline, diagnosing container logs, and investigating SQL databases."
       },
       {
         id: "app_support",
@@ -1115,48 +1115,44 @@
         location: "India (Remote)",
         source: "Breezy HR",
         work_mode: "Full-time · Remote",
-        salary: "₹6.5 – 8.5 LPA",
+        salary: "See posting",
         category: "Support & Cloud Operations",
-        applicants: 2,
+        applicants: null,
         hours_ago: 5,
-        date_posted: "5 hours ago",
+        date_posted: "Active",
         match_score: 94,
         recommended_exp: "1–3 years",
         target_resume: "support",
         direct_apply_url: "https://zact-inc.breezy.hr/p/729d170b2c47-application-support-analyst-india-remote/apply",
         portal_type: "Breezy HR",
         skills: ["Application Support", "SQL", "Linux", "REST API", "Incident Response", "Jira", "ServiceNow"],
-        companies: ["Zact Inc.", "Persistent Systems", "Aunalytics", "Wipro"],
-        pitch: "Experienced in diagnosing distributed microservices, inspecting container logs, correlating request IDs, and tracking tickets across cross-functional engineering teams while upholding stringent client SLAs."
+        companies: ["Zact Inc."],
+        pitch: "Diagnosing distributed microservices, inspecting container logs, correlating request IDs, and tracking tickets across cross-functional engineering teams."
       }
     ];
 
     let currentRoles = [...MASTER_ROLES];
-    let detectedSkills = ["Python", "AWS", "Kubernetes", "SQL", "Linux", "RAG", "LangChain", "Figma", "Grafana", "Incident Response"];
+    let detectedSkills = [];
 
-    // Default Candidate Profile
+    // Default clean empty Candidate Profile for public privacy (saved strictly per user browser / local Vault)
     let candidateProfile = {
-      name: "Pranjali Ghode",
-      email: "ghodepranjali82@gmail.com",
-      phone: "+91 7517592373",
-      location: "Nagpur, Maharashtra, India",
-      preferred_locations: ["Pune", "Bengaluru", "Remote", "Nagpur", "Mumbai"],
+      name: "",
+      email: "",
+      phone: "",
+      location: "",
+      preferred_locations: [],
       relocation: "Yes",
-      notice_period: "15 Days (Immediate/Negotiable)",
-      current_ctc: "₹5.0 LPA",
-      expected_ctc: "₹8.0 - 8.5 LPA",
-      work_authorization: "Authorized to work in India (No sponsorship required)",
-      shift_flexibility: "Yes (Flexible with 24x7 / US Shift / Rotational Shift)",
-      linkedin_url: "https://www.linkedin.com/in/pranjali-ghode/",
-      github_url: "https://github.com/pranjalighode",
-      portfolio_url: "https://github.com/pranjalighode",
-      experience_years: "3 Years",
-      resumes: {
-        support: "/Users/pranjalighode/Downloads/New_Resume (2).pdf",
-        genai: "/Users/pranjalighode/Downloads/fresher (4).pdf",
-        uiux: "/Users/pranjalighode/Downloads/UXUI.pdf"
-      },
-      default_cover_note: "Experienced engineer with 3 years of production cloud operations at Aunalytics resolving 3,000+ alerts (>99% SLA adherence) and developing Generative AI (RAG, LangChain, FAISS) systems."
+      notice_period: "",
+      current_ctc: "",
+      expected_ctc: "",
+      work_authorization: "Authorized to work (No sponsorship required)",
+      shift_flexibility: "Yes",
+      linkedin_url: "",
+      github_url: "",
+      portfolio_url: "",
+      experience_years: "",
+      resumes: {},
+      default_cover_note: ""
     };
 
     let applicationHistory = [];
@@ -1281,20 +1277,150 @@
     }
 
     let lastFilteredOutCount = 0;
+    let publicAtsJobsCache = null;
+
+    function classifyRoleClientSide(title) {
+      const t = (title || '').toLowerCase();
+      if (/ui\/ux|ux|product designer|design/.test(t)) return ['UI/UX & Product Design', 'uiux'];
+      if (/generative ai|genai|llm|ai engineer|ml engineer|machine learning/.test(t)) return ['Generative AI & LLMs', 'genai'];
+      if (/support|incident|application support|production support|technical support/.test(t)) return ['Support & Cloud Operations', 'support'];
+      if (/sre|site reliability|devops|infrastructure|cloud|platform/.test(t)) return ['DevOps & Infrastructure', 'support'];
+      return ['Engineering & Tech', 'support'];
+    }
+
+    async function fetchPublicAtsJobsClientSide() {
+      if (Array.isArray(publicAtsJobsCache) && publicAtsJobsCache.length > 0) {
+        return publicAtsJobsCache;
+      }
+      const jobs = [];
+      const ghBoards = [['postman', 'Postman'], ['gitlab', 'GitLab'], ['browserstack', 'BrowserStack'], ['databricks', 'Databricks']];
+      const lvBoards = [['cred', 'CRED'], ['meesho', 'Meesho']];
+      const ashBoards = [['linear', 'Linear'], ['notion', 'Notion'], ['perplexity', 'Perplexity'], ['vercel', 'Vercel']];
+
+      const tasks = [
+        ...ghBoards.map(async ([slug, co]) => {
+          const r = await fetch(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs`);
+          if (!r.ok) return;
+          const d = await r.json();
+          (d.jobs || []).slice(0, 25).forEach(j => {
+            const url = j.absolute_url || '';
+            if (!url || isSearchOrListingUrlJS(url)) return;
+            const [cat, tr] = classifyRoleClientSide(j.title);
+            jobs.push({
+              id: `pub_gh_${slug}_${j.id}`,
+              title: j.title,
+              company: co,
+              location: (j.location && j.location.name) || 'Remote / Multiple',
+              source: 'Greenhouse',
+              portal_type: 'Greenhouse',
+              category: cat,
+              target_resume: tr,
+              work_mode: 'Full-time',
+              recommended_exp: 'See job posting',
+              applicants: null,
+              hours_ago: 12,
+              date_posted: 'Verified Open',
+              direct_apply_url: url,
+              verified: true,
+              verification_reason: 'Live Greenhouse public board API',
+              skills: (j.title || '').split(/[\s,\/-]+/).filter(w => w.length > 2).slice(0, 5),
+              pitch: `${j.title} at ${co} (${(j.location && j.location.name) || 'Remote'})`
+            });
+          });
+        }),
+        ...lvBoards.map(async ([slug, co]) => {
+          const r = await fetch(`https://api.lever.co/v0/postings/${slug}?mode=json`);
+          if (!r.ok) return;
+          const arr = await r.json();
+          (Array.isArray(arr) ? arr.slice(0, 25) : []).forEach(j => {
+            const url = j.hostedUrl || j.applyUrl || '';
+            if (!url || isSearchOrListingUrlJS(url)) return;
+            const loc = (j.categories && j.categories.location) || 'Remote / Multiple';
+            const [cat, tr] = classifyRoleClientSide(j.text);
+            jobs.push({
+              id: `pub_lv_${slug}_${j.id}`,
+              title: j.text,
+              company: co,
+              location: loc,
+              source: 'Lever',
+              portal_type: 'Lever',
+              category: cat,
+              target_resume: tr,
+              work_mode: (j.categories && j.categories.commitment) || 'Full-time',
+              recommended_exp: 'See job posting',
+              applicants: null,
+              hours_ago: 12,
+              date_posted: 'Verified Open',
+              direct_apply_url: url,
+              verified: true,
+              verification_reason: 'Live Lever public board API',
+              skills: (j.text || '').split(/[\s,\/-]+/).filter(w => w.length > 2).slice(0, 5),
+              pitch: (j.descriptionPlain || `${j.text} at ${co}`).slice(0, 260)
+            });
+          });
+        }),
+        ...ashBoards.map(async ([slug, co]) => {
+          const r = await fetch(`https://api.ashbyhq.com/posting-api/job-board/${slug}`);
+          if (!r.ok) return;
+          const d = await r.json();
+          (d.jobs || []).filter(j => j.isListed !== false).slice(0, 25).forEach(j => {
+            const url = j.jobUrl || j.applyUrl || '';
+            if (!url || isSearchOrListingUrlJS(url)) return;
+            const [cat, tr] = classifyRoleClientSide(j.title);
+            jobs.push({
+              id: `pub_ash_${slug}_${j.id}`,
+              title: j.title,
+              company: co,
+              location: j.location || 'Remote / Multiple',
+              source: 'Ashby',
+              portal_type: 'Ashby',
+              category: cat,
+              target_resume: tr,
+              work_mode: j.isRemote ? 'Full-time · Remote' : 'Full-time',
+              recommended_exp: 'See job posting',
+              applicants: null,
+              hours_ago: 8,
+              date_posted: 'Verified Open',
+              direct_apply_url: url,
+              verified: true,
+              verification_reason: 'Live Ashby public board API',
+              skills: (j.title || '').split(/[\s,\/-]+/).filter(w => w.length > 2).slice(0, 5),
+              pitch: (j.descriptionPlain || `${j.title} at ${co}`).slice(0, 260)
+            });
+          });
+        })
+      ];
+
+      await Promise.allSettled(tasks);
+      if (jobs.length > 0) {
+        publicAtsJobsCache = jobs;
+      }
+      return jobs;
+    }
 
     async function loadVerifiedLiveJobs(track = 'all') {
       try {
         const res = await fetch(`/api/live-jobs?track=${encodeURIComponent(track)}`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (Array.isArray(data.roles)) {
-          currentRoles = data.roles;
-          lastFilteredOutCount = Number(data.filtered_out_count || 0);
-          renderRoles();
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.roles)) {
+            currentRoles = data.roles;
+            lastFilteredOutCount = Number(data.filtered_out_count || 0);
+            renderRoles();
+            return;
+          }
         }
-      } catch (e) {
-        console.log("Verified live jobs fetch skipped (static mode):", e);
+      } catch (e) {}
+
+      // Public static hosting fallback (https://freeuply.in): fetch directly from CORS-enabled public ATS boards
+      const pubJobs = await fetchPublicAtsJobsClientSide();
+      if (pubJobs.length > 0) {
+        const resumeSrc = (document.getElementById('resume-text-input')?.value?.trim() || activeExtractedPdfText || '');
+        currentRoles = resumeSrc ? applyPerJobAtsScoring(pubJobs.slice(0, 40), resumeSrc) : pubJobs.slice(0, 30);
+      } else {
+        currentRoles = [...MASTER_ROLES];
       }
+      renderRoles();
     }
 
     async function executeLiveJobSearch() {
@@ -1314,17 +1440,17 @@
           renderRoles();
           return;
         }
-      } catch (e) {
-        console.log("Search endpoint unavailable in static mode:", e);
-      }
+      } catch (e) {}
 
-      // Client offline fallback: filter ONLY existing verified real-URL postings (never invent search URLs)
+      // Public static hosting search: filter real CORS-fetched ATS jobs + verified MASTER_ROLES (never search URLs)
       const qLow = q.toLowerCase();
-      currentRoles = MASTER_ROLES.filter(r =>
+      const pool = await fetchPublicAtsJobsClientSide();
+      const combinedPool = [...pool, ...MASTER_ROLES];
+      currentRoles = combinedPool.filter(r =>
         r.direct_apply_url &&
         !isSearchOrListingUrlJS(r.direct_apply_url) &&
-        (`${r.title} ${r.company} ${(r.skills || []).join(' ')}`).toLowerCase().includes(qLow)
-      );
+        (`${r.title} ${r.company} ${r.location} ${(r.skills || []).join(' ')} ${r.pitch || ''}`).toLowerCase().includes(qLow)
+      ).slice(0, 30);
       lastFilteredOutCount = 0;
       renderRoles();
     }
@@ -1365,7 +1491,7 @@
       }
 
       const bannerCand = document.getElementById('banner-cand-name');
-      if (bannerCand) bannerCand.innerText = candidateProfile.name || 'Pranjali Ghode';
+      if (bannerCand) bannerCand.innerText = candidateProfile.name || 'Candidate';
     }
 
     async function saveVaultProfile(e) {
@@ -1450,7 +1576,11 @@
         expectedCtc: candidateProfile.expected_ctc || candidateProfile.expectedCtc || "",
         experience: candidateProfile.experience || "",
         linkedin: candidateProfile.linkedin_url || candidateProfile.linkedin || "",
-        github: candidateProfile.github_url || candidateProfile.github || ""
+        github: candidateProfile.github_url || candidateProfile.github || "",
+        aiProvider: candidateProfile.ai_provider || "auto",
+        geminiApiKey: candidateProfile.gemini_api_key || "",
+        openaiApiKey: candidateProfile.openai_api_key || "",
+        resumeText: (document.getElementById('resume-text-input')?.value?.trim() || activeExtractedPdfText || candidateProfile.resume_text || "").slice(0, 4000)
       };
       window.postMessage(
         {
@@ -1468,24 +1598,29 @@
     // UNIVERSAL AUTOFILL ENGINE FOR ALL SITES
     // ==========================================
     function updateBookmarklet() {
-      const cleanPhone = (candidateProfile.phone || '7517592373').replace(/[^0-9]/g, '').slice(-10);
-      const fullName = (candidateProfile.name || 'Pranjali Ghode').replace(/'/g, "\\'");
-      const email = (candidateProfile.email || 'ghodepranjali82@gmail.com').replace(/'/g, "\\'");
-      const linkedin = (candidateProfile.linkedin_url || 'https://www.linkedin.com/in/pranjali-ghode/').replace(/'/g, "\\'");
-      const github = (candidateProfile.github_url || 'https://github.com/pranjalighode').replace(/'/g, "\\'");
+      const cleanPhone = (candidateProfile.phone || '').replace(/[^0-9]/g, '').slice(-10);
+      const fullName = (candidateProfile.name || '').replace(/'/g, "\\'");
+      const email = (candidateProfile.email || '').replace(/'/g, "\\'");
+      const linkedin = (candidateProfile.linkedin_url || '').replace(/'/g, "\\'");
+      const github = (candidateProfile.github_url || '').replace(/'/g, "\\'");
+      const notice = (candidateProfile.notice_period || '15').replace(/'/g, "\\'");
+      const currCtc = (candidateProfile.current_ctc || '').replace(/'/g, "\\'");
+      const expCtc = (candidateProfile.expected_ctc || '').replace(/'/g, "\\'");
+      const expYears = (candidateProfile.experience || candidateProfile.experience_years || '').replace(/'/g, "\\'");
+      const city = (candidateProfile.location || '').replace(/'/g, "\\'");
 
       const code = `javascript:(function(){
         const p={
           name:'${fullName}',
-          fname:'${fullName.split(' ')[0]}',
-          lname:'${fullName.split(' ').slice(1).join(' ') || fullName.split(' ')[0]}',
+          fname:'${fullName ? fullName.split(' ')[0] : ''}',
+          lname:'${fullName ? (fullName.split(' ').slice(1).join(' ') || fullName.split(' ')[0]) : ''}',
           email:'${email}',
           phone:'${cleanPhone}',
-          notice:'15',
-          ctc:'5.0',
-          expected_ctc:'8.5',
-          exp:'3',
-          city:'Pune',
+          notice:'${notice}',
+          ctc:'${currCtc}',
+          expected_ctc:'${expCtc}',
+          exp:'${expYears}',
+          city:'${city}',
           linkedin:'${linkedin}',
           github:'${github}'
         };
@@ -2182,7 +2317,9 @@
 
       const nameElem = document.getElementById('display-candidate-name');
       if (nameElem) nameElem.innerText = `${candidateProfile.name || 'Candidate'} (Resume Analyzed)`;
-      currentRoles = applyPerJobAtsScoring(filterRolesForResumeText(combinedText), combinedText);
+      const pubAts = await fetchPublicAtsJobsClientSide();
+      const basePool = [...filterRolesForResumeText(combinedText), ...(pubAts || []).slice(0, 60)];
+      currentRoles = applyPerJobAtsScoring(basePool, combinedText).sort((a, b) => (b.match_score || 0) - (a.match_score || 0)).slice(0, 24);
       renderResumeAnalysisPanel(`${candidateProfile.name || 'Candidate'} — Resume Analysis Summary`, resumeProfile, currentRoles);
     }
 

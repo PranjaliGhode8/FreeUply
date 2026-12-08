@@ -23,6 +23,9 @@
       "matches": [
         "http://127.0.0.1:5050/*",
         "http://localhost:5050/*",
+        "https://freeuply.in/*",
+        "http://freeuply.in/*",
+        "https://www.freeuply.in/*",
         "https://pranjalighode8.github.io/*"
       ],
       "js": ["bridge.js"],
