@@ -416,10 +416,11 @@ def fetch_all_live_jobs(force_refresh=False, ttl_seconds=900):
             except Exception:
                 pass
 
-    # Deduplicate by normalized (company, title, location)
+    # Deduplicate by normalized (source, company, title, location) so each platform keeps its own card
     dedup = {}
     for job in all_jobs:
         key = (
+            job.get("source", "").lower().strip(),
             job.get("company", "").lower().strip(),
             job.get("title", "").lower().strip(),
             job.get("location", "").lower().strip(),
