@@ -143,13 +143,15 @@
     const now = Date.now();
     if (now - lastActionAt < 1800) return null;
 
-    // 1. Workday / ATS Job Description page -> click "Apply"
+    // 1. Workday / Ashby / Greenhouse / Lever Job Description page -> click "Apply"
     const applySelectors = [
       '[data-automation-id="adventureButton"]',
       'a[data-automation-id="applyButton"]',
       'button[data-automation-id="applyButton"]',
       '#apply_button',
-      'a.postings-btn[href*="/apply"]'
+      'a.postings-btn[href*="/apply"]',
+      'a[href*="/application"]',
+      'a[href*="/apply"]'
     ];
     for (const sel of applySelectors) {
       const btn = document.querySelector(sel);
@@ -158,6 +160,16 @@
         btn.click();
         return "Clicked Apply";
       }
+    }
+    const genericApplyBtn = Array.from(document.querySelectorAll("a, button")).find(el => {
+      if (!isVisible(el)) return false;
+      const t = (el.innerText || "").trim().toLowerCase();
+      return t === "apply" || t === "apply now" || t === "apply for this job";
+    });
+    if (genericApplyBtn) {
+      lastActionAt = now;
+      genericApplyBtn.click();
+      return "Clicked Apply";
     }
 
     // 2. Workday Apply Modal -> click "Autofill with Resume"
