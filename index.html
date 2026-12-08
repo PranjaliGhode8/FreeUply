@@ -36,31 +36,34 @@
       font-family: 'Playfair Display', Georgia, serif;
     }
     .card-shadow {
-      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
+      box-shadow: 0 4px 20px -2px rgba(37, 99, 235, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.06);
+    }
+    .dark .card-shadow {
+      box-shadow: 0 4px 24px -4px rgba(37, 99, 235, 0.22);
     }
     .modal-backdrop {
-      background-color: rgba(15, 23, 42, 0.65);
+      background-color: rgba(0, 0, 0, 0.72);
       backdrop-filter: blur(4px);
     }
   </style>
 </head>
-<body class="bg-[#fafaf9] dark:bg-[#0c0d0e] text-slate-800 dark:text-slate-100 min-h-screen antialiased transition-colors duration-200">
+<body class="bg-[#f8fbff] dark:bg-black text-black dark:text-white min-h-screen antialiased transition-colors duration-200 selection:bg-blue-600 selection:text-white">
 
   <!-- ========================================== -->
   <!-- HEADER & NAVIGATION                        -->
   <!-- ========================================== -->
-  <header class="sticky top-0 z-40 bg-white/90 dark:bg-[#121316]/90 backdrop-blur border-b border-slate-200/80 dark:border-zinc-800 transition-colors">
+  <header class="sticky top-0 z-40 bg-black text-white border-b-2 border-blue-600 transition-colors">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between">
       
       <!-- Brand & Title -->
       <div class="flex items-center space-x-3.5 cursor-pointer" onclick="showUploadView()">
-        <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 dark:border-zinc-700 flex items-center justify-center shadow-xs" aria-label="FreeUply Black Dove Logo">
+        <div class="w-9 h-9 rounded-xl bg-white border border-blue-500 flex items-center justify-center shadow-xs" aria-label="FreeUply Black Dove Logo">
           <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M21.8 5.2c-1.5.7-3.1 1-4.7.8-.4-1.6-1.7-2.8-3.4-3-1.9-.2-3.7 1.1-4.1 3-.1.6-.1 1.2 0 1.8C6.9 7.6 4.4 6.2 2.6 4.1c-.4-.5-1.1-.4-1.3.2-.6 1.5-.3 3.2.7 4.4-.5 0-1-.2-1.4-.4-.4-.2-.9.1-.8.6.2 1.8 1.3 3.4 2.9 4.1-.4.1-.9.1-1.3 0-.5-.1-.9.4-.7.9.6 1.6 2 2.8 3.7 3.1-1.6 1.1-3.6 1.6-5.5 1.4-.5-.1-.8.6-.3.9 2.3 1.5 5 2.2 7.8 2.1 7.6-.2 13.7-6.4 13.7-14v-.6c.9-.7 1.7-1.5 2.3-2.5.3-.5-.2-1.1-.7-.8-.4.2-.8.4-1.2.5.6-.6 1-1.3 1.3-2 .2-.5-.3-.9-.8-.7z"/>
           </svg>
         </div>
         <div>
-          <h1 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white tracking-tight">
+          <h1 class="font-bold text-base sm:text-lg text-white tracking-tight">
             FreeUply
           </h1>
         </div>
@@ -70,24 +73,24 @@
       <div class="flex items-center space-x-2 sm:space-x-3">
         
         <!-- About Us Page Link -->
-        <a href="about.html" class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 transition">
+        <a href="about.html" class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-white/85 hover:text-white hover:bg-blue-600/20 transition">
           About Us
         </a>
 
         <!-- History Button -->
-        <button onclick="openHistoryModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-zinc-700 hover:border-slate-400 dark:hover:border-zinc-500 transition shadow-xs">
+        <button onclick="openHistoryModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-black text-white border border-white/25 hover:border-blue-500 transition shadow-xs">
           <span>History</span>
-          <span id="nav-app-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-slate-100 dark:bg-zinc-700 text-slate-700 dark:text-slate-200">0</span>
+          <span id="nav-app-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-blue-600 text-white">0</span>
         </button>
 
         <!-- Candidate Vault Button -->
-        <button onclick="openVaultModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-zinc-700 hover:border-slate-400 dark:hover:border-zinc-500 transition shadow-xs">
-          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <button onclick="openVaultModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 transition shadow-xs">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           <span class="hidden sm:inline">Profile</span>
         </button>
 
         <!-- Theme Toggle -->
-        <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-sm hover:bg-slate-50 dark:hover:bg-zinc-700 transition" title="Toggle theme">
+        <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-xl border border-white/25 bg-black text-white flex items-center justify-center text-sm hover:border-blue-500 transition" title="Toggle theme">
           <span id="theme-icon">🌙</span>
         </button>
       </div>
@@ -105,7 +108,7 @@
       
       <!-- Page 1 Centered Heading -->
       <div class="text-center space-y-3 max-w-3xl mx-auto">
-        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-bold tracking-tight text-slate-900 dark:text-white">
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-bold tracking-tight text-black dark:text-white">
           Upload your Resume
         </h2>
       </div>
@@ -114,55 +117,55 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 max-w-5xl mx-auto">
 
         <!-- Upload File / Paste Card (7 cols) -->
-        <div class="lg:col-span-7 bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-7 sm:p-8 space-y-6 card-shadow">
+        <div class="lg:col-span-7 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl p-7 sm:p-8 space-y-6 card-shadow">
           
-          <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3.5">
-            <h3 class="font-semibold text-base text-slate-900 dark:text-white flex items-center gap-2">
-              <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+          <div class="flex items-center justify-between border-b border-blue-100 dark:border-blue-900/70 pb-3.5">
+            <h3 class="font-semibold text-base text-black dark:text-white flex items-center gap-2">
+              <svg class="w-5 h-5 text-blue-950/65 dark:text-blue-200/80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
               Select Resume Source
             </h3>
-            <span class="text-xs font-mono text-slate-400 bg-slate-50 dark:bg-zinc-800 px-2 py-1 rounded">PDF, Word, or TXT</span>
+            <span class="text-xs font-mono text-blue-900/55 bg-blue-50/60 dark:bg-[#0b1326] px-2 py-1 rounded dark:text-blue-300/80">PDF, Word, or TXT</span>
           </div>
 
           <!-- Mode Toggle Pill -->
-          <div class="flex p-1 bg-slate-100 dark:bg-zinc-800/80 rounded-xl text-xs font-medium">
-            <button id="tab-btn-file" onclick="switchInputTab('file')" class="flex-1 py-2 rounded-lg bg-white dark:bg-zinc-700 text-slate-900 dark:text-white shadow-xs transition font-semibold">
+          <div class="flex p-1 bg-blue-50 dark:bg-[#0b1326] rounded-xl text-xs font-medium">
+            <button id="tab-btn-file" onclick="switchInputTab('file')" class="flex-1 py-2 rounded-lg bg-blue-600 text-white shadow-xs transition font-semibold">
               Upload Resume File
             </button>
-            <button id="tab-btn-paste" onclick="switchInputTab('paste')" class="flex-1 py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition font-medium">
+            <button id="tab-btn-paste" onclick="switchInputTab('paste')" class="flex-1 py-2 rounded-lg text-blue-950/65 dark:text-blue-200/75 hover:text-blue-700 dark:hover:text-white transition font-medium">
               Paste Text
             </button>
           </div>
 
           <!-- Upload File Area -->
           <div id="zone-file" class="space-y-3.5">
-            <label for="resume-file-input" class="border-2 border-dashed border-slate-300 dark:border-zinc-700 hover:border-slate-500 dark:hover:border-zinc-500 rounded-xl p-8 flex flex-col items-center justify-center text-center cursor-pointer bg-slate-50/50 dark:bg-zinc-900/40 hover:bg-slate-50 dark:hover:bg-zinc-900 transition group">
-              <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300 flex items-center justify-center mb-3">
+            <label for="resume-file-input" class="border-2 border-dashed border-blue-300 dark:border-blue-800/80 hover:border-blue-600 dark:hover:border-blue-500 rounded-xl p-8 flex flex-col items-center justify-center text-center cursor-pointer bg-blue-50/40 dark:bg-[#060b16] hover:bg-blue-50 dark:hover:bg-blue-950/60 transition group">
+              <div class="w-12 h-12 rounded-full bg-blue-50 dark:bg-[#0b1326] text-black/75 dark:text-blue-100 flex items-center justify-center mb-3">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
               </div>
-              <p class="font-semibold text-slate-900 dark:text-slate-100 text-sm sm:text-base">Click to select resume or drag &amp; drop</p>
-              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Supports PDF, DOCX, TXT</p>
+              <p class="font-semibold text-black dark:text-white text-sm sm:text-base">Click to select resume or drag &amp; drop</p>
+              <p class="text-xs sm:text-sm text-blue-950/65 dark:text-blue-200/75 mt-1">Supports PDF, DOCX, TXT</p>
               <input type="file" id="resume-file-input" accept=".pdf,.txt,.docx" class="hidden" onchange="handleFileSelected(event)">
             </label>
 
             <!-- File uploaded status pill -->
-            <div id="file-info" class="hidden flex items-center justify-between bg-slate-50 dark:bg-zinc-800/60 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-3 text-sm">
+            <div id="file-info" class="hidden flex items-center justify-between bg-blue-50/60 dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-xl px-4 py-3 text-sm">
               <div class="flex items-center space-x-2.5 truncate">
-                <span class="font-mono text-slate-500 font-semibold">FILE:</span>
-                <span id="file-name" class="font-semibold text-slate-900 dark:text-slate-100 truncate">resume.pdf</span>
+                <span class="font-mono text-blue-950/65 font-semibold dark:text-blue-200/80">FILE:</span>
+                <span id="file-name" class="font-semibold text-black dark:text-white truncate">resume.pdf</span>
               </div>
-              <span id="file-size" class="text-slate-500 font-mono text-xs font-medium">120 KB</span>
+              <span id="file-size" class="text-blue-950/65 font-mono text-xs font-medium dark:text-blue-200/80">120 KB</span>
             </div>
           </div>
 
           <!-- Paste Text Area -->
           <div id="zone-paste" class="hidden space-y-2">
-            <textarea id="resume-text-input" rows="6" placeholder="Paste candidate resume text, project summaries, or skills here..." class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl p-4 text-sm font-mono text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:border-slate-500 dark:focus:border-zinc-500 transition"></textarea>
+            <textarea id="resume-text-input" rows="6" placeholder="Paste candidate resume text, project summaries, or skills here..." class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl p-4 text-sm font-mono text-black dark:text-white placeholder-blue-900/45 focus:outline-none focus:border-blue-600 dark:focus:border-blue-500 transition"></textarea>
           </div>
 
           <!-- Action Button: Extract & Analyze Resume First -->
           <div class="pt-2">
-            <button onclick="analyzeResumeAndProceed()" id="btn-extract-skills" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-sm sm:text-base py-3.5 px-6 rounded-xl shadow-sm flex items-center justify-center gap-2 transition duration-200">
+            <button onclick="analyzeResumeAndProceed()" id="btn-extract-skills" class="w-full bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/70 text-white dark:text-black font-semibold text-sm sm:text-base py-3.5 px-6 rounded-xl shadow-sm flex items-center justify-center gap-2 transition duration-200">
               <span>Extract Skills</span>
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
             </button>
@@ -171,41 +174,41 @@
         </div>
 
         <!-- Uploaded Resume Status, ATS Score & Start Apply (5 cols) -->
-        <div class="lg:col-span-5 bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-7 sm:p-8 space-y-5 card-shadow flex flex-col justify-between">
+        <div class="lg:col-span-5 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl p-7 sm:p-8 space-y-5 card-shadow flex flex-col justify-between">
           
           <div class="space-y-4">
-            <div class="border-b border-slate-100 dark:border-zinc-800 pb-3 flex items-center justify-between">
-              <h3 class="font-semibold text-base text-slate-900 dark:text-white">Uploaded Resume</h3>
+            <div class="border-b border-blue-100 dark:border-blue-900/70 pb-3 flex items-center justify-between">
+              <h3 class="font-semibold text-base text-black dark:text-white">Uploaded Resume</h3>
             </div>
 
             <!-- Single Uploaded Resume Card + Overall ATS Score -->
-            <div class="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 space-y-3">
+            <div class="p-4 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/60 dark:bg-[#060b16] space-y-3">
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                  <div class="text-xs font-mono uppercase tracking-wider text-slate-400">Active Document</div>
-                  <div id="uploaded-resume-filename" class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white truncate mt-0.5">
+                  <div class="text-xs font-mono uppercase tracking-wider text-blue-900/55 dark:text-blue-300/80">Active Document</div>
+                  <div id="uploaded-resume-filename" class="font-semibold text-sm sm:text-base text-black dark:text-white truncate mt-0.5">
                     No resume uploaded yet
                   </div>
-                  <div id="uploaded-resume-meta" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <div id="uploaded-resume-meta" class="text-xs text-blue-950/65 dark:text-blue-200/75 mt-0.5">
                     Upload a file or paste text, then click Extract Skills.
                   </div>
                 </div>
 
                 <!-- Overall Resume ATS Score -->
                 <div class="text-right shrink-0">
-                  <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">ATS Score</div>
-                  <div id="uploaded-resume-ats-badge" class="mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-zinc-700">
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-blue-900/55 dark:text-blue-300/80">ATS Score</div>
+                  <div id="uploaded-resume-ats-badge" class="mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-blue-50 dark:bg-[#0b1326] text-black/85 dark:text-white border border-blue-200 dark:border-blue-800/80">
                     --
                   </div>
                 </div>
               </div>
 
-              <p id="uploaded-resume-ats-desc" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p id="uploaded-resume-ats-desc" class="text-xs text-blue-950/65 dark:text-blue-200/75 leading-relaxed">
                 Your resume's overall estimated ATS score will be calculated from your extracted skills, experience, responsibilities, and qualifications against relevant job requirements.
               </p>
 
               <div class="pt-1">
-                <button onclick="previewUploadedResume()" id="btn-preview-resume" disabled class="w-full py-2 px-3 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-zinc-700 disabled:opacity-45 disabled:cursor-not-allowed transition flex items-center justify-center gap-1.5">
+                <button onclick="previewUploadedResume()" id="btn-preview-resume" disabled class="w-full py-2 px-3 rounded-lg border border-blue-200 dark:border-blue-800/80 bg-white dark:bg-[#0b1326] text-xs font-semibold text-black/85 dark:text-white hover:bg-blue-50 dark:hover:bg-blue-900 disabled:opacity-45 disabled:cursor-not-allowed transition flex items-center justify-center gap-1.5">
                   <span>Preview / Open Resume</span>
                   <span>↗</span>
                 </button>
@@ -215,7 +218,7 @@
 
           <!-- Prominent Start Apply Button directly below Uploaded Resume -->
           <div class="pt-2">
-            <button onclick="startApplyFromResume()" id="btn-start-apply" disabled class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-sm sm:text-base py-3.5 px-6 rounded-xl shadow-sm flex items-center justify-center gap-2 transition duration-200 disabled:opacity-45 disabled:cursor-not-allowed">
+            <button onclick="startApplyFromResume()" id="btn-start-apply" disabled class="w-full bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/70 text-white dark:text-black font-semibold text-sm sm:text-base py-3.5 px-6 rounded-xl shadow-sm flex items-center justify-center gap-2 transition duration-200 disabled:opacity-45 disabled:cursor-not-allowed">
               <span>Start Apply</span>
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
             </button>
@@ -228,15 +231,15 @@
       <!-- ==================================================== -->
       <!-- STEP 2: RESUME ANALYSIS RESULTS PANEL (BEFORE JOBS)  -->
       <!-- ==================================================== -->
-      <div id="resume-analysis-panel" class="hidden scroll-mt-24 max-w-5xl mx-auto bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6 card-shadow">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-zinc-800 pb-4">
+      <div id="resume-analysis-panel" class="hidden scroll-mt-24 max-w-5xl mx-auto bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl p-6 sm:p-8 space-y-6 card-shadow">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-blue-100 dark:border-blue-900/70 pb-4">
           <div>
-            <span class="text-xs font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Resume Extraction Complete</span>
-            <h3 id="analysis-candidate-heading" class="font-serif-luxury font-bold text-xl sm:text-2xl text-slate-900 dark:text-white mt-0.5">
+            <span class="text-xs font-mono uppercase tracking-wider text-blue-700 dark:text-blue-400">Resume Extraction Complete</span>
+            <h3 id="analysis-candidate-heading" class="font-serif-luxury font-bold text-xl sm:text-2xl text-black dark:text-white mt-0.5">
               Resume Analysis Summary
             </h3>
           </div>
-          <button onclick="goToResultsPage()" class="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-sm sm:text-base py-3 px-6 rounded-xl shadow-sm flex items-center justify-center gap-2 transition shrink-0">
+          <button onclick="goToResultsPage()" class="bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/70 text-white dark:text-black font-semibold text-sm sm:text-base py-3 px-6 rounded-xl shadow-sm flex items-center justify-center gap-2 transition shrink-0">
             <span>Start Applying</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
           </button>
@@ -244,50 +247,50 @@
 
         <!-- Extracted Skills -->
         <div class="space-y-2">
-          <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Extracted Skills &amp; Technical Competencies</h4>
+          <h4 class="text-xs font-mono uppercase tracking-wider text-blue-950/65 dark:text-blue-200/75">Extracted Skills &amp; Technical Competencies</h4>
           <div id="analysis-skills-list" class="flex flex-wrap gap-2"></div>
         </div>
 
         <!-- Experience, Qualifications, Projects & Overall Analysis -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 space-y-1.5">
-            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Professional Experience</h4>
-            <p id="analysis-experience-text" class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed"></p>
+          <div class="p-4 rounded-xl bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 space-y-1.5">
+            <h4 class="text-xs font-mono uppercase tracking-wider text-blue-950/65 dark:text-blue-200/75">Professional Experience</h4>
+            <p id="analysis-experience-text" class="text-sm text-black dark:text-white leading-relaxed"></p>
           </div>
 
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 space-y-1.5">
-            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Educational Qualifications</h4>
-            <p id="analysis-education-text" class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed"></p>
+          <div class="p-4 rounded-xl bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 space-y-1.5">
+            <h4 class="text-xs font-mono uppercase tracking-wider text-blue-950/65 dark:text-blue-200/75">Educational Qualifications</h4>
+            <p id="analysis-education-text" class="text-sm text-black dark:text-white leading-relaxed"></p>
           </div>
 
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 space-y-1.5">
-            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Relevant Projects &amp; Profile Details</h4>
-            <p id="analysis-projects-text" class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed"></p>
+          <div class="p-4 rounded-xl bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 space-y-1.5">
+            <h4 class="text-xs font-mono uppercase tracking-wider text-blue-950/65 dark:text-blue-200/75">Relevant Projects &amp; Profile Details</h4>
+            <p id="analysis-projects-text" class="text-sm text-black dark:text-white leading-relaxed"></p>
           </div>
 
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 space-y-1.5">
-            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Overall Resume Analysis</h4>
-            <p id="analysis-overall-text" class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed"></p>
+          <div class="p-4 rounded-xl bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 space-y-1.5">
+            <h4 class="text-xs font-mono uppercase tracking-wider text-blue-950/65 dark:text-blue-200/75">Overall Resume Analysis</h4>
+            <p id="analysis-overall-text" class="text-sm text-black dark:text-white leading-relaxed"></p>
           </div>
         </div>
 
         <!-- Discovered Related Roles & Transferable Career Paths -->
-        <div id="analysis-career-paths-box" class="hidden space-y-2.5 pt-2 border-t border-slate-100 dark:border-zinc-800">
+        <div id="analysis-career-paths-box" class="hidden space-y-2.5 pt-2 border-t border-blue-100 dark:border-blue-900/70">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <h4 class="text-xs font-mono uppercase tracking-wider text-blue-950/65 dark:text-blue-200/75">
               Transferable Career Paths &amp; Related Roles (<span id="career-engine-label">AI Matcher</span>)
             </h4>
-            <span class="text-[11px] text-slate-400">Click any role to search verified open jobs</span>
+            <span class="text-[11px] text-blue-900/55 dark:text-blue-300/80">Click any role to search verified open jobs</span>
           </div>
           <div id="analysis-career-paths-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
         </div>
 
         <!-- Separate Bottom Start Applying CTA -->
-        <div class="pt-3 border-t border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+        <div class="pt-3 border-t border-blue-100 dark:border-blue-900/70 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p class="text-xs sm:text-sm text-blue-950/65 dark:text-blue-200/75">
             Review your extracted profile above, then click <strong>Start Applying</strong> to open matching job listings.
           </p>
-          <button onclick="goToResultsPage()" class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-sm sm:text-base py-3.5 px-8 rounded-xl shadow-sm flex items-center justify-center gap-2 transition shrink-0">
+          <button onclick="goToResultsPage()" class="w-full sm:w-auto bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/70 text-white dark:text-black font-semibold text-sm sm:text-base py-3.5 px-8 rounded-xl shadow-sm flex items-center justify-center gap-2 transition shrink-0">
             <span>Start Applying</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
           </button>
@@ -303,14 +306,14 @@
     <div id="view-results" class="hidden space-y-8 transition-all duration-300">
       
       <!-- Top Navigation & Return Link -->
-      <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-zinc-800 pb-4">
-        <button onclick="showUploadView()" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition py-1.5 px-3 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800">
+      <div class="flex items-center justify-between border-b border-blue-200 dark:border-blue-900/70 pb-4">
+        <button onclick="showUploadView()" class="inline-flex items-center gap-2 text-sm font-semibold text-black/75 hover:text-blue-700 dark:text-blue-200/75 dark:hover:text-white transition py-1.5 px-3 rounded-lg hover:bg-blue-100/70 dark:hover:bg-blue-950">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
           Upload a different resume
         </button>
 
         <div class="flex items-center gap-2">
-          <span id="results-sort-badge" class="text-xs font-mono text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/40">
+          <span id="results-sort-badge" class="text-xs font-mono text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-3 py-1 rounded-full border border-blue-300 dark:border-blue-700">
             Sorted by Best ATS Match
           </span>
         </div>
@@ -318,22 +321,22 @@
 
       <!-- Page 2 Dedicated Header: BOLD AND CENTERED -->
       <div class="text-center space-y-3 max-w-4xl mx-auto py-1">
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-bold tracking-tight text-slate-900 dark:text-white text-center leading-tight">
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-bold tracking-tight text-black dark:text-white text-center leading-tight">
           List of Jobs under 10 applicants. Start applying
         </h1>
 
         <!-- Dynamic Search, Location, Domain, Sort & Tracking Filter Controls -->
         <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <div class="flex items-center gap-1.5 bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 px-3 py-1.5 rounded-xl shadow-xs">
-            <input type="search" id="live-search-input" onkeydown="if(event.key==='Enter'){event.preventDefault();executeLiveJobSearch();}" placeholder="Search role, skill, company..." class="bg-transparent text-xs sm:text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none w-52 sm:w-72">
-            <button type="button" onclick="executeLiveJobSearch()" class="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition">
+          <div class="flex items-center gap-1.5 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3 py-1.5 rounded-xl shadow-xs">
+            <input type="search" id="live-search-input" onkeydown="if(event.key==='Enter'){event.preventDefault();executeLiveJobSearch();}" placeholder="Search role, skill, company..." class="bg-transparent text-xs sm:text-sm text-black dark:text-white placeholder-blue-900/45 focus:outline-none w-52 sm:w-72">
+            <button type="button" onclick="executeLiveJobSearch()" class="px-2.5 py-1 rounded-lg bg-black dark:bg-white text-white dark:text-black text-xs font-semibold hover:opacity-90 transition">
               Search
             </button>
           </div>
 
-          <div class="flex items-center gap-2 bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 px-3.5 py-2 rounded-xl shadow-xs">
-            <span class="text-xs text-slate-500 font-medium">📍 Location:</span>
-            <select id="location-select" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer">
+          <div class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs">
+            <span class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">📍 Location:</span>
+            <select id="location-select" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
               <option value="all" selected>All Locations</option>
               <option value="Pune">Pune, Maharashtra</option>
               <option value="India">All India</option>
@@ -344,9 +347,9 @@
             </select>
           </div>
 
-          <div class="flex items-center gap-2 bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 px-3.5 py-2 rounded-xl shadow-xs">
-            <span class="text-xs text-slate-500 font-medium">🏷️ Domain:</span>
-            <select id="category-filter" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer">
+          <div class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs">
+            <span class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">🏷️ Domain:</span>
+            <select id="category-filter" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
               <option value="all">All Domains</option>
               <option value="Support & Technical Operations">Support &amp; Technical Ops</option>
               <option value="Solutions & Customer Engineering">Solutions &amp; Customer Eng</option>
@@ -359,34 +362,34 @@
             </select>
           </div>
 
-          <div class="flex items-center gap-2 bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 px-3.5 py-2 rounded-xl shadow-xs">
-            <span class="text-xs text-slate-500 font-medium">⇅ Sort:</span>
-            <select id="sort-select" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer">
+          <div class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs">
+            <span class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">⇅ Sort:</span>
+            <select id="sort-select" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
               <option value="ats" selected>Best ATS Match</option>
               <option value="recent">Most Recent</option>
               <option value="applicants">Fewest Applicants</option>
             </select>
           </div>
 
-          <label class="flex items-center gap-2 bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 px-3.5 py-2 rounded-xl shadow-xs cursor-pointer text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
-            <input type="checkbox" id="hide-applied-toggle" onchange="renderRoles()" class="rounded text-slate-900">
+          <label class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs cursor-pointer text-xs sm:text-sm font-semibold text-black/85 dark:text-blue-100">
+            <input type="checkbox" id="hide-applied-toggle" onchange="renderRoles()" class="rounded text-black">
             <span>Hide Applied</span>
           </label>
 
-          <label class="flex items-center gap-2 bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 px-3.5 py-2 rounded-xl shadow-xs cursor-pointer text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
-            <input type="checkbox" id="saved-only-toggle" onchange="renderRoles()" class="rounded text-slate-900">
+          <label class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs cursor-pointer text-xs sm:text-sm font-semibold text-black/85 dark:text-blue-100">
+            <input type="checkbox" id="saved-only-toggle" onchange="renderRoles()" class="rounded text-black">
             <span>Saved Only</span>
           </label>
         </div>
       </div>
 
       <!-- Transferable Related Roles Bar -->
-      <div id="results-career-paths-bar" class="hidden p-4 rounded-2xl bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 space-y-2.5">
+      <div id="results-career-paths-bar" class="hidden p-4 rounded-2xl bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-mono uppercase tracking-wider font-bold text-slate-600 dark:text-slate-300">
+          <span class="text-xs font-mono uppercase tracking-wider font-bold text-black/75 dark:text-blue-100">
             Recommended Related Roles from Your Transferable Skills:
           </span>
-          <button onclick="loadVerifiedLiveJobs('all')" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Reset All Matches</button>
+          <button onclick="loadVerifiedLiveJobs('all')" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline">Reset All Matches</button>
         </div>
         <div id="results-career-paths-chips" class="flex flex-wrap gap-2"></div>
       </div>
@@ -402,62 +405,62 @@
     <!-- PAGE 3: ABOUT PAGE                                       -->
     <!-- ======================================================== -->
     <div id="view-about" class="hidden space-y-8 max-w-4xl mx-auto transition-all duration-300">
-      <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-zinc-800 pb-4">
-        <button onclick="showUploadView()" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition py-1.5 px-3 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800">
+      <div class="flex items-center justify-between border-b border-blue-200 dark:border-blue-900/70 pb-4">
+        <button onclick="showUploadView()" class="inline-flex items-center gap-2 text-sm font-semibold text-black/75 hover:text-blue-700 dark:text-blue-200/75 dark:hover:text-white transition py-1.5 px-3 rounded-lg hover:bg-blue-100/70 dark:hover:bg-blue-950">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
           Back to Resume Upload
         </button>
       </div>
 
       <div class="space-y-4">
-        <h1 class="text-3xl sm:text-4xl font-serif-luxury font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 class="text-3xl sm:text-4xl font-serif-luxury font-bold tracking-tight text-black dark:text-white">
           About FreeUply
         </h1>
-        <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p class="text-base sm:text-lg text-black/75 dark:text-blue-100 leading-relaxed">
           Looking for a job takes too much time when you have to open ten different websites, scroll past outdated listings, and guess whether your resume actually fits a role before applying. FreeUply was created to make that process calmer, clearer, and easier to manage from one place.
         </p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 space-y-2.5 card-shadow">
-          <h3 class="font-serif-luxury font-bold text-lg text-slate-900 dark:text-white">
+        <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl p-6 space-y-2.5 card-shadow">
+          <h3 class="font-serif-luxury font-bold text-lg text-black dark:text-white">
             1. Upload Your Resume Once
           </h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p class="text-sm text-black/75 dark:text-blue-200/75 leading-relaxed">
             Upload your resume file or paste the text. FreeUply reads the skills, years of experience, responsibilities, and qualifications that are actually written in your resume—without making anything up.
           </p>
         </div>
 
-        <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 space-y-2.5 card-shadow">
-          <h3 class="font-serif-luxury font-bold text-lg text-slate-900 dark:text-white">
+        <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl p-6 space-y-2.5 card-shadow">
+          <h3 class="font-serif-luxury font-bold text-lg text-black dark:text-white">
             2. Match Roles That Fit Your Background
           </h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p class="text-sm text-black/75 dark:text-blue-200/75 leading-relaxed">
             Instead of showing unrelated openings, the list focuses on jobs aligned with the role in your resume. For each individual job card, we compare your resume against that specific posting across skills, experience, responsibilities, and qualifications.
           </p>
         </div>
 
-        <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 space-y-2.5 card-shadow">
-          <h3 class="font-serif-luxury font-bold text-lg text-slate-900 dark:text-white">
+        <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl p-6 space-y-2.5 card-shadow">
+          <h3 class="font-serif-luxury font-bold text-lg text-black dark:text-white">
             3. Honest, Per-Job Compatibility Scores
           </h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p class="text-sm text-black/75 dark:text-blue-200/75 leading-relaxed">
             Every job card shows its own estimated ATS compatibility score and breakdown. If your resume is missing a skill, degree, or experience detail, the score reflects that honestly so you know what to expect before you apply.
           </p>
         </div>
 
-        <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 space-y-2.5 card-shadow">
-          <h3 class="font-serif-luxury font-bold text-lg text-slate-900 dark:text-white">
+        <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl p-6 space-y-2.5 card-shadow">
+          <h3 class="font-serif-luxury font-bold text-lg text-black dark:text-white">
             4. Less Repetitive Searching Across Sites
           </h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p class="text-sm text-black/75 dark:text-blue-200/75 leading-relaxed">
             Instead of repeating the same searches on LinkedIn, Naukri, Indeed, Wellfound, Cutshort, and company career pages, FreeUply brings each listing together with direct links, clear posting details, and saved profile notes—so applying feels faster and more organized.
           </p>
         </div>
       </div>
 
-      <div class="bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 rounded-2xl p-6 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-        <strong class="text-slate-900 dark:text-white">Transparency note:</strong> The compatibility scores shown on FreeUply are estimates calculated by comparing your resume text against each job's requirements. They are meant to help you decide where to focus your time and are not official scores from an employer's hiring system.
+      <div class="bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl p-6 text-sm text-black/75 dark:text-blue-200/75 leading-relaxed">
+        <strong class="text-black dark:text-white">Transparency note:</strong> The compatibility scores shown on FreeUply are estimates calculated by comparing your resume text against each job's requirements. They are meant to help you decide where to focus your time and are not official scores from an employer's hiring system.
       </div>
     </div>
 
@@ -467,20 +470,20 @@
   <!-- MODAL 1: CANDIDATE VAULT (ENTER ONCE, AUTO-APPLY FOREVER)-->
   <!-- ======================================================== -->
   <div id="vault-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl my-auto">
+    <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl my-auto">
       
       <!-- Modal Header -->
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-4">
+      <div class="flex items-center justify-between border-b border-blue-100 dark:border-blue-900/70 pb-4">
         <div>
           <div class="flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-700 dark:text-slate-300 text-sm">⚙️</span>
-            <h3 class="font-serif-luxury font-bold text-xl sm:text-2xl text-slate-900 dark:text-white">Candidate Application Vault</h3>
+            <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-[#0b1326] flex items-center justify-center text-black/85 dark:text-blue-100 text-sm">⚙️</span>
+            <h3 class="font-serif-luxury font-bold text-xl sm:text-2xl text-black dark:text-white">Candidate Application Vault</h3>
           </div>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p class="text-xs sm:text-sm text-blue-950/65 dark:text-blue-200/75 mt-1">
             Enter all standard job application details once. Playwright and the Universal AutoFill inject this directly across all job boards.
           </p>
         </div>
-        <button onclick="closeVaultModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-2xl font-bold leading-none p-1">
+        <button onclick="closeVaultModal()" class="text-blue-900/55 hover:text-black dark:hover:text-white text-2xl font-bold leading-none p-1 dark:text-blue-300/80">
           &times;
         </button>
       </div>
@@ -490,125 +493,125 @@
 
         <!-- Section 1: Personal & Contact -->
         <div class="space-y-3">
-          <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-950/65 dark:text-blue-200/75 flex items-center gap-1.5">
             <span>1. Identity &amp; Contact Details</span>
           </h4>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Full Legal Name</label>
-              <input type="text" id="vault-name" required class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Full Legal Name</label>
+              <input type="text" id="vault-name" required class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Email Address</label>
-              <input type="email" id="vault-email" required class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Email Address</label>
+              <input type="email" id="vault-email" required class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Phone Number</label>
-              <input type="tel" id="vault-phone" required class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Phone Number</label>
+              <input type="tel" id="vault-phone" required class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Current Location (City, State)</label>
-              <input type="text" id="vault-location" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Current Location (City, State)</label>
+              <input type="text" id="vault-location" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Preferred Work Locations</label>
-              <input type="text" id="vault-pref-locations" placeholder="Pune, Bengaluru, Remote, Nagpur" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Country</label>
-              <input type="text" id="vault-country" placeholder="India" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">State / Province</label>
-              <input type="text" id="vault-state" placeholder="Maharashtra" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Postal / PIN Code</label>
-              <input type="text" id="vault-postal" placeholder="411001" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Preferred Work Locations</label>
+              <input type="text" id="vault-pref-locations" placeholder="Pune, Bengaluru, Remote, Nagpur" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Current / Last Job Title</label>
-              <input type="text" id="vault-curr-title" placeholder="Production Support Engineer" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Country</label>
+              <input type="text" id="vault-country" placeholder="India" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Current / Last Company</label>
-              <input type="text" id="vault-curr-company" placeholder="e.g. Acme Cloud Systems" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">State / Province</label>
+              <input type="text" id="vault-state" placeholder="Maharashtra" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Total Experience (Years)</label>
-              <input type="text" id="vault-exp-years" placeholder="3" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Postal / PIN Code</label>
+              <input type="text" id="vault-postal" placeholder="411001" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Current / Last Job Title</label>
+              <input type="text" id="vault-curr-title" placeholder="Production Support Engineer" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Current / Last Company</label>
+              <input type="text" id="vault-curr-company" placeholder="e.g. Acme Cloud Systems" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Total Experience (Years)</label>
+              <input type="text" id="vault-exp-years" placeholder="3" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Highest Degree</label>
-              <input type="text" id="vault-degree" placeholder="B.E. / B.Tech" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Highest Degree</label>
+              <input type="text" id="vault-degree" placeholder="B.E. / B.Tech" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Field of Study</label>
-              <input type="text" id="vault-major" placeholder="Computer Science" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Field of Study</label>
+              <input type="text" id="vault-major" placeholder="Computer Science" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">University / College</label>
-              <input type="text" id="vault-university" placeholder="University Name" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">University / College</label>
+              <input type="text" id="vault-university" placeholder="University Name" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Graduation Year</label>
-              <input type="text" id="vault-grad-year" placeholder="2022" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Graduation Year</label>
+              <input type="text" id="vault-grad-year" placeholder="2022" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
             </div>
           </div>
         </div>
 
         <!-- Section 2: Compensation & Notice Period -->
-        <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-zinc-800">
-          <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
+        <div class="space-y-3 pt-2 border-t border-blue-100 dark:border-blue-900/70">
+          <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-950/65 dark:text-blue-200/75">
             2. Compensation &amp; Availability
           </h4>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Notice Period</label>
-              <input type="text" id="vault-notice" placeholder="15 Days (Immediate / Negotiable)" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Notice Period</label>
+              <input type="text" id="vault-notice" placeholder="15 Days (Immediate / Negotiable)" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Current CTC</label>
-              <input type="text" id="vault-curr-ctc" placeholder="₹5.0 LPA" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Current CTC</label>
+              <input type="text" id="vault-curr-ctc" placeholder="₹5.0 LPA" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Expected CTC</label>
-              <input type="text" id="vault-exp-ctc" placeholder="₹8.0 - 8.5 LPA" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Expected CTC</label>
+              <input type="text" id="vault-exp-ctc" placeholder="₹8.0 - 8.5 LPA" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
             </div>
           </div>
         </div>
 
         <!-- Section 3: Eligibility & Screening Answers -->
-        <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-zinc-800">
-          <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
+        <div class="space-y-3 pt-2 border-t border-blue-100 dark:border-blue-900/70">
+          <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-950/65 dark:text-blue-200/75">
             3. ATS Screening &amp; Work Eligibility
           </h4>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Work Authorization</label>
-              <select id="vault-work-auth" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Work Authorization</label>
+              <select id="vault-work-auth" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none">
                 <option value="Authorized to work in India (No sponsorship required)">Authorized in India (No Sponsorship)</option>
                 <option value="Requires Sponsorship">Requires Sponsorship</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Shift Flexibility</label>
-              <select id="vault-shift" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Shift Flexibility</label>
+              <select id="vault-shift" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none">
                 <option value="Yes (Flexible with 24x7 / US Shift / Rotational Shift)">Yes (Flexible with 24x7 / US Shift)</option>
                 <option value="Day Shift Only">Day Shift Only</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Open to Relocation?</label>
-              <select id="vault-relocation" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Open to Relocation?</label>
+              <select id="vault-relocation" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none">
                 <option value="Yes">Yes</option>
                 <option value="No">No</option>
               </select>
@@ -617,24 +620,24 @@
         </div>
 
         <!-- Section 4: Web Profiles -->
-        <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-zinc-800">
-          <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
+        <div class="space-y-3 pt-2 border-t border-blue-100 dark:border-blue-900/70">
+          <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-950/65 dark:text-blue-200/75">
             4. Web Profiles &amp; Repositories
           </h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">LinkedIn URL</label>
-              <input type="url" id="vault-linkedin" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">LinkedIn URL</label>
+              <input type="url" id="vault-linkedin" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">GitHub / Portfolio URL</label>
-              <input type="url" id="vault-github" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">GitHub / Portfolio URL</label>
+              <input type="url" id="vault-github" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
             </div>
           </div>
-          <div class="p-3 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/70 dark:border-indigo-900/50 space-y-2.5">
+          <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/70 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-indigo-900 dark:text-indigo-200">AI Screening Question Engine (ChatGPT / Gemini)</span>
-              <select id="vault-ai-provider" class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-lg px-2.5 py-1 text-xs text-slate-800 dark:text-slate-200">
+              <span class="text-xs font-semibold text-blue-950 dark:text-blue-200">AI Screening Question Engine (ChatGPT / Gemini)</span>
+              <select id="vault-ai-provider" class="bg-white dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-lg px-2.5 py-1 text-xs text-black dark:text-white">
                 <option value="auto">Auto (Gemini -> ChatGPT -> Smart Resume)</option>
                 <option value="gemini">Prefer Google Gemini</option>
                 <option value="chatgpt">Prefer OpenAI ChatGPT</option>
@@ -644,65 +647,65 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <label class="text-xs font-semibold text-slate-700 dark:text-slate-300">Google Gemini API Key</label>
-                  <button type="button" onclick="testVaultAiKey('gemini')" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Test Gemini</button>
+                  <label class="text-xs font-semibold text-black/85 dark:text-blue-100">Google Gemini API Key</label>
+                  <button type="button" onclick="testVaultAiKey('gemini')" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline">Test Gemini</button>
                 </div>
-                <input type="password" id="vault-gemini-key" placeholder="AIza... (optional, free tier via AI Studio)" class="w-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+                <input type="password" id="vault-gemini-key" placeholder="AIza... (optional, free tier via AI Studio)" class="w-full bg-white dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
               </div>
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <label class="text-xs font-semibold text-slate-700 dark:text-slate-300">OpenAI / ChatGPT API Key</label>
-                  <button type="button" onclick="testVaultAiKey('chatgpt')" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Test ChatGPT</button>
+                  <label class="text-xs font-semibold text-black/85 dark:text-blue-100">OpenAI / ChatGPT API Key</label>
+                  <button type="button" onclick="testVaultAiKey('chatgpt')" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline">Test ChatGPT</button>
                 </div>
-                <input type="password" id="vault-openai-key" placeholder="sk-... (optional, stored locally)" class="w-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+                <input type="password" id="vault-openai-key" placeholder="sk-... (optional, stored locally)" class="w-full bg-white dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
               </div>
             </div>
-            <p id="vault-ai-test-status" class="text-[11px] text-slate-500 dark:text-slate-400">Stored locally in SQLite for automatic screening-question drafting. Without an API key, FreeUply uses its offline semantic resume engine + 1-click ChatGPT/Gemini Web prompt.</p>
+            <p id="vault-ai-test-status" class="text-[11px] text-blue-950/65 dark:text-blue-200/75">Stored locally in SQLite for automatic screening-question drafting. Without an API key, FreeUply uses its offline semantic resume engine + 1-click ChatGPT/Gemini Web prompt.</p>
           </div>
         </div>
 
         <!-- Section 5: Resume File Mappings on Disk -->
-        <div id="vault-disk-section" class="space-y-3 pt-2 border-t border-slate-100 dark:border-zinc-800">
+        <div id="vault-disk-section" class="space-y-3 pt-2 border-t border-blue-100 dark:border-blue-900/70">
           <div class="flex items-center justify-between">
-            <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
+            <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-950/65 dark:text-blue-200/75">
               5. Role-Specific Target Resume Routing (On Disk)
             </h4>
-            <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">Real Disk Uploading</span>
+            <span class="text-[11px] text-blue-600 dark:text-blue-400 font-mono">Real Disk Uploading</span>
           </div>
           <div class="space-y-2 text-xs">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
-              <span class="font-semibold text-slate-700 dark:text-slate-300">Support &amp; DevOps:</span>
-              <span class="font-mono text-slate-500 dark:text-slate-400 truncate max-w-sm" id="vault-resume-support">Upload PDF or configure local path</span>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2.5 rounded-xl bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-900/70">
+              <span class="font-semibold text-black/85 dark:text-blue-100">Support &amp; DevOps:</span>
+              <span class="font-mono text-blue-950/65 dark:text-blue-200/75 truncate max-w-sm" id="vault-resume-support">Upload PDF or configure local path</span>
             </div>
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
-              <span class="font-semibold text-slate-700 dark:text-slate-300">Generative AI &amp; LLMs:</span>
-              <span class="font-mono text-slate-500 dark:text-slate-400 truncate max-w-sm" id="vault-resume-genai">Upload PDF or configure local path</span>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2.5 rounded-xl bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-900/70">
+              <span class="font-semibold text-black/85 dark:text-blue-100">Generative AI &amp; LLMs:</span>
+              <span class="font-mono text-blue-950/65 dark:text-blue-200/75 truncate max-w-sm" id="vault-resume-genai">Upload PDF or configure local path</span>
             </div>
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
-              <span class="font-semibold text-slate-700 dark:text-slate-300">UI/UX &amp; Product Design:</span>
-              <span class="font-mono text-slate-500 dark:text-slate-400 truncate max-w-sm" id="vault-resume-uiux">Upload PDF or configure local path</span>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2.5 rounded-xl bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-900/70">
+              <span class="font-semibold text-black/85 dark:text-blue-100">UI/UX &amp; Product Design:</span>
+              <span class="font-mono text-blue-950/65 dark:text-blue-200/75 truncate max-w-sm" id="vault-resume-uiux">Upload PDF or configure local path</span>
             </div>
           </div>
         </div>
 
         <!-- Section 6: Default Cover Pitch -->
-        <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
-          <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
+        <div class="space-y-2 pt-2 border-t border-blue-100 dark:border-blue-900/70">
+          <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-950/65 dark:text-blue-200/75">
             6. Default Executive Elevator Pitch
           </h4>
-          <textarea id="vault-cover-note" rows="3" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl p-3 text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:border-slate-500"></textarea>
+          <textarea id="vault-cover-note" rows="3" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl p-3 text-xs sm:text-sm font-mono text-black dark:text-white placeholder-blue-900/45 focus:outline-none focus:border-blue-600"></textarea>
         </div>
 
         <!-- Action Buttons -->
-        <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-zinc-800">
-          <div id="vault-save-status" class="text-xs text-emerald-600 dark:text-emerald-400 font-mono hidden">
+        <div class="flex items-center justify-between pt-4 border-t border-blue-100 dark:border-blue-900/70">
+          <div id="vault-save-status" class="text-xs text-blue-600 dark:text-blue-400 font-mono hidden">
             ✓ Vault saved &amp; synchronized to SQLite
           </div>
           <div class="flex items-center gap-2.5 ml-auto">
-            <button type="button" onclick="closeVaultModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-800 transition">
+            <button type="button" onclick="closeVaultModal()" class="px-4 py-2.5 rounded-xl border border-blue-200 dark:border-blue-800/80 text-xs sm:text-sm font-semibold text-black/75 dark:text-blue-100 hover:bg-blue-50 dark:hover:bg-blue-950 transition">
               Cancel
             </button>
-            <button type="submit" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-xs sm:text-sm font-semibold text-white dark:text-slate-900 shadow-sm transition">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/70 text-xs sm:text-sm font-semibold text-white dark:text-black shadow-sm transition">
               Save to Vault
             </button>
           </div>
@@ -717,33 +720,33 @@
   <!-- MODAL 2: PERSISTENT LOGIN SESSION MANAGER (LINKEDIN/ETC) -->
   <!-- ======================================================== -->
   <div id="session-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-xl w-full p-6 sm:p-7 space-y-5 shadow-2xl my-auto">
+    <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl max-w-xl w-full p-6 sm:p-7 space-y-5 shadow-2xl my-auto">
       
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+      <div class="flex items-center justify-between border-b border-blue-100 dark:border-blue-900/70 pb-3">
         <div class="flex items-center gap-2">
           <span class="text-xl">🔑</span>
-          <h4 class="font-serif-luxury font-bold text-lg sm:text-xl text-slate-900 dark:text-white">
+          <h4 class="font-serif-luxury font-bold text-lg sm:text-xl text-black dark:text-white">
             Job Portals Persistent Session Login
           </h4>
         </div>
-        <button onclick="closeSessionModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-2xl font-bold p-1 leading-none">
+        <button onclick="closeSessionModal()" class="text-blue-900/55 hover:text-black dark:hover:text-white text-2xl font-bold p-1 leading-none dark:text-blue-300/80">
           &times;
         </button>
       </div>
 
-      <div class="space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+      <div class="space-y-3 text-xs sm:text-sm text-black/75 dark:text-blue-100 leading-relaxed">
         <p>
           Log in <strong>ONCE</strong> to LinkedIn, Naukri, or Indeed. Your session and cookies are stored permanently in your local browser profile so that Playwright can auto-apply without encountering login walls or CAPTCHAs.
         </p>
 
         <!-- Portals Grid -->
         <div class="space-y-2.5 pt-1">
-          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-3 bg-slate-50/60 dark:bg-zinc-900/40">
+          <div class="p-3.5 rounded-xl border border-blue-200 dark:border-blue-900/70 flex items-center justify-between gap-3 bg-blue-50/50 dark:bg-[#060b16]">
             <div class="flex items-center gap-2.5">
               <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs">in</div>
               <div>
-                <span class="font-bold text-slate-900 dark:text-white block">LinkedIn</span>
-                <span class="text-[11px] text-slate-500 font-mono" id="status-text-linkedin">Checking status...</span>
+                <span class="font-bold text-black dark:text-white block">LinkedIn</span>
+                <span class="text-[11px] text-blue-950/65 font-mono dark:text-blue-200/80" id="status-text-linkedin">Checking status...</span>
               </div>
             </div>
             <button onclick="connectPortal('linkedin')" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs py-1.5 px-3.5 rounded-lg transition">
@@ -751,40 +754,40 @@
             </button>
           </div>
 
-          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-3 bg-slate-50/60 dark:bg-zinc-900/40">
+          <div class="p-3.5 rounded-xl border border-blue-200 dark:border-blue-900/70 flex items-center justify-between gap-3 bg-blue-50/50 dark:bg-[#060b16]">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-lg bg-[#183883] text-white flex items-center justify-center font-bold text-xs">N</div>
+              <div class="w-8 h-8 rounded-lg bg-blue-800 text-white flex items-center justify-center font-bold text-xs">N</div>
               <div>
-                <span class="font-bold text-slate-900 dark:text-white block">Naukri.com</span>
-                <span class="text-[11px] text-slate-500 font-mono" id="status-text-naukri">Checking status...</span>
+                <span class="font-bold text-black dark:text-white block">Naukri.com</span>
+                <span class="text-[11px] text-blue-950/65 font-mono dark:text-blue-200/80" id="status-text-naukri">Checking status...</span>
               </div>
             </div>
-            <button onclick="connectPortal('naukri')" class="bg-[#183883] hover:bg-[#122b68] text-white font-semibold text-xs py-1.5 px-3.5 rounded-lg transition">
+            <button onclick="connectPortal('naukri')" class="bg-blue-800 hover:bg-blue-900 text-white font-semibold text-xs py-1.5 px-3.5 rounded-lg transition">
               Log In Once &rarr;
             </button>
           </div>
 
-          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-3 bg-slate-50/60 dark:bg-zinc-900/40">
+          <div class="p-3.5 rounded-xl border border-blue-200 dark:border-blue-900/70 flex items-center justify-between gap-3 bg-blue-50/50 dark:bg-[#060b16]">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center font-bold text-xs">Ind</div>
+              <div class="w-8 h-8 rounded-lg bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-bold text-xs">Ind</div>
               <div>
-                <span class="font-bold text-slate-900 dark:text-white block">Indeed</span>
-                <span class="text-[11px] text-slate-500 font-mono" id="status-text-indeed">Checking status...</span>
+                <span class="font-bold text-black dark:text-white block">Indeed</span>
+                <span class="text-[11px] text-blue-950/65 font-mono dark:text-blue-200/80" id="status-text-indeed">Checking status...</span>
               </div>
             </div>
-            <button onclick="connectPortal('indeed')" class="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-xs py-1.5 px-3.5 rounded-lg transition">
+            <button onclick="connectPortal('indeed')" class="bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/70 text-white dark:text-black font-semibold text-xs py-1.5 px-3.5 rounded-lg transition">
               Log In Once &rarr;
             </button>
           </div>
         </div>
 
-        <div class="p-3 bg-slate-100 dark:bg-zinc-900 rounded-xl text-xs text-slate-500 font-mono">
+        <div class="p-3 bg-blue-50 dark:bg-black rounded-xl text-xs text-blue-950/65 font-mono dark:text-blue-200/80">
           ℹ️ When you click "Log In Once", a real desktop browser will appear. Complete your sign-in and close the window.
         </div>
       </div>
 
       <div class="flex justify-end pt-2">
-        <button onclick="closeSessionModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-xs sm:text-sm">
+        <button onclick="closeSessionModal()" class="px-5 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black font-semibold text-xs sm:text-sm">
           Done
         </button>
       </div>
@@ -796,24 +799,24 @@
   <!-- MODAL 3: APPLICATION PROGRESS & MULTI-STEP WIZARD PROOFS -->
   <!-- ======================================================== -->
   <div id="auto-apply-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 space-y-5 shadow-2xl my-auto">
+    <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 space-y-5 shadow-2xl my-auto">
       
       <!-- Modal Header -->
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3.5">
+      <div class="flex items-center justify-between border-b border-blue-100 dark:border-blue-900/70 pb-3.5">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-base">
+          <div class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-base">
             ⚡
           </div>
           <div>
-            <h4 class="font-serif-luxury font-bold text-lg sm:text-xl text-slate-900 dark:text-white">
+            <h4 class="font-serif-luxury font-bold text-lg sm:text-xl text-black dark:text-white">
               Multi-Step ATS Wizard Dispatcher
             </h4>
-            <p class="text-xs text-slate-500 dark:text-slate-400">
+            <p class="text-xs text-blue-950/65 dark:text-blue-200/75">
               Universal browser automation loading portals, uploading resume PDF, and filling ATS questions
             </p>
           </div>
         </div>
-        <button onclick="closeAutoApplyModal()" id="btn-close-auto-apply" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-2xl font-bold p-1 leading-none">
+        <button onclick="closeAutoApplyModal()" id="btn-close-auto-apply" class="text-blue-900/55 hover:text-black dark:hover:text-white text-2xl font-bold p-1 leading-none dark:text-blue-300/80">
           &times;
         </button>
       </div>
@@ -821,37 +824,37 @@
       <!-- Animated Progress Tracker -->
       <div class="space-y-2">
         <div class="flex items-center justify-between text-xs font-mono">
-          <span id="auto-apply-status-text" class="text-indigo-600 dark:text-indigo-400 font-semibold">Initiating Playwright browser...</span>
+          <span id="auto-apply-status-text" class="text-blue-600 dark:text-blue-400 font-semibold">Initiating Playwright browser...</span>
           <span id="auto-apply-percent" class="font-bold">0%</span>
         </div>
-        <div class="w-full h-2.5 bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
-          <div id="auto-apply-bar" class="h-full bg-indigo-600 transition-all duration-300 w-0"></div>
+        <div class="w-full h-2.5 bg-blue-50 dark:bg-[#0b1326] rounded-full overflow-hidden">
+          <div id="auto-apply-bar" class="h-full bg-blue-600 transition-all duration-300 w-0"></div>
         </div>
       </div>
 
       <!-- Console Dispatch Stream -->
-      <div class="bg-slate-900 text-slate-100 rounded-xl p-4 font-mono text-xs space-y-1.5 max-h-48 overflow-y-auto border border-slate-800" id="dispatch-console">
-        <div class="text-slate-400">[*] Candidate Vault: Ready (stored privately in your browser/Vault)</div>
-        <div class="text-slate-400">[*] Preparing job match details</div>
+      <div class="bg-black text-white rounded-xl p-4 font-mono text-xs space-y-1.5 max-h-48 overflow-y-auto border border-blue-900" id="dispatch-console">
+        <div class="text-blue-200/80">[*] Candidate Vault: Ready (stored privately in your browser/Vault)</div>
+        <div class="text-blue-200/80">[*] Preparing job match details</div>
       </div>
 
       <!-- Real Proof Screenshots & Receipts -->
-      <div id="receipts-container" class="hidden space-y-4 pt-2 border-t border-slate-100 dark:border-zinc-800">
+      <div id="receipts-container" class="hidden space-y-4 pt-2 border-t border-blue-100 dark:border-blue-900/70">
         <div class="flex items-center justify-between">
-          <h5 class="text-xs font-mono uppercase tracking-wider text-slate-500 font-bold">Real Verification Proofs:</h5>
-          <span class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">Full-Page Proof Screenshot Captured</span>
+          <h5 class="text-xs font-mono uppercase tracking-wider text-blue-950/65 font-bold dark:text-blue-200/80">Real Verification Proofs:</h5>
+          <span class="text-[11px] font-mono text-blue-600 dark:text-blue-400">Full-Page Proof Screenshot Captured</span>
         </div>
         <div id="receipts-list" class="space-y-3"></div>
       </div>
 
       <!-- Footer Buttons -->
-      <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-zinc-800">
-        <span class="text-xs text-slate-400 font-mono" id="dispatch-summary-count"></span>
+      <div class="flex items-center justify-between pt-3 border-t border-blue-100 dark:border-blue-900/70">
+        <span class="text-xs text-blue-900/55 font-mono dark:text-blue-300/80" id="dispatch-summary-count"></span>
         <div class="flex gap-2">
-          <button onclick="openHistoryModal(); closeAutoApplyModal();" class="text-xs font-semibold px-4 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-zinc-800 transition">
+          <button onclick="openHistoryModal(); closeAutoApplyModal();" class="text-xs font-semibold px-4 py-2 rounded-xl border border-blue-200 dark:border-blue-800/80 text-black/85 dark:text-blue-100 hover:bg-blue-50 dark:hover:bg-blue-950 transition">
             View Ledger
           </button>
-          <button onclick="closeAutoApplyModal()" class="text-xs font-semibold px-5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 transition">
+          <button onclick="closeAutoApplyModal()" class="text-xs font-semibold px-5 py-2 rounded-xl bg-black dark:bg-white text-white dark:text-black hover:bg-blue-700 transition">
             Done
           </button>
         </div>
@@ -864,41 +867,41 @@
   <!-- MODAL 4: APPLICATION HISTORY & CONFIRMED SUBMISSIONS     -->
   <!-- ======================================================== -->
   <div id="history-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5 shadow-2xl my-auto">
+    <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5 shadow-2xl my-auto">
       
       <!-- Modal Header -->
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-4">
+      <div class="flex items-center justify-between border-b border-blue-100 dark:border-blue-900/70 pb-4">
         <div>
           <div class="flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-sm">📋</span>
-            <h3 class="font-serif-luxury font-bold text-xl sm:text-2xl text-slate-900 dark:text-white">Application Ledger &amp; SQLite History</h3>
+            <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-sm">📋</span>
+            <h3 class="font-serif-luxury font-bold text-xl sm:text-2xl text-black dark:text-white">Application Ledger &amp; SQLite History</h3>
           </div>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p class="text-xs sm:text-sm text-blue-950/65 dark:text-blue-200/75 mt-1">
             Confirmed jobs submitted autonomously with real full-page screenshots and portal verification.
           </p>
         </div>
-        <button onclick="closeHistoryModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-2xl font-bold leading-none p-1">
+        <button onclick="closeHistoryModal()" class="text-blue-900/55 hover:text-black dark:hover:text-white text-2xl font-bold leading-none p-1 dark:text-blue-300/80">
           &times;
         </button>
       </div>
 
       <!-- Ledger Summary Stats -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-        <div class="bg-slate-50 dark:bg-zinc-900/80 border border-slate-200 dark:border-zinc-800 rounded-xl p-3">
-          <span class="text-xs font-mono text-slate-400 block">Total Records</span>
-          <span class="text-xl font-bold font-mono text-slate-900 dark:text-white" id="stat-total-applied">5</span>
+        <div class="bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-xl p-3">
+          <span class="text-xs font-mono text-blue-900/55 block dark:text-blue-300/80">Total Records</span>
+          <span class="text-xl font-bold font-mono text-black dark:text-white" id="stat-total-applied">5</span>
         </div>
-        <div class="bg-slate-50 dark:bg-zinc-900/80 border border-slate-200 dark:border-zinc-800 rounded-xl p-3">
-          <span class="text-xs font-mono text-slate-400 block">Portals Covered</span>
-          <span class="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400">All 12+</span>
+        <div class="bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-xl p-3">
+          <span class="text-xs font-mono text-blue-900/55 block dark:text-blue-300/80">Portals Covered</span>
+          <span class="text-xl font-bold font-mono text-blue-600 dark:text-blue-400">All 12+</span>
         </div>
-        <div class="bg-slate-50 dark:bg-zinc-900/80 border border-slate-200 dark:border-zinc-800 rounded-xl p-3">
-          <span class="text-xs font-mono text-slate-400 block">Applicant Filter</span>
-          <span class="text-xl font-bold font-mono text-indigo-600 dark:text-indigo-400">&lt;10 Apps</span>
+        <div class="bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-xl p-3">
+          <span class="text-xs font-mono text-blue-900/55 block dark:text-blue-300/80">Applicant Filter</span>
+          <span class="text-xl font-bold font-mono text-blue-600 dark:text-blue-400">&lt;10 Apps</span>
         </div>
-        <div class="bg-slate-50 dark:bg-zinc-900/80 border border-slate-200 dark:border-zinc-800 rounded-xl p-3">
-          <span class="text-xs font-mono text-slate-400 block">Database</span>
-          <span class="text-xl font-bold font-mono text-slate-900 dark:text-white">SQLite Active</span>
+        <div class="bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-xl p-3">
+          <span class="text-xs font-mono text-blue-900/55 block dark:text-blue-300/80">Database</span>
+          <span class="text-xl font-bold font-mono text-black dark:text-white">SQLite Active</span>
         </div>
       </div>
 
@@ -908,8 +911,8 @@
       </div>
 
       <!-- Modal Footer -->
-      <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-zinc-800">
-        <button onclick="closeHistoryModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-xs sm:text-sm ml-auto">
+      <div class="flex items-center justify-between pt-4 border-t border-blue-100 dark:border-blue-900/70">
+        <button onclick="closeHistoryModal()" class="px-5 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black font-semibold text-xs sm:text-sm ml-auto">
           Close Ledger
         </button>
       </div>
@@ -921,53 +924,53 @@
   <!-- MODAL 5: UNIVERSAL AUTOFILL BOOKMARKLET (FOR ALL SITES)  -->
   <!-- ======================================================== -->
   <div id="bookmarklet-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-2xl w-full p-6 sm:p-7 space-y-5 shadow-2xl my-auto">
+    <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl max-w-2xl w-full p-6 sm:p-7 space-y-5 shadow-2xl my-auto">
       
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+      <div class="flex items-center justify-between border-b border-blue-100 dark:border-blue-900/70 pb-3">
         <div class="flex items-center gap-2">
           <span class="text-xl">⚡</span>
-          <h4 class="font-serif-luxury font-bold text-lg sm:text-xl text-slate-900 dark:text-white">
+          <h4 class="font-serif-luxury font-bold text-lg sm:text-xl text-black dark:text-white">
             Universal AutoFill for ALL Job Sites &amp; ATS
           </h4>
         </div>
-        <button onclick="closeBookmarkletModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-2xl font-bold p-1 leading-none">
+        <button onclick="closeBookmarkletModal()" class="text-blue-900/55 hover:text-black dark:hover:text-white text-2xl font-bold p-1 leading-none dark:text-blue-300/80">
           &times;
         </button>
       </div>
 
-      <div class="space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+      <div class="space-y-3 text-xs sm:text-sm text-black/75 dark:text-blue-100 leading-relaxed">
         <p>
           Works on <strong>ANY job hiring page on the internet</strong>:
-          <span class="font-mono text-[11px] text-indigo-600 dark:text-indigo-400 block pt-1">
+          <span class="font-mono text-[11px] text-blue-600 dark:text-blue-400 block pt-1">
             Greenhouse • Lever • Workday • Ashby • SmartRecruiters • Workable • Breezy HR • Keka • BambooHR • LinkedIn Easy Apply • Naukri • Indeed • Wellfound • Instahyre • Foundit • Cutshort • Custom Portals
           </span>
         </p>
 
         <!-- Instructions Box -->
-        <div class="bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl p-4 space-y-3">
-          <div class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+        <div class="bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-900/70 rounded-xl p-4 space-y-3">
+          <div class="font-bold text-black dark:text-white flex items-center gap-2">
             <span>Step 1: Drag this button to your Chrome Bookmarks Bar:</span>
           </div>
 
           <div class="text-center py-2">
-            <a id="bookmarklet-link" href="#" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm py-2.5 px-5 rounded-xl shadow-md cursor-grab active:cursor-grabbing border-2 border-indigo-400/50">
+            <a id="bookmarklet-link" href="#" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm py-2.5 px-5 rounded-xl shadow-md cursor-grab active:cursor-grabbing border-2 border-blue-400/60">
               <span>⚡ Universal RJ AutoFill</span>
               <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded font-mono">Drag to Bookmarks</span>
             </a>
           </div>
 
-          <div class="text-xs text-slate-500 dark:text-slate-400 space-y-1">
+          <div class="text-xs text-blue-950/65 dark:text-blue-200/75 space-y-1">
             <p><strong>Step 2:</strong> Whenever you open ANY job application page, click <strong>"⚡ Universal RJ AutoFill"</strong> on your bookmarks bar.</p>
-            <p class="text-emerald-600 dark:text-emerald-400 font-semibold">✓ Instantly fills: Name, Email, Phone, Notice Period, CTC, Experience, City, LinkedIn, GitHub, Resume &amp; Work Authorization directly from your own Profile Vault!</p>
+            <p class="text-blue-600 dark:text-blue-400 font-semibold">✓ Instantly fills: Name, Email, Phone, Notice Period, CTC, Experience, City, LinkedIn, GitHub, Resume &amp; Work Authorization directly from your own Profile Vault!</p>
           </div>
         </div>
 
         <!-- Copy raw code option -->
         <div class="space-y-1 pt-1">
-          <span class="text-xs text-slate-400 font-mono">Or copy script to browser console:</span>
+          <span class="text-xs text-blue-900/55 font-mono dark:text-blue-300/80">Or copy script to browser console:</span>
           <div class="flex gap-2">
-            <input type="text" id="bookmarklet-raw" readonly class="flex-1 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-700 dark:text-slate-300">
-            <button onclick="copyBookmarkletCode()" id="btn-copy-bm" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold px-4 py-2 rounded-xl shrink-0">
+            <input type="text" id="bookmarklet-raw" readonly class="flex-1 bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs font-mono text-black/85 dark:text-blue-100">
+            <button onclick="copyBookmarkletCode()" id="btn-copy-bm" class="bg-black dark:bg-white text-white dark:text-black text-xs font-semibold px-4 py-2 rounded-xl shrink-0">
               Copy Script
             </button>
           </div>
@@ -975,7 +978,7 @@
       </div>
 
       <div class="flex justify-end pt-2">
-        <button onclick="closeBookmarkletModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-xs sm:text-sm">
+        <button onclick="closeBookmarkletModal()" class="px-5 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black font-semibold text-xs sm:text-sm">
           Got It
         </button>
       </div>
@@ -985,25 +988,25 @@
 
   <!-- Proof Image Viewer Modal -->
   <div id="proof-image-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-4 shadow-2xl my-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
+    <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between border-b border-blue-100 dark:border-blue-900/70 pb-3">
         <div>
-          <h4 id="proof-modal-title" class="font-serif-luxury font-bold text-base sm:text-lg text-slate-900 dark:text-white">
+          <h4 id="proof-modal-title" class="font-serif-luxury font-bold text-base sm:text-lg text-black dark:text-white">
             Playwright Verification Proof
           </h4>
-          <span id="proof-modal-subtitle" class="text-xs font-mono text-slate-400"></span>
+          <span id="proof-modal-subtitle" class="text-xs font-mono text-blue-900/55 dark:text-blue-300/80"></span>
         </div>
-        <button onclick="closeProofModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-2xl font-bold leading-none p-1">
+        <button onclick="closeProofModal()" class="text-blue-900/55 hover:text-black dark:hover:text-white text-2xl font-bold leading-none p-1 dark:text-blue-300/80">
           &times;
         </button>
       </div>
 
-      <div class="rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-slate-950 flex items-center justify-center max-h-[70vh] overflow-y-auto">
+      <div class="rounded-xl overflow-hidden border border-blue-200 dark:border-blue-900/70 bg-black flex items-center justify-center max-h-[70vh] overflow-y-auto">
         <img id="proof-modal-img" src="" alt="Proof Screenshot" class="w-full h-auto object-contain">
       </div>
 
       <div class="flex justify-end">
-        <button onclick="closeProofModal()" class="px-5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold">
+        <button onclick="closeProofModal()" class="px-5 py-2 rounded-xl bg-black dark:bg-white text-white dark:text-black text-xs sm:text-sm font-semibold">
           Close Proof
         </button>
       </div>
@@ -1012,25 +1015,25 @@
 
   <!-- Pitch Modal -->
   <div id="pitch-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-xl w-full p-6 sm:p-7 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
-        <h4 id="pitch-modal-title" class="font-serif-luxury font-bold text-lg text-slate-900 dark:text-white">Application Pitch</h4>
-        <button onclick="closePitchModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg font-bold">
+    <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl max-w-xl w-full p-6 sm:p-7 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-blue-100 dark:border-blue-900/70 pb-3">
+        <h4 id="pitch-modal-title" class="font-serif-luxury font-bold text-lg text-black dark:text-white">Application Pitch</h4>
+        <button onclick="closePitchModal()" class="text-blue-900/55 hover:text-black dark:hover:text-white text-lg font-bold dark:text-blue-300/80">
           &times;
         </button>
       </div>
 
-      <p class="text-sm text-slate-500 dark:text-slate-400">
+      <p class="text-sm text-blue-950/65 dark:text-blue-200/75">
         Pre-tailored answer ready to paste into application forms and ATS questions:
       </p>
 
-      <div class="bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl p-4 text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap select-all" id="pitch-modal-body"></div>
+      <div class="bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-900/70 rounded-xl p-4 text-xs sm:text-sm font-mono text-black dark:text-white leading-relaxed whitespace-pre-wrap select-all" id="pitch-modal-body"></div>
 
       <div class="flex justify-end gap-2.5 pt-2">
-        <button onclick="copyPitchText()" id="copy-pitch-btn" class="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold px-5 py-2.5 rounded-xl transition">
+        <button onclick="copyPitchText()" id="copy-pitch-btn" class="bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/70 text-white dark:text-black text-sm font-semibold px-5 py-2.5 rounded-xl transition">
           Copy Pitch
         </button>
-        <button onclick="closePitchModal()" class="border border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-slate-300 text-sm px-4 py-2.5 rounded-xl transition hover:bg-slate-50 dark:hover:bg-zinc-800">
+        <button onclick="closePitchModal()" class="border border-blue-200 dark:border-blue-800/80 text-black/75 dark:text-blue-100 text-sm px-4 py-2.5 rounded-xl transition hover:bg-blue-50 dark:hover:bg-blue-950">
           Close
         </button>
       </div>
@@ -1038,86 +1041,86 @@
   </div>
 
   <!-- Footer -->
-  <footer class="border-t border-slate-200 dark:border-zinc-800 mt-20 py-8 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400 space-y-1">
+  <footer class="border-t border-blue-200 dark:border-blue-900/70 mt-20 py-8 text-center text-xs sm:text-sm text-blue-950/65 dark:text-blue-200/75 space-y-1">
     <p class="font-medium">FreeUply • Universal Multi-Portal Job Strike &amp; Auto-Apply Engine</p>
-    <p class="text-xs text-slate-400 font-mono">LinkedIn • Naukri • Indeed • Google Jobs • Greenhouse • Lever • Workday • Wellfound • Instahyre • Foundit • Cutshort • Hirist</p>
+    <p class="text-xs text-blue-900/55 font-mono dark:text-blue-300/80">LinkedIn • Naukri • Indeed • Google Jobs • Greenhouse • Lever • Workday • Wellfound • Instahyre • Foundit • Cutshort • Hirist</p>
   </footer>
 
   <!-- ========================================== -->
   <!-- JAVASCRIPT APPLICATION CORE                -->
   <!-- ========================================== -->
   <!-- Resume Text Preview Modal -->
-  <div id="resume-preview-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-2xl w-full p-6 sm:p-7 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
-        <h3 class="font-serif-luxury font-bold text-lg text-slate-900 dark:text-white">Uploaded Resume Preview</h3>
-        <button onclick="closeResumePreviewModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl font-bold px-2">&times;</button>
+  <div id="resume-preview-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl max-w-2xl w-full p-6 sm:p-7 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-blue-100 dark:border-blue-900/70 pb-3">
+        <h3 class="font-serif-luxury font-bold text-lg text-black dark:text-white">Uploaded Resume Preview</h3>
+        <button onclick="closeResumePreviewModal()" class="text-blue-900/55 hover:text-black dark:hover:text-white text-xl font-bold px-2 dark:text-blue-300/80">&times;</button>
       </div>
-      <pre id="resume-preview-body" class="max-h-96 overflow-y-auto whitespace-pre-wrap text-xs sm:text-sm font-mono bg-slate-50 dark:bg-zinc-900 p-4 rounded-xl border border-slate-200 dark:border-zinc-800 text-slate-800 dark:text-slate-200"></pre>
+      <pre id="resume-preview-body" class="max-h-96 overflow-y-auto whitespace-pre-wrap text-xs sm:text-sm font-mono bg-blue-50/60 dark:bg-black p-4 rounded-xl border border-blue-200 dark:border-blue-900/70 text-black dark:text-white"></pre>
     </div>
   </div>
 
   <!-- Guided Application Assistant Modal -->
-  <div id="agent-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 rounded-2xl max-w-2xl w-full p-6 sm:p-7 space-y-4 shadow-2xl my-8">
-      <div class="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-zinc-800 pb-3">
+  <div id="agent-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl max-w-2xl w-full p-6 sm:p-7 space-y-4 shadow-2xl my-8">
+      <div class="flex items-start justify-between gap-3 border-b border-blue-100 dark:border-blue-900/70 pb-3">
         <div>
-          <span id="agent-status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-zinc-700">
+          <span id="agent-status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-blue-50 dark:bg-[#0b1326] text-black dark:text-white border border-blue-200 dark:border-blue-800/80">
             Not Started
           </span>
-          <h3 id="agent-modal-title" class="font-serif-luxury font-bold text-lg sm:text-xl text-slate-900 dark:text-white mt-1.5">
+          <h3 id="agent-modal-title" class="font-serif-luxury font-bold text-lg sm:text-xl text-black dark:text-white mt-1.5">
             Application Assistant
           </h3>
-          <p id="agent-modal-meta" class="text-xs text-slate-500 mt-0.5"></p>
+          <p id="agent-modal-meta" class="text-xs text-blue-950/65 mt-0.5 dark:text-blue-200/80"></p>
         </div>
-        <button onclick="closeAgentModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl font-bold px-2">&times;</button>
+        <button onclick="closeAgentModal()" class="text-blue-900/55 hover:text-black dark:hover:text-white text-xl font-bold px-2 dark:text-blue-300/80">&times;</button>
       </div>
 
-      <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1">
+      <div class="text-xs text-black/75 dark:text-blue-100 space-y-1">
         <div><strong>Current Step:</strong> <span id="agent-step-text">-</span></div>
-        <div id="agent-link-row" class="truncate"><strong>Application Link:</strong> <a id="agent-url-link" href="#" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 hover:underline"></a></div>
+        <div id="agent-link-row" class="truncate"><strong>Application Link:</strong> <a id="agent-url-link" href="#" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline"></a></div>
       </div>
 
-      <div id="agent-filled-box" class="hidden p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 text-xs text-emerald-800 dark:text-emerald-300">
+      <div id="agent-filled-box" class="hidden p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/50 border border-blue-300 dark:border-blue-700 text-xs text-blue-800 dark:text-blue-300">
         <strong>Completed Fields:</strong> <span id="agent-filled-list"></span>
       </div>
 
-      <div id="agent-error-box" class="hidden p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300"></div>
+      <div id="agent-error-box" class="hidden p-3 rounded-xl bg-white dark:bg-black border border-black/25 dark:border-blue-700 text-xs text-black dark:text-white"></div>
 
-      <div id="agent-questions-box" class="hidden space-y-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
-        <div class="text-xs font-semibold text-slate-800 dark:text-slate-200">Additional Information Required:</div>
+      <div id="agent-questions-box" class="hidden space-y-2.5 p-3.5 rounded-xl bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-900/70">
+        <div class="text-xs font-semibold text-black dark:text-white">Additional Information Required:</div>
         <div id="agent-questions-fields" class="space-y-2"></div>
-        <div class="pt-1 border-t border-slate-200 dark:border-zinc-800 space-y-1.5">
+        <div class="pt-1 border-t border-blue-200 dark:border-blue-900/70 space-y-1.5">
           <div class="flex flex-col sm:flex-row gap-1.5">
-            <input type="text" id="agent-ai-hint" placeholder="Optional smart guidance (e.g. emphasize SLAs, APIs, or key metrics)..." class="flex-1 bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200">
-            <button type="button" onclick="regenerateAgentDrafts()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold whitespace-nowrap">
+            <input type="text" id="agent-ai-hint" placeholder="Optional smart guidance (e.g. emphasize SLAs, APIs, or key metrics)..." class="flex-1 bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-lg px-2.5 py-1.5 text-xs text-black dark:text-white">
+            <button type="button" onclick="regenerateAgentDrafts()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold whitespace-nowrap">
               ✨ Re-Draft with AI
             </button>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-[11px]">
-            <span class="text-slate-500 dark:text-slate-400">Or draft interactively without API keys:</span>
-            <button type="button" onclick="copyAndOpenWebAI('gemini')" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">Copy Prompt &amp; Open Gemini ↗</button>
-            <button type="button" onclick="copyAndOpenWebAI('chatgpt')" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">Copy Prompt &amp; Open ChatGPT ↗</button>
-            <span id="agent-ai-feedback" class="text-slate-500 dark:text-slate-400"></span>
+            <span class="text-blue-950/65 dark:text-blue-200/75">Or draft interactively without API keys:</span>
+            <button type="button" onclick="copyAndOpenWebAI('gemini')" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">Copy Prompt &amp; Open Gemini ↗</button>
+            <button type="button" onclick="copyAndOpenWebAI('chatgpt')" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">Copy Prompt &amp; Open ChatGPT ↗</button>
+            <span id="agent-ai-feedback" class="text-blue-950/65 dark:text-blue-200/75"></span>
           </div>
         </div>
-        <button onclick="submitAgentCustomAnswers()" class="w-full py-2 px-4 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold">
+        <button onclick="submitAgentCustomAnswers()" class="w-full py-2 px-4 rounded-xl bg-black dark:bg-white text-white dark:text-black text-xs font-semibold">
           Save Answers &amp; Continue
         </button>
       </div>
 
       <div id="agent-proof-box" class="hidden space-y-2">
-        <div class="text-xs font-mono text-slate-500">Live Form Preview:</div>
-        <img id="agent-proof-img" src="" alt="Form preview" class="w-full max-h-64 object-cover object-top rounded-xl border border-slate-200 dark:border-zinc-800">
+        <div class="text-xs font-mono text-blue-950/65 dark:text-blue-200/80">Live Form Preview:</div>
+        <img id="agent-proof-img" src="" alt="Form preview" class="w-full max-h-64 object-cover object-top rounded-xl border border-blue-200 dark:border-blue-900/70">
       </div>
 
-      <div id="agent-confirm-box" class="hidden p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm text-emerald-800 dark:text-emerald-300 font-medium"></div>
+      <div id="agent-confirm-box" class="hidden p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/70 border border-blue-300 dark:border-blue-700 text-xs sm:text-sm text-blue-800 dark:text-blue-300 font-medium"></div>
 
-      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
-        <a id="agent-manual-btn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-zinc-800">
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-blue-100 dark:border-blue-900/70">
+        <a id="agent-manual-btn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl border border-blue-200 dark:border-blue-800/80 text-xs font-semibold text-black/85 dark:text-white hover:bg-blue-50 dark:hover:bg-blue-950">
           Open Job Page ↗
         </a>
-        <button id="agent-approve-btn" onclick="approveAgentSubmission()" class="hidden px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm">
+        <button id="agent-approve-btn" onclick="approveAgentSubmission()" class="hidden px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm">
           Approve &amp; Submit Application
         </button>
       </div>
@@ -1311,25 +1314,25 @@
           const indText = document.getElementById('status-text-indeed');
 
           if (data.linkedin) {
-            if (liText) liText.innerHTML = '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">🟢 Active Session Connected</span>';
+            if (liText) liText.innerHTML = '<span class="text-blue-600 dark:text-blue-400 font-semibold">● Active Session Connected</span>';
           } else {
-            if (liText) liText.innerHTML = '<span class="text-amber-600 dark:text-amber-400">⚪ Not Logged In</span>';
+            if (liText) liText.innerHTML = '<span class="text-black/70 dark:text-blue-300">○ Not Logged In</span>';
           }
 
           if (data.naukri) {
-            if (naText) naText.innerHTML = '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">🟢 Active Session Connected</span>';
+            if (naText) naText.innerHTML = '<span class="text-blue-600 dark:text-blue-400 font-semibold">● Active Session Connected</span>';
           } else {
-            if (naText) naText.innerHTML = '<span class="text-amber-600 dark:text-amber-400">⚪ Not Logged In</span>';
+            if (naText) naText.innerHTML = '<span class="text-black/70 dark:text-blue-300">○ Not Logged In</span>';
           }
 
           if (data.indeed) {
-            if (indText) indText.innerHTML = '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">🟢 Active Session Connected</span>';
+            if (indText) indText.innerHTML = '<span class="text-blue-600 dark:text-blue-400 font-semibold">● Active Session Connected</span>';
           } else {
-            if (indText) indText.innerHTML = '<span class="text-amber-600 dark:text-amber-400">⚪ Not Logged In</span>';
+            if (indText) indText.innerHTML = '<span class="text-black/70 dark:text-blue-300">○ Not Logged In</span>';
           }
 
           if (data.linkedin || data.naukri || data.indeed) {
-            if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+            if (dot) dot.className = "w-2 h-2 rounded-full bg-blue-500 animate-pulse";
           }
         }
       } catch (e) {}
@@ -1743,7 +1746,7 @@
           }
         });
         const m=document.createElement('div');
-        m.style.cssText='position:fixed;top:20px;right:20px;z-index:999999;background:#0f172a;color:#10b981;padding:14px 20px;border-radius:12px;font-family:sans-serif;font-size:14px;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,0.3);border:1px solid #10b981;';
+        m.style.cssText='position:fixed;top:20px;right:20px;z-index:999999;background:#000000;color:#ffffff;padding:14px 20px;border-radius:12px;font-family:sans-serif;font-size:14px;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,0.45);border:1px solid #2563eb;';
         m.innerHTML='⚡ Universal RJ AutoFill: Injected '+c+' fields across form!';
         document.body.appendChild(m);
         setTimeout(()=>m.remove(),3500);
@@ -1797,15 +1800,25 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    (function initSavedTheme() {
+      if (localStorage.getItem('freeuply_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+        const icon = document.getElementById('theme-icon');
+        if (icon) icon.innerText = "☀️";
+      }
+    })();
+
     function toggleDarkMode() {
       const html = document.documentElement;
       const icon = document.getElementById('theme-icon');
       if (html.classList.contains('dark')) {
         html.classList.remove('dark');
-        icon.innerText = "🌙";
+        if (icon) icon.innerText = "🌙";
+        localStorage.setItem('freeuply_theme', 'light');
       } else {
         html.classList.add('dark');
-        icon.innerText = "☀️";
+        if (icon) icon.innerText = "☀️";
+        localStorage.setItem('freeuply_theme', 'dark');
       }
     }
 
@@ -1816,13 +1829,13 @@
       const zonePaste = document.getElementById('zone-paste');
 
       if (tab === 'file') {
-        btnFile.className = "flex-1 py-2 rounded-lg bg-white dark:bg-zinc-700 text-slate-900 dark:text-white shadow-xs transition font-semibold";
-        btnPaste.className = "flex-1 py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition font-medium";
+        btnFile.className = "flex-1 py-2 rounded-lg bg-blue-600 text-white shadow-xs transition font-semibold";
+        btnPaste.className = "flex-1 py-2 rounded-lg text-blue-950/65 dark:text-blue-200/75 hover:text-blue-700 dark:hover:text-white transition font-medium";
         zoneFile.classList.remove('hidden');
         zonePaste.classList.add('hidden');
       } else {
-        btnPaste.className = "flex-1 py-2 rounded-lg bg-white dark:bg-zinc-700 text-slate-900 dark:text-white shadow-xs transition font-semibold";
-        btnFile.className = "flex-1 py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition font-medium";
+        btnPaste.className = "flex-1 py-2 rounded-lg bg-blue-600 text-white shadow-xs transition font-semibold";
+        btnFile.className = "flex-1 py-2 rounded-lg text-blue-950/65 dark:text-blue-200/75 hover:text-blue-700 dark:hover:text-white transition font-medium";
         zonePaste.classList.remove('hidden');
         zoneFile.classList.add('hidden');
       }
@@ -1898,7 +1911,7 @@
 
       const badge = document.getElementById('uploaded-resume-ats-badge');
       badge.innerText = '--';
-      badge.className = "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-zinc-700";
+      badge.className = "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-blue-50 dark:bg-[#0b1326] text-black/85 dark:text-white border border-blue-200 dark:border-blue-800/80";
       document.getElementById('uploaded-resume-ats-desc').innerText = "Click Extract Skills to calculate your resume's estimated ATS compatibility score.";
       document.getElementById('btn-start-apply').disabled = true;
 
@@ -2275,12 +2288,12 @@
       const skillsEl = document.getElementById('analysis-skills-list');
       if (detectedSkills.length > 0) {
         skillsEl.innerHTML = detectedSkills.map(s => `
-          <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-zinc-700">
+          <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-blue-50 dark:bg-[#0b1326] text-black dark:text-white border border-blue-200 dark:border-blue-800/80">
             ${escHtml(s)}
           </span>
         `).join('');
       } else {
-        skillsEl.innerHTML = `<span class="text-sm text-slate-500">No specific technical skills detected in the provided resume text.</span>`;
+        skillsEl.innerHTML = `<span class="text-sm text-blue-950/65 dark:text-blue-200/80">No specific technical skills detected in the provided resume text.</span>`;
       }
 
       // 2. Experience & Years
@@ -2339,8 +2352,8 @@
       const badge = document.getElementById('uploaded-resume-ats-badge');
       badge.innerText = `${avgAts}%`;
       badge.className = avgAts >= 75
-        ? "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
-        : "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800";
+        ? "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-700"
+        : "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-white dark:bg-black text-black dark:text-white border border-black/25 dark:border-blue-700";
       document.getElementById('uploaded-resume-ats-desc').innerText = `Average estimated ATS score (${avgAts}%) across ${roles.length} matching job(s) based on your uploaded resume's skills, experience, responsibilities, and qualifications (not an official employer ATS score).`;
 
       panel.classList.remove('hidden');
@@ -2509,18 +2522,18 @@
       if (aBox && aList) {
         aList.innerHTML = discoveredCareerPaths.slice(0, 8).map(cp => {
           const badgeCls = cp.tier === 'High Match'
-            ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+            ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
             : (cp.tier === 'Transferable Match'
-              ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
-              : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800');
+              ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
+              : 'bg-white dark:bg-black text-black/80 dark:text-white border-black/25 dark:border-blue-700');
           return `
-            <button type="button" data-role="${escHtml(cp.title || '')}" onclick="searchByRelatedRoleTitle(this.dataset.role)" class="text-left p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 hover:border-indigo-400 transition space-y-1">
+            <button type="button" data-role="${escHtml(cp.title || '')}" onclick="searchByRelatedRoleTitle(this.dataset.role)" class="text-left p-3 rounded-xl bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 hover:border-blue-600 transition space-y-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-slate-900 dark:text-white">${escHtml(cp.title)}</span>
+                <span class="text-xs font-bold text-black dark:text-white">${escHtml(cp.title)}</span>
                 <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${badgeCls}">${escHtml(cp.tier)} · ${escHtml(cp.compatibility_score)}%</span>
               </div>
-              <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">${escHtml(cp.why_relevant || '')}</p>
-              ${(cp.skills_to_learn && cp.skills_to_learn.length > 0) ? `<div class="text-[10px] text-slate-400 font-mono">To learn: ${escHtml(cp.skills_to_learn.slice(0, 3).join(', '))}</div>` : ''}
+              <p class="text-[11px] text-black/75 dark:text-blue-200/75 leading-snug">${escHtml(cp.why_relevant || '')}</p>
+              ${(cp.skills_to_learn && cp.skills_to_learn.length > 0) ? `<div class="text-[10px] text-blue-900/55 font-mono dark:text-blue-300/80">To learn: ${escHtml(cp.skills_to_learn.slice(0, 3).join(', '))}</div>` : ''}
             </button>
           `;
         }).join('');
@@ -2528,7 +2541,7 @@
       }
       if (rBar && rChips) {
         rChips.innerHTML = discoveredCareerPaths.slice(0, 10).map(cp => `
-          <button type="button" data-role="${escHtml(cp.title || '')}" onclick="searchByRelatedRoleTitle(this.dataset.role)" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-zinc-800 hover:bg-indigo-600 hover:text-white text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-zinc-700 transition">
+          <button type="button" data-role="${escHtml(cp.title || '')}" onclick="searchByRelatedRoleTitle(this.dataset.role)" class="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 dark:bg-[#0b1326] hover:bg-blue-600 hover:text-white text-black dark:text-white border border-blue-200 dark:border-blue-800/80 transition">
             ${escHtml(cp.title)} (${escHtml(cp.compatibility_score)}%)
           </button>
         `).join('');
@@ -2540,7 +2553,7 @@
       const cloud = document.getElementById('skills-cloud');
       if (!cloud) return;
       cloud.innerHTML = detectedSkills.map(s => `
-        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs sm:text-sm font-mono font-medium bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-zinc-700">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs sm:text-sm font-mono font-medium bg-blue-50 dark:bg-[#0b1326] text-black/85 dark:text-blue-100 border border-blue-200 dark:border-blue-800/80">
           ${escHtml(s)}
         </span>
       `).join('');
@@ -2745,9 +2758,9 @@
 
       if (cards.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full py-16 text-center text-slate-400 bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800">
+          <div class="col-span-full py-16 text-center text-blue-900/55 bg-white dark:bg-black rounded-2xl border border-blue-200 dark:border-blue-900/70 dark:text-blue-300/80">
             <p class="text-base font-medium">No verified open jobs match the selected filter.</p>
-            <p class="text-xs text-slate-400 mt-1">Expired postings, closed roles, and generic search URLs are automatically filtered out.</p>
+            <p class="text-xs text-blue-900/55 mt-1 dark:text-blue-300/80">Expired postings, closed roles, and generic search URLs are automatically filtered out.</p>
           </div>
         `;
         return;
@@ -2758,8 +2771,8 @@
 
         const hasApplicantCount = r.applicants !== null && r.applicants !== undefined;
         const applicantBadgeClass = r.applicants === 0 
-          ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-300/80 dark:border-emerald-700/60 font-bold" 
-          : "bg-slate-50 dark:bg-zinc-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-zinc-700 font-semibold";
+          ? "bg-blue-600 dark:bg-blue-600 text-white dark:text-white border-blue-700 dark:border-blue-500 font-bold" 
+          : "bg-blue-50/60 dark:bg-[#0b1326] text-black/85 dark:text-blue-100 border-blue-200 dark:border-blue-800/80 font-semibold";
         const applicantText = hasApplicantCount
           ? `${r.applicants} ${r.applicants === 0 ? '(0 applicants)' : 'applicants'}`
           : 'See portal';
@@ -2774,47 +2787,47 @@
         const agentRun = getRunForCard(r, applyUrl);
         const cardStatus = agentRun ? agentRun.status : (isApplied ? 'Successfully Applied' : 'Not Started');
         const statusColor = cardStatus === 'Successfully Applied' || cardStatus === 'Already Applied'
-          ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+          ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-700'
           : (cardStatus === 'Awaiting Approval' || cardStatus === 'Additional Information Required'
-            ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+            ? 'bg-white dark:bg-black text-black dark:text-white border-black/25 dark:border-blue-700'
             : (cardStatus === 'Failed' || cardStatus === 'Manual Application Required'
-              ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
-              : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-zinc-700'));
+              ? 'bg-black/5 dark:bg-white/10 text-black dark:text-white border-black/30 dark:border-white/30'
+              : 'bg-blue-50 dark:bg-[#0b1326] text-black/75 dark:text-blue-100 border-blue-200 dark:border-blue-800/80'));
 
         const safeCardId = escHtml(r.id);
         return `
-          <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 hover:border-slate-400 dark:hover:border-zinc-600 rounded-2xl p-6 flex flex-col justify-between space-y-4 transition-all card-shadow">
+          <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 hover:border-blue-600 dark:hover:border-blue-500 rounded-2xl p-6 flex flex-col justify-between space-y-4 transition-all card-shadow">
             
             <!-- Card Header: Single Source Platform, Category & Match Score -->
             <div>
               <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider font-mono">
+                <span class="text-xs font-semibold text-blue-950/65 uppercase tracking-wider font-mono dark:text-blue-200/80">
                   ${escHtml(jobSource)} • ${escHtml(r.category)}
                 </span>
                 <div class="flex flex-wrap items-center justify-end gap-1.5">
-                  <span class="inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800" title="${escHtml(r.verification_reason || 'Direct individual posting URL verified')}">
+                  <span class="inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700" title="${escHtml(r.verification_reason || 'Direct individual posting URL verified')}">
                     ✓ Verified Live
                   </span>
                   ${r.match_tier ? `
-                    <span class="inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full ${r.match_tier === 'High Match' ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800' : (r.match_tier === 'Transferable Match' ? 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800')} border">
+                    <span class="inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full ${r.match_tier === 'High Match' ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700' : (r.match_tier === 'Transferable Match' ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-700' : 'bg-white dark:bg-black text-black/80 dark:text-white border-black/25 dark:border-blue-700')} border">
                       ${escHtml(r.match_tier)}
                     </span>
                   ` : ''}
                   ${(r.ats_breakdown || (r.match_score || 0) > 0) ? `
-                  <span class="inline-flex items-center text-xs font-mono font-bold px-2.5 py-1 rounded-full ${(r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0)) >= 75 ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'} border">
+                  <span class="inline-flex items-center text-xs font-mono font-bold px-2.5 py-1 rounded-full ${(r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0)) >= 75 ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-700' : 'bg-white dark:bg-black text-black dark:text-white border-black/25 dark:border-blue-700'} border">
                     ${escHtml(r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0))}% Est. ATS
                   </span>
                   ` : ''}
                 </div>
               </div>
               
-              <h4 class="font-serif-luxury font-bold text-lg sm:text-xl text-slate-900 dark:text-white leading-snug">
+              <h4 class="font-serif-luxury font-bold text-lg sm:text-xl text-black dark:text-white leading-snug">
                 ${escHtml(r.title)}
               </h4>
-              <p class="text-sm font-semibold text-slate-800 dark:text-slate-200 mt-1">
+              <p class="text-sm font-semibold text-black dark:text-white mt-1">
                 ${escHtml(r.company || 'Hiring Tech Co')}
               </p>
-              <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+              <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-blue-950/65 dark:text-blue-200/75">
                 <span title="${escHtml((r.alternate_locations || []).join(', '))}">📍 ${escHtml(jobLocation)}${Array.isArray(r.alternate_locations) && r.alternate_locations.length > 0 ? ` (+${r.alternate_locations.length})` : ''}</span>
                 <span>💼 ${escHtml(r.work_mode || 'Full-time')}</span>
                 <span>🎯 Exp: ${escHtml(r.recommended_exp || '1–3 years')}</span>
@@ -2834,9 +2847,9 @@
               </div>
 
               <!-- Date Posted Badge (<24h) -->
-              <div class="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 flex flex-col justify-center">
-                <span class="text-[10px] sm:text-xs uppercase font-mono tracking-wider text-slate-400">Date Posted</span>
-                <div class="text-sm sm:text-base font-mono font-bold text-slate-800 dark:text-slate-200 mt-0.5">
+              <div class="p-3 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/60 dark:bg-[#060b16] flex flex-col justify-center">
+                <span class="text-[10px] sm:text-xs uppercase font-mono tracking-wider text-blue-900/55 dark:text-blue-300/80">Date Posted</span>
+                <div class="text-sm sm:text-base font-mono font-bold text-black dark:text-white mt-0.5">
                   ${escHtml(datePostedText)}
                 </div>
               </div>
@@ -2847,7 +2860,7 @@
             <div>
               <div class="flex flex-wrap gap-1.5">
                 ${(r.skills || r.core_skills || ["Python", "Cloud", "Troubleshooting"]).slice(0, 4).map(s => `
-                  <span class="text-xs bg-slate-50 dark:bg-zinc-900 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-md border border-slate-200 dark:border-zinc-800 font-mono">
+                  <span class="text-xs bg-blue-50/60 dark:bg-black text-black/85 dark:text-blue-100 px-2 py-0.5 rounded-md border border-blue-200 dark:border-blue-900/70 font-mono">
                     ${escHtml(s)}
                   </span>
                 `).join('')}
@@ -2855,103 +2868,103 @@
             </div>
 
             ${(r.why_it_matches || (r.resume_evidence && r.resume_evidence.length > 0)) ? `
-              <div class="rounded-xl border border-indigo-200/70 dark:border-indigo-900/50 bg-indigo-50/40 dark:bg-indigo-950/20 p-2.5 space-y-1 text-[11px]">
-                <div class="font-semibold text-indigo-900 dark:text-indigo-200">
+              <div class="rounded-xl border border-blue-200 dark:border-blue-800/70 bg-blue-50/60 dark:bg-blue-950/40 p-2.5 space-y-1 text-[11px]">
+                <div class="font-semibold text-blue-950 dark:text-blue-200">
                   Why This Matches (${escHtml(r.matched_via_role || r.category || 'Transferable Skills')}):
                 </div>
-                ${r.why_it_matches ? `<p class="text-slate-700 dark:text-slate-300 leading-snug">${escHtml(r.why_it_matches)}</p>` : ''}
-                ${(r.resume_evidence && r.resume_evidence.length > 0) ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 italic truncate" title="${escHtml(r.resume_evidence[0])}">Resume evidence: "${escHtml(r.resume_evidence[0])}"</div>` : ''}
+                ${r.why_it_matches ? `<p class="text-black/85 dark:text-blue-100 leading-snug">${escHtml(r.why_it_matches)}</p>` : ''}
+                ${(r.resume_evidence && r.resume_evidence.length > 0) ? `<div class="text-[10px] text-blue-950/65 dark:text-blue-200/75 italic truncate" title="${escHtml(r.resume_evidence[0])}">Resume evidence: "${escHtml(r.resume_evidence[0])}"</div>` : ''}
               </div>
             ` : ''}
 
             <!-- Job-Specific Estimated ATS Compatibility Breakdown -->
             ${r.ats_breakdown ? `
-              <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/50 p-3 space-y-2.5">
-                <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div class="rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/60 dark:bg-[#060b16] p-3 space-y-2.5">
+                <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-blue-950/65 dark:text-blue-200/75">
                   <span>Estimated ATS Breakdown</span>
-                  <span class="font-bold text-slate-800 dark:text-slate-200">${escHtml(r.ats_breakdown.overall)}%</span>
+                  <span class="font-bold text-black dark:text-white">${escHtml(r.ats_breakdown.overall)}%</span>
                 </div>
                 <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-                  <div class="bg-white dark:bg-zinc-800/80 rounded-lg px-2 py-1.5 border border-slate-100 dark:border-zinc-700/60">
-                    <div class="flex justify-between font-semibold text-slate-700 dark:text-slate-200"><span>Skills</span><span>${escHtml(r.ats_breakdown.skills.score)}%</span></div>
-                    <div class="text-[10px] text-slate-400 truncate" title="${escHtml(r.ats_breakdown.skills.note)}">${escHtml(r.ats_breakdown.skills.note)}</div>
+                  <div class="bg-white dark:bg-[#0b1326] rounded-lg px-2 py-1.5 border border-blue-100 dark:border-blue-800/60">
+                    <div class="flex justify-between font-semibold text-black/85 dark:text-white"><span>Skills</span><span>${escHtml(r.ats_breakdown.skills.score)}%</span></div>
+                    <div class="text-[10px] text-blue-900/55 truncate dark:text-blue-300/80" title="${escHtml(r.ats_breakdown.skills.note)}">${escHtml(r.ats_breakdown.skills.note)}</div>
                   </div>
-                  <div class="bg-white dark:bg-zinc-800/80 rounded-lg px-2 py-1.5 border border-slate-100 dark:border-zinc-700/60">
-                    <div class="flex justify-between font-semibold text-slate-700 dark:text-slate-200"><span>Experience</span><span>${escHtml(r.ats_breakdown.experience.score)}%</span></div>
-                    <div class="text-[10px] text-slate-400 truncate" title="${escHtml(r.ats_breakdown.experience.note)}">${escHtml(r.ats_breakdown.experience.note)}</div>
+                  <div class="bg-white dark:bg-[#0b1326] rounded-lg px-2 py-1.5 border border-blue-100 dark:border-blue-800/60">
+                    <div class="flex justify-between font-semibold text-black/85 dark:text-white"><span>Experience</span><span>${escHtml(r.ats_breakdown.experience.score)}%</span></div>
+                    <div class="text-[10px] text-blue-900/55 truncate dark:text-blue-300/80" title="${escHtml(r.ats_breakdown.experience.note)}">${escHtml(r.ats_breakdown.experience.note)}</div>
                   </div>
-                  <div class="bg-white dark:bg-zinc-800/80 rounded-lg px-2 py-1.5 border border-slate-100 dark:border-zinc-700/60">
-                    <div class="flex justify-between font-semibold text-slate-700 dark:text-slate-200"><span>Duties</span><span>${escHtml(r.ats_breakdown.responsibility.score)}%</span></div>
-                    <div class="text-[10px] text-slate-400 truncate" title="${escHtml(r.ats_breakdown.responsibility.note)}">${escHtml(r.ats_breakdown.responsibility.note)}</div>
+                  <div class="bg-white dark:bg-[#0b1326] rounded-lg px-2 py-1.5 border border-blue-100 dark:border-blue-800/60">
+                    <div class="flex justify-between font-semibold text-black/85 dark:text-white"><span>Duties</span><span>${escHtml(r.ats_breakdown.responsibility.score)}%</span></div>
+                    <div class="text-[10px] text-blue-900/55 truncate dark:text-blue-300/80" title="${escHtml(r.ats_breakdown.responsibility.note)}">${escHtml(r.ats_breakdown.responsibility.note)}</div>
                   </div>
-                  <div class="bg-white dark:bg-zinc-800/80 rounded-lg px-2 py-1.5 border border-slate-100 dark:border-zinc-700/60">
-                    <div class="flex justify-between font-semibold text-slate-700 dark:text-slate-200"><span>Qualification</span><span>${escHtml(r.ats_breakdown.qualification.score)}%</span></div>
-                    <div class="text-[10px] text-slate-400 truncate" title="${escHtml(r.ats_breakdown.qualification.note)}">${escHtml(r.ats_breakdown.qualification.note)}</div>
+                  <div class="bg-white dark:bg-[#0b1326] rounded-lg px-2 py-1.5 border border-blue-100 dark:border-blue-800/60">
+                    <div class="flex justify-between font-semibold text-black/85 dark:text-white"><span>Qualification</span><span>${escHtml(r.ats_breakdown.qualification.score)}%</span></div>
+                    <div class="text-[10px] text-blue-900/55 truncate dark:text-blue-300/80" title="${escHtml(r.ats_breakdown.qualification.note)}">${escHtml(r.ats_breakdown.qualification.note)}</div>
                   </div>
                 </div>
 
                 ${(r.ats_breakdown.key_strengths && r.ats_breakdown.key_strengths.length > 0) ? `
-                  <div class="text-[11px] text-emerald-700 dark:text-emerald-400 leading-snug">
+                  <div class="text-[11px] text-blue-700 dark:text-blue-400 leading-snug">
                     <strong>Strengths:</strong> ${escHtml(r.ats_breakdown.key_strengths.join(', '))}
                   </div>
                 ` : ''}
 
                 ${(r.ats_breakdown.missing_mandatory_skills && r.ats_breakdown.missing_mandatory_skills.length > 0) ? `
-                  <div class="text-[11px] text-rose-600 dark:text-rose-400 leading-snug">
+                  <div class="text-[11px] text-black dark:text-blue-200 leading-snug">
                     <strong>Missing required:</strong> ${escHtml(r.ats_breakdown.missing_mandatory_skills.join(', '))}
                   </div>
                 ` : ''}
 
                 ${(r.ats_breakdown.gap_areas && r.ats_breakdown.gap_areas.length > 0) ? `
-                  <div class="text-[11px] text-amber-700 dark:text-amber-400 leading-snug">
+                  <div class="text-[11px] text-black/80 dark:text-blue-300 leading-snug">
                     <strong>Gaps:</strong> ${escHtml(r.ats_breakdown.gap_areas.join(' · '))}
                   </div>
                 ` : ''}
 
                 ${r.ats_breakdown.insufficient_data_warning ? `
-                  <div class="text-[10px] bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 rounded-lg px-2 py-1">
+                  <div class="text-[10px] bg-white dark:bg-black text-black dark:text-white border border-black/25 dark:border-blue-700 rounded-lg px-2 py-1">
                     ⚠️ ${escHtml(r.ats_breakdown.insufficient_data_warning)}
                   </div>
                 ` : ''}
 
-                <p class="text-[10px] text-slate-400 leading-snug">
+                <p class="text-[10px] text-blue-900/55 leading-snug dark:text-blue-300/80">
                   Estimated compatibility based on your resume vs. this posting — not an official employer ATS score.
                 </p>
               </div>
             ` : ''}
 
             <!-- Single Platform Application Link & Tracking Actions -->
-            <div class="pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-2">
+            <div class="pt-3 border-t border-blue-100 dark:border-blue-900/70 space-y-2">
               <div class="flex items-center justify-between gap-2 text-[11px]">
-                <span class="font-mono text-slate-400">Status:</span>
+                <span class="font-mono text-blue-900/55 dark:text-blue-300/80">Status:</span>
                 <span class="px-2 py-0.5 rounded-full font-mono font-semibold border ${statusColor}">${escHtml(cardStatus)}</span>
               </div>
               ${otherPortals.length > 0 ? `
-                <div class="text-[11px] text-slate-400 font-mono">
+                <div class="text-[11px] text-blue-900/55 font-mono dark:text-blue-300/80">
                   Also listed on: ${escHtml(otherPortals.join(', '))}
                 </div>
               ` : ''}
 
               <div class="grid grid-cols-2 gap-2">
-                <button data-cid="${safeCardId}" onclick="verifyAndStartApply(this.dataset.cid)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-center gap-1 transition">
+                <button data-cid="${safeCardId}" onclick="verifyAndStartApply(this.dataset.cid)" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-center gap-1 transition">
                   <span>Assisted Apply</span>
                 </button>
-                <button data-cid="${safeCardId}" onclick="verifyAndOpenJob(this.dataset.cid)" class="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-xs py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-between transition">
+                <button data-cid="${safeCardId}" onclick="verifyAndOpenJob(this.dataset.cid)" class="bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/70 text-white dark:text-black font-semibold text-xs py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-between transition">
                   <span class="truncate">Open ${escHtml(jobSource)}</span>
                   <span class="font-mono">↗</span>
                 </button>
               </div>
 
               <div class="grid grid-cols-2 gap-2">
-                <button data-cid="${safeCardId}" onclick="toggleCardApplied(this.dataset.cid)" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold border transition ${isApplied ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700' : 'bg-white dark:bg-zinc-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-zinc-700 hover:bg-slate-50'}">
+                <button data-cid="${safeCardId}" onclick="toggleCardApplied(this.dataset.cid)" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold border transition ${isApplied ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border-blue-400 dark:border-blue-600' : 'bg-white dark:bg-[#0b1326] text-black/75 dark:text-blue-100 border-blue-200 dark:border-blue-800/80 hover:bg-blue-50'}">
                   ${isApplied ? '✓ Applied' : 'Mark Applied'}
                 </button>
-                <button data-cid="${safeCardId}" onclick="toggleCardSaved(this.dataset.cid)" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold border transition ${isSaved ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700' : 'bg-white dark:bg-zinc-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-zinc-700 hover:bg-slate-50'}">
+                <button data-cid="${safeCardId}" onclick="toggleCardSaved(this.dataset.cid)" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold border transition ${isSaved ? 'bg-white dark:bg-black text-black dark:text-white border-black dark:border-blue-600' : 'bg-white dark:bg-[#0b1326] text-black/75 dark:text-blue-100 border-blue-200 dark:border-blue-800/80 hover:bg-blue-50'}">
                   ${isSaved ? '★ Saved' : '☆ Save'}
                 </button>
               </div>
 
-              <button data-cid="${safeCardId}" onclick="openPitchModal(this.dataset.cid)" class="w-full py-1.5 text-center text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium hover:bg-slate-50 dark:hover:bg-zinc-800 rounded-lg transition flex items-center justify-center gap-1">
+              <button data-cid="${safeCardId}" onclick="openPitchModal(this.dataset.cid)" class="w-full py-1.5 text-center text-xs text-black/75 dark:text-blue-200/75 hover:text-blue-700 dark:hover:text-white font-medium hover:bg-blue-50 dark:hover:bg-blue-950 rounded-lg transition flex items-center justify-center gap-1">
                 View Application Summary &amp; Screening Notes &rarr;
               </button>
             </div>
@@ -2993,11 +3006,11 @@
       progressText.innerText = '10%';
       statusText.innerText = customUrl ? `Dispatching Playwright to ${customUrl}...` : 'Initializing Playwright automated browser...';
       consoleLog.innerHTML = `
-        <div class="text-slate-400">[*] Candidate Vault: ${escHtml(candidateProfile.name)} (${escHtml(candidateProfile.email)})</div>
-        <div class="text-slate-400">[*] Mode: ${isVisible ? 'Visible Desktop Window' : 'Background Headless with Proof Screenshot'}</div>
-        <div class="text-slate-400">[*] Auto-Submit: ${isAutoSubmit ? 'Yes (Submit Form)' : 'No (Fill, Attach Resume, & Capture Proof)'}</div>
-        <div class="text-slate-400">[*] Target Resume: ${escHtml(candidateProfile.resumes[customResume] || candidateProfile.resumes.support)}</div>
-        <div class="text-slate-400">[*] Persistent Session Profile: Active (.browser_profile)</div>
+        <div class="text-blue-200/80">[*] Candidate Vault: ${escHtml(candidateProfile.name)} (${escHtml(candidateProfile.email)})</div>
+        <div class="text-blue-200/80">[*] Mode: ${isVisible ? 'Visible Desktop Window' : 'Background Headless with Proof Screenshot'}</div>
+        <div class="text-blue-200/80">[*] Auto-Submit: ${isAutoSubmit ? 'Yes (Submit Form)' : 'No (Fill, Attach Resume, & Capture Proof)'}</div>
+        <div class="text-blue-200/80">[*] Target Resume: ${escHtml(candidateProfile.resumes[customResume] || candidateProfile.resumes.support)}</div>
+        <div class="text-blue-200/80">[*] Persistent Session Profile: Active (.browser_profile)</div>
       `;
 
       let newlyApplied = [];
@@ -3005,7 +3018,7 @@
       try {
         if (!HAS_LOCAL_BACKEND) throw new Error('Static hosting mode');
         const logLine = document.createElement('div');
-        logLine.className = 'text-indigo-400 font-mono text-[11px]';
+        logLine.className = 'text-blue-400 font-mono text-[11px]';
         logLine.innerText = customUrl 
           ? `[>] Navigating Multi-Step Playwright Engine to: ${customUrl}...`
           : `[>] Launching Playwright browser worker with saved session cookies...`;
@@ -3036,7 +3049,7 @@
       } catch (e) {
         console.log("Static hosting / backend offline:", e);
         const staticLine = document.createElement('div');
-        staticLine.className = 'text-amber-400 font-mono text-[11px]';
+        staticLine.className = 'text-blue-300 font-mono text-[11px]';
         staticLine.innerText = '[!] Static Hosting Mode: Local Playwright server (server.py) not detected. Opening/logging direct ATS link(s) with Universal AutoFill ready.';
         consoleLog.appendChild(staticLine);
 
@@ -3073,7 +3086,7 @@
       // Append logs for each role
       newlyApplied.forEach(item => {
         const logLine = document.createElement('div');
-        logLine.className = item.proof_url ? 'text-emerald-400 font-mono text-[11px]' : 'text-slate-300 font-mono text-[11px]';
+        logLine.className = item.proof_url ? 'text-blue-400 font-mono text-[11px]' : 'text-blue-100 font-mono text-[11px]';
         logLine.innerText = `[✓] ${item.role} @ ${item.company} • ${item.status} • Attached: ${item.resume_attached}`;
         consoleLog.appendChild(logLine);
       });
@@ -3082,33 +3095,33 @@
       // Render Receipts with Real Screenshots
       receiptsContainer.classList.remove('hidden');
       receiptsList.innerHTML = newlyApplied.map(rec => `
-        <div class="bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl p-4 space-y-3 text-xs">
+        <div class="bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-900/70 rounded-xl p-4 space-y-3 text-xs">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <div class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+              <div class="font-bold text-sm text-black dark:text-white flex items-center gap-1.5">
                 <span>${escHtml(rec.company)}</span>
-                <span class="text-slate-400">•</span>
-                <span class="font-normal text-slate-600 dark:text-slate-300">${escHtml(rec.role)}</span>
+                <span class="text-blue-900/55 dark:text-blue-300/80">•</span>
+                <span class="font-normal text-black/75 dark:text-blue-100">${escHtml(rec.role)}</span>
               </div>
-              <div class="text-[11px] text-slate-500 font-mono mt-0.5">
+              <div class="text-[11px] text-blue-950/65 font-mono mt-0.5 dark:text-blue-200/80">
                 Resume: <strong>${escHtml(rec.resume_attached)}</strong> • Method: ${escHtml(rec.method)}
               </div>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 self-start sm:self-auto">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-700 self-start sm:self-auto">
               ${escHtml(rec.status)}
             </span>
           </div>
 
           ${rec.proof_url ? `
-            <div class="pt-2 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-between">
-              <span class="text-[11px] font-mono text-slate-500">Full-Page Proof Screenshot:</span>
-              <button data-proof="${escHtml(rec.proof_url)}" data-title="${escHtml((rec.company || '') + ' - ' + (rec.role || ''))}" onclick="openProofModal(this.dataset.proof, this.dataset.title)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1.5">
+            <div class="pt-2 border-t border-blue-200 dark:border-blue-900/70 flex items-center justify-between">
+              <span class="text-[11px] font-mono text-blue-950/65 dark:text-blue-200/80">Full-Page Proof Screenshot:</span>
+              <button data-proof="${escHtml(rec.proof_url)}" data-title="${escHtml((rec.company || '') + ' - ' + (rec.role || ''))}" onclick="openProofModal(this.dataset.proof, this.dataset.title)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition flex items-center gap-1.5">
                 <span>🔍</span>
                 <span>View Full Proof Screenshot</span>
               </button>
             </div>
           ` : `
-            <div class="pt-1 text-[11px] text-slate-500 font-mono">
+            <div class="pt-1 text-[11px] text-blue-950/65 font-mono dark:text-blue-200/80">
               Use <strong>⚡ Universal RJ AutoFill</strong> when opening any job board to fill in 1 millisecond.
             </div>
           `}
@@ -3179,7 +3192,7 @@
 
       if (applicationHistory.length === 0) {
         container.innerHTML = `
-          <div class="py-12 text-center text-slate-400 bg-slate-50 dark:bg-zinc-900 rounded-xl">
+          <div class="py-12 text-center text-blue-900/55 bg-blue-50/60 dark:bg-black rounded-xl dark:text-blue-300/80">
             No applications submitted yet. Click 'Run Playwright Bot' or 'Universal AutoFill'!
           </div>
         `;
@@ -3187,32 +3200,32 @@
       }
 
       container.innerHTML = applicationHistory.map(item => `
-        <div class="bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div class="bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div class="space-y-1">
             <div class="flex items-center gap-2">
-              <span class="font-bold text-sm text-slate-900 dark:text-white">${escHtml(item.company)}</span>
-              <span class="text-slate-400">•</span>
-              <span class="font-semibold text-slate-700 dark:text-slate-300">${escHtml(item.role)}</span>
-              ${item.category ? `<span class="text-[10px] bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded font-mono">${escHtml(item.category)}</span>` : ''}
+              <span class="font-bold text-sm text-black dark:text-white">${escHtml(item.company)}</span>
+              <span class="text-blue-900/55 dark:text-blue-300/80">•</span>
+              <span class="font-semibold text-black/85 dark:text-blue-100">${escHtml(item.role)}</span>
+              ${item.category ? `<span class="text-[10px] bg-blue-100 dark:bg-[#0b1326] text-black/75 dark:text-blue-200/75 px-2 py-0.5 rounded font-mono">${escHtml(item.category)}</span>` : ''}
             </div>
-            <div class="text-[11px] text-slate-500 font-mono flex flex-wrap items-center gap-3">
+            <div class="text-[11px] text-blue-950/65 font-mono flex flex-wrap items-center gap-3 dark:text-blue-200/80">
               <span>Time: <strong>${escHtml(item.applied_at)}</strong></span>
-              <span>Resume: <strong class="text-slate-700 dark:text-slate-300">${escHtml(item.resume_attached)}</strong></span>
+              <span>Resume: <strong class="text-black/85 dark:text-blue-100">${escHtml(item.resume_attached)}</strong></span>
               <span>Method: ${escHtml(item.method || 'Playwright')}</span>
             </div>
-            <div class="text-[11px] text-indigo-600 dark:text-indigo-400 font-mono">
+            <div class="text-[11px] text-blue-600 dark:text-blue-400 font-mono">
               Confirmation: ${escHtml(item.confirmation || item.id)}
             </div>
           </div>
 
           <div class="shrink-0 flex items-center gap-2">
             ${item.proof_url ? `
-              <button data-proof="${escHtml(item.proof_url)}" data-title="${escHtml((item.company || '') + ' - ' + (item.role || ''))}" onclick="openProofModal(this.dataset.proof, this.dataset.title)" class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-mono text-[11px] hover:bg-indigo-100 transition">
+              <button data-proof="${escHtml(item.proof_url)}" data-title="${escHtml((item.company || '') + ' - ' + (item.role || ''))}" onclick="openProofModal(this.dataset.proof, this.dataset.title)" class="px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700 font-mono text-[11px] hover:bg-blue-100 transition">
                 🔍 View Screenshot
               </button>
             ` : ''}
-            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono font-bold bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border border-blue-400 dark:border-blue-700">
+              <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
               ${escHtml(item.status || 'Submitted')}
             </span>
           </div>
@@ -3341,12 +3354,12 @@
         const engineLabel = run.draft_engine === 'gemini'
           ? 'Drafted via Google Gemini'
           : (run.draft_engine === 'chatgpt' ? 'Drafted via ChatGPT' : 'Drafted semantically from your Resume');
-        qFields.innerHTML = `<div class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">${escHtml(engineLabel)} — review &amp; edit before continuing:</div>` + run.pending_questions.map(q => {
+        qFields.innerHTML = `<div class="text-[11px] font-mono text-blue-600 dark:text-blue-400">${escHtml(engineLabel)} — review &amp; edit before continuing:</div>` + run.pending_questions.map(q => {
           const val = (run.custom_answers && run.custom_answers[q.key]) || (run.draft_answers && run.draft_answers[q.key]) || '';
           return `
             <div>
-              <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">${escHtml(q.label)}</label>
-              <textarea rows="3" data-qkey="${escHtml(q.key)}" class="agent-q-input w-full bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 rounded-lg px-3 py-2 text-xs">${escHtml(val)}</textarea>
+              <label class="block text-xs font-medium text-black/85 dark:text-blue-100 mb-1">${escHtml(q.label)}</label>
+              <textarea rows="3" data-qkey="${escHtml(q.key)}" class="agent-q-input w-full bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-lg px-3 py-2 text-xs">${escHtml(val)}</textarea>
             </div>
           `;
         }).join('');
