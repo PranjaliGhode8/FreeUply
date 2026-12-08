@@ -14,6 +14,7 @@
   const clickedActions = new Set();
   const filledListboxes = new WeakSet();
   const draftedQuestions = new WeakSet();
+  let lastDraftMeta = { engine: "local_grounded", smartPrompt: "", questions: [] };
 
   function isVisible(el) {
     if (!el) return false;
@@ -31,10 +32,10 @@
     return rect.width <= 2 || rect.height <= 2;
   }
 
-  function setNativeValue(el, val) {
+  function setNativeValue(el, val, overwrite = false) {
     if (!el || val === undefined || val === null || val === "") return false;
     if (el.type === "password" || el.type === "hidden" || el.disabled || el.readOnly) return false;
-    if (el.value && el.value.trim() !== "") return false;
+    if (!overwrite && el.value && el.value.trim() !== "") return false;
 
     const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
     const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
@@ -110,32 +111,42 @@
     return `With ${exp} as a ${role}${co}, my background in ${skills} prepares me to deliver reliable solutions and collaborate closely with the team.`;
   }
 
-  async function draftOpenEndedTextareas(profile) {
+  function collectVisibleQuestions(includeFilled = false) {
     const textareas = Array.from(document.querySelectorAll("textarea"));
-    const pending = [];
+    const list = [];
     textareas.forEach((el, idx) => {
       if (!isVisible(el) || isHoneypot(el) || el.closest("#freeuply-ext-pill")) return;
-      if (el.disabled || el.readOnly || (el.value && el.value.trim() !== "")) return;
-      if (draftedQuestions.has(el)) return;
+      if (el.disabled || el.readOnly) return;
+      if (!includeFilled && el.value && el.value.trim() !== "") return;
+      if (!includeFilled && draftedQuestions.has(el)) return;
       const lowerLbl = getFieldLabel(el);
       if (lowerLbl.includes("search") || lowerLbl.includes("filter") || lowerLbl.includes("captcha")) return;
       const prompt = getQuestionPrompt(el);
       if (!prompt || prompt.length < 4) return;
-      draftedQuestions.add(el);
-      pending.push({
+      list.push({
         el,
         key: el.name || el.id || `ext_q_${idx}`,
         label: prompt
       });
     });
+    return list;
+  }
 
+  async function draftOpenEndedTextareas(profile, options = {}) {
+    const force = Boolean(options && options.force);
+    const extraInstruction = (options && options.extraInstruction) || "";
+    const pending = collectVisibleQuestions(force);
     if (pending.length === 0) return 0;
+
+    pending.forEach((p) => draftedQuestions.add(p.el));
 
     const companyName = (document.querySelector('meta[property="og:site_name"]')?.content || document.title.split(/[|\-–]/)[0] || location.hostname).trim();
     const roleTitle = (document.querySelector("h1, h2")?.innerText || document.title || "Target Role").trim().slice(0, 140);
     const jdSnippet = (document.body.innerText || "").replace(/\s+/g, " ").trim().slice(0, 1200);
 
     let serverAnswers = {};
+    let usedEngine = "local_grounded";
+    let smartPrompt = "";
     try {
       const resp = await new Promise((resolve) => {
         chrome.runtime.sendMessage(
@@ -145,6 +156,8 @@
               company: companyName,
               role: roleTitle,
               jd_snippet: jdSnippet,
+              preferred_engine: (profile && profile.aiProvider) || "auto",
+              extra_instruction: extraInstruction,
               questions: pending.slice(0, 8).map((p) => ({ key: p.key, label: p.label }))
             }
           },
@@ -153,14 +166,22 @@
       });
       if (resp && resp.ok && resp.answers) {
         serverAnswers = resp.answers;
+        usedEngine = resp.engine || "local_grounded";
+        smartPrompt = resp.smart_prompt || "";
       }
     } catch (_) {}
+
+    if (!smartPrompt) {
+      const qLines = pending.slice(0, 8).map((p) => `- ${p.label}`).join("\n");
+      smartPrompt = `Help me answer these application questions naturally in first person for ${roleTitle} at ${companyName}:\n${qLines}\n\nMy summary: ${(profile && profile.coverNote) || ""}` + (extraInstruction ? `\nExtra guidance: ${extraInstruction}` : "");
+    }
+    lastDraftMeta = { engine: usedEngine, smartPrompt, questions: pending.slice(0, 8) };
 
     let drafted = 0;
     pending.slice(0, 8).forEach((p) => {
       const ans = (serverAnswers[p.key] && String(serverAnswers[p.key]).trim())
         || buildOfflineGroundedAnswer(p.label, profile);
-      if (setNativeValue(p.el, ans)) drafted++;
+      if (setNativeValue(p.el, ans, force)) drafted++;
     });
     return drafted;
   }
@@ -545,17 +566,76 @@
         "border-radius:12px",
         "box-shadow:0 10px 25px rgba(0,0,0,0.25)",
         "display:flex",
-        "align-items:center",
-        "gap:10px",
+        "flex-direction:column",
+        "gap:8px",
+        "max-width:340px",
         "border:1px solid rgba(255,255,255,0.14)"
       ].join(";");
       badge.innerHTML = `
-        <span id="freeuply-ext-status"></span>
-        <button id="freeuply-ext-btn" style="background:#fff;color:#0f172a;border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">
-          Auto-Fill Step
-        </button>
+        <div style="display:flex;align-items:center;gap:8px;justify-content:space-between;">
+          <span id="freeuply-ext-status"></span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button id="freeuply-smart-toggle" type="button" style="background:#312e81;color:#e0e7ff;border:1px solid #6366f1;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">
+              ✨ Smart AI
+            </button>
+            <button id="freeuply-ext-btn" type="button" style="background:#fff;color:#0f172a;border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">
+              Auto-Fill
+            </button>
+          </div>
+        </div>
+        <div id="freeuply-smart-panel" style="display:none;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.12);font-weight:400;">
+          <div id="freeuply-smart-engine" style="font-size:10px;color:#a5b4fc;">Engine: Auto (Gemini / ChatGPT / Resume)</div>
+          <input id="freeuply-smart-hint" type="text" placeholder="Smart hint (e.g. highlight API & SLA metrics)..." style="width:100%;box-sizing:border-box;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:7px;padding:5px 8px;font-size:11px;">
+          <div style="display:flex;gap:6px;">
+            <button id="freeuply-smart-redraft" type="button" style="flex:1;background:#4f46e5;color:#fff;border:none;border-radius:7px;padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer;">
+              Re-Draft Questions
+            </button>
+            <button id="freeuply-web-gemini" type="button" style="background:#1e293b;color:#cbd5e1;border:1px solid #475569;border-radius:7px;padding:5px 7px;font-size:10px;cursor:pointer;" title="Copy grounded prompt and open Gemini Web">
+              Gemini ↗
+            </button>
+            <button id="freeuply-web-chatgpt" type="button" style="background:#1e293b;color:#cbd5e1;border:1px solid #475569;border-radius:7px;padding:5px 7px;font-size:10px;cursor:pointer;" title="Copy grounded prompt and open ChatGPT Web">
+              GPT ↗
+            </button>
+          </div>
+        </div>
       `;
       document.body.appendChild(badge);
+      badge.querySelector("#freeuply-smart-toggle").onclick = () => {
+        const panel = badge.querySelector("#freeuply-smart-panel");
+        const eng = badge.querySelector("#freeuply-smart-engine");
+        const isOpen = panel.style.display === "flex";
+        panel.style.display = isOpen ? "none" : "flex";
+        if (eng) {
+          const engName = lastDraftMeta.engine === "gemini" ? "Google Gemini" : (lastDraftMeta.engine === "chatgpt" ? "OpenAI ChatGPT" : "Semantic Resume");
+          const qCount = collectVisibleQuestions(true).length;
+          eng.innerText = `Engine: ${engName} · ${qCount} question(s) detected`;
+        }
+      };
+      badge.querySelector("#freeuply-smart-redraft").onclick = async () => {
+        if (!cachedData || !cachedData.freeuplyProfile) {
+          showFloatingBadge("FreeUply: Sync profile in extension first");
+          return;
+        }
+        const hint = badge.querySelector("#freeuply-smart-hint")?.value?.trim() || "";
+        const updated = await draftOpenEndedTextareas(cachedData.freeuplyProfile, { force: true, extraInstruction: hint });
+        const engEl = badge.querySelector("#freeuply-smart-engine");
+        const engName = lastDraftMeta.engine === "gemini" ? "Google Gemini" : (lastDraftMeta.engine === "chatgpt" ? "OpenAI ChatGPT" : "Semantic Resume");
+        if (engEl) engEl.innerText = `Updated ${updated} answer(s) via ${engName}`;
+        showFloatingBadge(`FreeUply: Re-drafted ${updated} (${engName})`);
+      };
+      const openWebHelper = async (targetUrl, name) => {
+        const qs = collectVisibleQuestions(true).map((q) => `- ${q.label}`).join("\n");
+        const hint = badge.querySelector("#freeuply-smart-hint")?.value?.trim() || "";
+        const companyName = (document.querySelector('meta[property="og:site_name"]')?.content || document.title.split(/[|\-–]/)[0] || location.hostname).trim();
+        const roleTitle = (document.querySelector("h1, h2")?.innerText || document.title || "Target Role").trim();
+        const prompt = lastDraftMeta.smartPrompt || `Help me answer these application questions naturally in first person for ${roleTitle} at ${companyName}:\n${qs}\n\nSummary: ${(cachedData?.freeuplyProfile?.coverNote) || ""}` + (hint ? `\nFocus: ${hint}` : "");
+        try { await navigator.clipboard.writeText(prompt); } catch (_) {}
+        const engEl = badge.querySelector("#freeuply-smart-engine");
+        if (engEl) engEl.innerText = `Prompt copied — paste into ${name}, then paste answers in form`;
+        window.open(targetUrl, "_blank", "noopener,noreferrer");
+      };
+      badge.querySelector("#freeuply-web-gemini").onclick = () => openWebHelper("https://gemini.google.com/app", "Gemini");
+      badge.querySelector("#freeuply-web-chatgpt").onclick = () => openWebHelper("https://chatgpt.com/", "ChatGPT");
       badge.querySelector("#freeuply-ext-btn").onclick = async () => {
         if (!cachedData || !cachedData.freeuplyProfile) {
           chrome.runtime.sendMessage({ type: "FREEUPLY_PULL_LOCAL_PROFILE" }, async (resp) => {

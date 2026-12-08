@@ -12,6 +12,9 @@ function renderPopupData(data) {
     document.getElementById("p-name").value = data.freeuplyProfile.name || "";
     document.getElementById("p-email").value = data.freeuplyProfile.email || "";
     document.getElementById("p-phone").value = data.freeuplyProfile.phone || "";
+    if (document.getElementById("p-ai-provider")) {
+      document.getElementById("p-ai-provider").value = data.freeuplyProfile.aiProvider || "auto";
+    }
   } else {
     syncState.innerText = "Enter details below or pull from FreeUply";
   }
@@ -68,7 +71,8 @@ document.getElementById("save-profile").addEventListener("click", () => {
       ...(data.freeuplyProfile || {}),
       name: document.getElementById("p-name").value.trim(),
       email: document.getElementById("p-email").value.trim(),
-      phone: document.getElementById("p-phone").value.trim()
+      phone: document.getElementById("p-phone").value.trim(),
+      aiProvider: document.getElementById("p-ai-provider") ? document.getElementById("p-ai-provider").value : "auto"
     };
     chrome.storage.local.set({ freeuplyProfile: updated }, () => {
       document.getElementById("sync-state").innerText = "Synced and ready";

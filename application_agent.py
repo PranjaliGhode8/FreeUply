@@ -768,6 +768,7 @@ def run_application_agent(url, company, role, profile, target_resume="support", 
                         )
                         run["draft_answers"] = drafted.get("answers", {})
                         run["draft_engine"] = drafted.get("engine", "local_grounded")
+                        run["draft_smart_prompt"] = drafted.get("smart_prompt", "")
                     except Exception:
                         run["draft_answers"] = {}
                         run["draft_engine"] = "none"

@@ -868,7 +868,29 @@ class RequestHandler(SimpleHTTPRequestHandler):
                     questions=payload.get("questions", []),
                     resume_text=payload.get("resume_text", "") or profile.get("resume_text", ""),
                     profile=profile,
+                    preferred_engine=payload.get("preferred_engine"),
+                    extra_instruction=payload.get("extra_instruction", ""),
                 )
+                res["ok"] = True
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(json.dumps(res).encode('utf-8'))
+                return
+            except Exception as e:
+                self.send_error(400, str(e))
+                return
+
+        elif self.path == '/api/ai/test':
+            try:
+                payload = json.loads(post_data.decode('utf-8')) if post_data else {}
+                profile = db_load_profile()
+                provider = (payload.get("provider") or "gemini").strip().lower()
+                api_key = (payload.get("api_key") or "").strip()
+                if not api_key:
+                    api_key = profile.get("gemini_api_key", "") if provider == "gemini" else profile.get("openai_api_key", "")
+                res = question_assistant.test_ai_connection(provider, api_key)
                 self.send_response(200)
                 self.send_header('Content-Type', 'application/json')
                 self.send_header('Access-Control-Allow-Origin', '*')

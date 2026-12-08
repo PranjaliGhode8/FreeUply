@@ -82,6 +82,12 @@
     <input type="text" id="p-name" placeholder="Full Name">
     <input type="email" id="p-email" placeholder="Email Address">
     <input type="text" id="p-phone" placeholder="Phone Number">
+    <select id="p-ai-provider" style="width:100%;box-sizing:border-box;padding:7px 9px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;background:#fff;">
+      <option value="auto">AI Drafting: Auto (Gemini -> ChatGPT -> Resume)</option>
+      <option value="gemini">AI Drafting: Prefer Google Gemini</option>
+      <option value="chatgpt">AI Drafting: Prefer OpenAI ChatGPT</option>
+      <option value="local">AI Drafting: Offline Semantic Resume</option>
+    </select>
     <div class="muted" id="resume-info" style="margin-top:4px;">Resume: Not attached yet</div>
     <input type="file" id="p-resume" accept=".pdf,.doc,.docx">
     <button class="secondary" id="save-profile">Save &amp; Sync Profile</button>

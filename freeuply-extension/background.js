@@ -21,7 +21,8 @@ function normalizeProfile(raw) {
     expectedCtc: raw.expected_ctc || raw.expectedCtc || "",
     experience: raw.experience || "",
     linkedin: raw.linkedin_url || raw.linkedin || "",
-    github: raw.github_url || raw.github || ""
+    github: raw.github_url || raw.github || "",
+    aiProvider: raw.ai_provider || raw.aiProvider || "auto"
   };
 }
 
@@ -70,7 +71,12 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
           });
           if (!res.ok) continue;
           const data = await res.json();
-          sendResponse({ ok: true, answers: data.answers || {}, engine: data.engine || "local_grounded" });
+          sendResponse({
+            ok: true,
+            answers: data.answers || {},
+            engine: data.engine || "local_grounded",
+            smart_prompt: data.smart_prompt || ""
+          });
           return;
         } catch (_) {}
       }
