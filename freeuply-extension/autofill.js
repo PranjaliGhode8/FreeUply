@@ -16,7 +16,9 @@
   function isVisible(el) {
     if (!el) return false;
     const style = window.getComputedStyle(el);
-    return style.display !== "none" && style.visibility !== "hidden" && el.offsetParent !== null;
+    if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") return false;
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
   }
 
   function isHoneypot(el) {
@@ -220,7 +222,14 @@
       return "Paused: Fix required field / dropdown";
     }
 
-    // 1. Job Description page -> click "Apply" (once per URL)
+    // 1. Workday Apply Modal -> click "Autofill with Resume" FIRST (before background Apply button)
+    const autofillBtn = document.querySelector('[data-automation-id="autofillWithResume"], a[href*="/apply/autofillWithResume"]') ||
+      Array.from(document.querySelectorAll("a, button")).find((el) => isVisible(el) && /^autofill with resume$/i.test((el.innerText || "").trim()));
+    if (autofillBtn && isVisible(autofillBtn)) {
+      if (clickOnceForStep("wd_autofill", () => autofillBtn.click())) return "Selected Autofill with Resume";
+    }
+
+    // 2. Job Description page -> click "Apply" (once per URL)
     const applySelectors = [
       '[data-automation-id="adventureButton"]',
       'a[data-automation-id="applyButton"]',
@@ -234,7 +243,7 @@
       const btn = document.querySelector(sel);
       if (btn && isVisible(btn) && /\bapply\b/i.test(btn.innerText || btn.getAttribute("aria-label") || "apply")) {
         if (clickOnceForStep("apply_btn", () => btn.click())) return "Clicked Apply";
-        return null;
+        break;
       }
     }
     const genericApplyBtn = Array.from(document.querySelectorAll("a, button")).find((el) => {
@@ -244,14 +253,6 @@
     });
     if (genericApplyBtn) {
       if (clickOnceForStep("apply_generic", () => genericApplyBtn.click())) return "Clicked Apply";
-      return null;
-    }
-
-    // 2. Workday Apply Modal -> click "Autofill with Resume"
-    const autofillBtn = document.querySelector('[data-automation-id="autofillWithResume"], a[href*="/apply/autofillWithResume"]');
-    if (autofillBtn && isVisible(autofillBtn)) {
-      if (clickOnceForStep("wd_autofill", () => autofillBtn.click())) return "Selected Autofill with Resume";
-      return null;
     }
 
     // 3. Stop if CAPTCHA or Login/Password gate is present
@@ -426,23 +427,32 @@
     }
   }
 
-  function scheduleFill() {
+  function scheduleFill(delay = 900) {
     if (isRunning || !autoFillEnabled || !cachedData || !cachedData.freeuplyProfile) return;
+    const sinceAction = Date.now() - lastActionAt;
+    const effectiveDelay = sinceAction < 2100 ? Math.max(delay, 2150 - sinceAction) : delay;
     clearTimeout(fillTimer);
     fillTimer = setTimeout(() => {
       if (isRunning) return;
       isRunning = true;
+      let nextDelay = 0;
       try {
         const res = runAutoFill(cachedData.freeuplyProfile, cachedData.freeuplyResume, true);
         const parts = [];
         if (res.filled > 0) parts.push(`Filled ${res.filled}`);
         if (res.attached > 0) parts.push("Attached resume");
-        if (res.action) parts.push(res.action);
+        if (res.action) {
+          parts.push(res.action);
+          if (res.action === "Clicked Apply" || res.action === "Selected Autofill with Resume" || res.action === "Advancing to next step...") {
+            nextDelay = 2200;
+          }
+        }
         showFloatingBadge(parts.length > 0 ? `FreeUply: ${parts.join(" · ")}` : "FreeUply Ready");
       } finally {
         isRunning = false;
+        if (nextDelay > 0) scheduleFill(nextDelay);
       }
-    }, 900);
+    }, effectiveDelay);
   }
 
   chrome.storage.local.get(
