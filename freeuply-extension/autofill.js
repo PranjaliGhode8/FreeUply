@@ -13,6 +13,7 @@
   let lastStatusText = "";
   const clickedActions = new Set();
   const filledListboxes = new WeakSet();
+  const draftedQuestions = new WeakSet();
 
   function isVisible(el) {
     if (!el) return false;
@@ -70,6 +71,98 @@
       if (lbl) parts.push(lbl.innerText || "");
     }
     return parts.join(" ").toLowerCase();
+  }
+
+  function getQuestionPrompt(el) {
+    if (el.id) {
+      try {
+        const lbl = document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
+        if (lbl && lbl.innerText.trim()) return lbl.innerText.trim().slice(0, 320);
+      } catch (_) {}
+    }
+    const parentLabel = el.closest("label");
+    if (parentLabel && parentLabel.innerText.trim()) return parentLabel.innerText.trim().slice(0, 320);
+    const wrapper = el.closest("[data-automation-id], .field, .form-group, .application-question, li, div");
+    if (wrapper) {
+      const lbl = wrapper.querySelector("label, legend, h3, h4, p, span");
+      if (lbl && lbl.innerText.trim().length > 4) return lbl.innerText.trim().slice(0, 320);
+    }
+    return (el.getAttribute("aria-label") || el.getAttribute("placeholder") || el.getAttribute("name") || "").trim().slice(0, 320);
+  }
+
+  function buildOfflineGroundedAnswer(prompt, profile) {
+    const q = String(prompt || "").toLowerCase();
+    const role = profile.currentRole || "Software & Support Engineer";
+    const co = profile.currentCompany ? ` at ${profile.currentCompany}` : "";
+    const exp = profile.experience ? `${profile.experience} years of experience` : "hands-on experience";
+    const skills = profile.skills || "technical troubleshooting, APIs, customer support, and cross-functional delivery";
+    const companyName = (document.querySelector('meta[property="og:site_name"]')?.content || document.title.split(/[|\-–]/)[0] || "your team").trim();
+
+    if (q.includes("why ") || q.includes("interest") || q.includes("motivat")) {
+      return `I am excited about ${companyName} because of its strong focus on craft, fast iteration, and reliable user-facing engineering. With ${exp} as a ${role}${co} working across ${skills}, I can contribute immediately to product quality and customer outcomes.`;
+    }
+    if (q.includes("cross-functional") || q.includes("collaborat") || q.includes("stakeholder")) {
+      return `In my work as a ${role}${co}, I regularly partner across engineering, product, and customer teams to reproduce user issues, prioritize fixes, and align release timelines using clear documentation and shared triage workflows (${skills}).`;
+    }
+    if (q.includes("api") || q.includes("troubleshoot") || q.includes("integrat") || q.includes("debug") || q.includes("technical")) {
+      return `I bring ${exp} troubleshooting technical issues end-to-end—inspecting API requests, logs, auth headers, webhook payloads, and integration configs to isolate root causes and document reproducible steps (${skills}).`;
+    }
+    return `With ${exp} as a ${role}${co}, my background in ${skills} prepares me to deliver reliable solutions and collaborate closely with the team.`;
+  }
+
+  async function draftOpenEndedTextareas(profile) {
+    const textareas = Array.from(document.querySelectorAll("textarea"));
+    const pending = [];
+    textareas.forEach((el, idx) => {
+      if (!isVisible(el) || isHoneypot(el) || el.closest("#freeuply-ext-pill")) return;
+      if (el.disabled || el.readOnly || (el.value && el.value.trim() !== "")) return;
+      if (draftedQuestions.has(el)) return;
+      const lowerLbl = getFieldLabel(el);
+      if (lowerLbl.includes("search") || lowerLbl.includes("filter") || lowerLbl.includes("captcha")) return;
+      const prompt = getQuestionPrompt(el);
+      if (!prompt || prompt.length < 4) return;
+      draftedQuestions.add(el);
+      pending.push({
+        el,
+        key: el.name || el.id || `ext_q_${idx}`,
+        label: prompt
+      });
+    });
+
+    if (pending.length === 0) return 0;
+
+    const companyName = (document.querySelector('meta[property="og:site_name"]')?.content || document.title.split(/[|\-–]/)[0] || location.hostname).trim();
+    const roleTitle = (document.querySelector("h1, h2")?.innerText || document.title || "Target Role").trim().slice(0, 140);
+    const jdSnippet = (document.body.innerText || "").replace(/\s+/g, " ").trim().slice(0, 1200);
+
+    let serverAnswers = {};
+    try {
+      const resp = await new Promise((resolve) => {
+        chrome.runtime.sendMessage(
+          {
+            type: "FREEUPLY_DRAFT_ANSWERS",
+            payload: {
+              company: companyName,
+              role: roleTitle,
+              jd_snippet: jdSnippet,
+              questions: pending.slice(0, 8).map((p) => ({ key: p.key, label: p.label }))
+            }
+          },
+          (res) => resolve(chrome.runtime.lastError ? null : res)
+        );
+      });
+      if (resp && resp.ok && resp.answers) {
+        serverAnswers = resp.answers;
+      }
+    } catch (_) {}
+
+    let drafted = 0;
+    pending.slice(0, 8).forEach((p) => {
+      const ans = (serverAnswers[p.key] && String(serverAnswers[p.key]).trim())
+        || buildOfflineGroundedAnswer(p.label, profile);
+      if (setNativeValue(p.el, ans)) drafted++;
+    });
+    return drafted;
   }
 
   function attachResumeToFileInputs(resumeObj) {
@@ -414,6 +507,7 @@
     filled += fillSelectElements(profile);
     filled += fillRadioGroups();
     filled += await fillWorkdayListboxes(profile);
+    filled += await draftOpenEndedTextareas(profile);
 
     document.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
       if (!isVisible(cb) || cb.checked || cb.closest("#freeuply-ext-pill")) return;

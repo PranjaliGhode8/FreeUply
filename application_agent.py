@@ -19,6 +19,7 @@ import sqlite3
 import time
 import urllib.parse
 import urllib.request
+import question_assistant
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_FILE = os.path.join(BASE_DIR, "jobs.db")
@@ -630,7 +631,7 @@ def _capture_proof(page, run_id):
     return f"/proofs/{filename}"
 
 
-def run_application_agent(url, company, role, profile, target_resume="support", custom_answers=None, approve_submit=False, existing_run_id=None):
+def run_application_agent(url, company, role, profile, target_resume="support", custom_answers=None, approve_submit=False, existing_run_id=None, resume_text=""):
     """
     Deterministic State-Machine Runner for a single job application.
     Never loops indefinitely, checks duplicates & job existence, pauses on missing
@@ -755,6 +756,21 @@ def run_application_agent(url, company, role, profile, target_resume="support", 
                     run["status"] = STATES["NEEDS_INFO"]
                     run["missing_fields"] = step_res["missing_required"]
                     run["pending_questions"] = step_res["pending_questions"]
+                    try:
+                        jd_ctx = (page.inner_text("body") or "")[:1200]
+                        drafted = question_assistant.generate_answers(
+                            company=company or "Employer",
+                            role=role or "Target Role",
+                            jd_snippet=jd_ctx,
+                            questions=step_res["pending_questions"],
+                            resume_text=resume_text or profile.get("resume_text", ""),
+                            profile=profile,
+                        )
+                        run["draft_answers"] = drafted.get("answers", {})
+                        run["draft_engine"] = drafted.get("engine", "local_grounded")
+                    except Exception:
+                        run["draft_answers"] = {}
+                        run["draft_engine"] = "none"
                     run["error_reason"] = f"Missing required information: {', '.join(step_res['missing_required'][:4])}"
                     run["proof_url"] = _capture_proof(page, run_id)
                     context.close()

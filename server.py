@@ -20,6 +20,7 @@ import sqlite3
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 import ats_fetcher
 import application_agent
+import question_assistant
 
 PORT = 5050
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -856,6 +857,28 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 self.send_error(400, str(e))
                 return
 
+        elif self.path == '/api/agent/draft-answers':
+            try:
+                payload = json.loads(post_data.decode('utf-8')) if post_data else {}
+                profile = db_load_profile()
+                res = question_assistant.generate_answers(
+                    company=payload.get("company", "Company"),
+                    role=payload.get("role", "Target Role"),
+                    jd_snippet=payload.get("jd_snippet", ""),
+                    questions=payload.get("questions", []),
+                    resume_text=payload.get("resume_text", "") or profile.get("resume_text", ""),
+                    profile=profile,
+                )
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(json.dumps(res).encode('utf-8'))
+                return
+            except Exception as e:
+                self.send_error(400, str(e))
+                return
+
         elif self.path == '/api/agent/start':
             try:
                 payload = json.loads(post_data.decode('utf-8')) if post_data else {}
@@ -865,6 +888,7 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 target_resume = payload.get("target_resume", "support")
                 custom_answers = payload.get("custom_answers", {})
                 profile = db_load_profile()
+                resume_text = payload.get("resume_text") or profile.get("resume_text", "")
                 run = application_agent.run_application_agent(
                     url=url,
                     company=company,
@@ -874,6 +898,7 @@ class RequestHandler(SimpleHTTPRequestHandler):
                     custom_answers=custom_answers,
                     approve_submit=False,
                     existing_run_id=payload.get("run_id"),
+                    resume_text=resume_text,
                 )
                 self.send_response(200)
                 self.send_header('Content-Type', 'application/json')
@@ -895,6 +920,7 @@ class RequestHandler(SimpleHTTPRequestHandler):
                     return
                 profile = db_load_profile()
                 merged_answers = {**(existing.get("custom_answers") or {}), **(payload.get("custom_answers") or {})}
+                resume_text = payload.get("resume_text") or profile.get("resume_text", "")
                 run = application_agent.run_application_agent(
                     url=existing["url"],
                     company=existing.get("company", "Employer"),
@@ -904,6 +930,7 @@ class RequestHandler(SimpleHTTPRequestHandler):
                     custom_answers=merged_answers,
                     approve_submit=True,
                     existing_run_id=run_id,
+                    resume_text=resume_text,
                 )
                 if run.get("status") == application_agent.STATES["APPLIED"]:
                     db_save_application({
@@ -978,6 +1005,14 @@ class RequestHandler(SimpleHTTPRequestHandler):
 
             if not resume_text or len(resume_text.strip()) < 10:
                 resume_text = "Pranjali Ghode. Production Support Engineer, AWS, Kubernetes, SQL, Python, RAG, LangChain, FAISS."
+
+            # Persist latest resume_text in local profile so question_assistant stays grounded in real resume
+            try:
+                prof = db_load_profile()
+                prof["resume_text"] = resume_text[:6000]
+                db_save_profile(prof)
+            except Exception:
+                pass
 
             analysis_result = analyze_resume_text(resume_text)
             self.send_response(200)

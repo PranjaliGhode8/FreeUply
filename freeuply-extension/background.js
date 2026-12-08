@@ -59,4 +59,23 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     });
     return true;
   }
+  if (msg && msg.type === "FREEUPLY_DRAFT_ANSWERS") {
+    (async () => {
+      for (const base of ["http://127.0.0.1:5050", "http://localhost:5050"]) {
+        try {
+          const res = await fetch(`${base}/api/agent/draft-answers`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(msg.payload || {})
+          });
+          if (!res.ok) continue;
+          const data = await res.json();
+          sendResponse({ ok: true, answers: data.answers || {}, engine: data.engine || "local_grounded" });
+          return;
+        } catch (_) {}
+      }
+      sendResponse({ ok: false, answers: {} });
+    })();
+    return true;
+  }
 });
