@@ -649,34 +649,44 @@ def analyze_resume_text(text):
         score = int((len(matching_skills) / max(len(role["core_skills"]) * 0.6, 1)) * 100)
         score = min(98, max(45, score))
 
-        if role["category"] == "Support & Cloud Operations" and is_support:
-            score = max(score, 98)
-        elif role["category"] == "Generative AI & LLMs" and is_genai:
-            score = max(score, 96)
-        elif role["category"] == "UI/UX & Product Design" and is_uiux:
-            score = max(score, 95)
-        elif role["category"] == "DevOps & Infrastructure" and is_devops:
-            score = max(score, 92)
+        if (role["category"] == "Support & Cloud Operations" and is_support) or \
+           (role["category"] == "Generative AI & LLMs" and is_genai) or \
+           (role["category"] == "UI/UX & Product Design" and is_uiux) or \
+           (role["category"] == "DevOps & Infrastructure" and (is_devops or is_support)) or \
+           (not is_support and not is_genai and not is_uiux and not is_devops):
+            if role["category"] == "Support & Cloud Operations" and is_support:
+                score = max(score, 98)
+            elif role["category"] == "Generative AI & LLMs" and is_genai:
+                score = max(score, 96)
+            elif role["category"] == "UI/UX & Product Design" and is_uiux:
+                score = max(score, 95)
+            elif role["category"] == "DevOps & Infrastructure" and (is_devops or is_support):
+                score = max(score, 92)
 
-        applicants = applicant_pool[(idx + len(text_lower)) % len(applicant_pool)]
-        hours_ago = hours_pool[(idx * 2 + len(text_lower)) % len(hours_pool)]
+            applicants = applicant_pool[(idx + len(text_lower)) % len(applicant_pool)]
+            hours_ago = hours_pool[(idx * 2 + len(text_lower)) % len(hours_pool)]
 
-        matched_roles.append({
-            "id": role["id"],
-            "title": role["title"],
-            "company": role.get("company", role["sample_companies"][0]),
-            "category": role["category"],
-            "applicants": applicants,
-            "hours_ago": hours_ago,
-            "date_posted_str": f"Posted {hours_ago} hour{'s' if hours_ago > 1 else ''} ago",
-            "match_score": score,
-            "matching_skills": matching_skills if matching_skills else role["core_skills"][:4],
-            "sample_companies": role["sample_companies"],
-            "direct_apply_url": role.get("direct_apply_url", ""),
-            "portal_type": role.get("portal_type", "All Hiring Sites"),
-            "pitch": role["pitch"],
-            "target_resume": role.get("target_resume", "support")
-        })
+            matched_roles.append({
+                "id": role["id"],
+                "title": role["title"],
+                "company": role.get("company", role["sample_companies"][0]),
+                "location": role.get("location", "India (Remote)"),
+                "source": role.get("portal_type", "Hiring Portal"),
+                "work_mode": role.get("work_mode", "Full-time"),
+                "recommended_exp": role.get("recommended_exp", "1–3 years"),
+                "category": role["category"],
+                "applicants": applicants,
+                "hours_ago": hours_ago,
+                "date_posted": f"{hours_ago} hour{'s' if hours_ago > 1 else ''} ago",
+                "date_posted_str": f"Posted {hours_ago} hour{'s' if hours_ago > 1 else ''} ago",
+                "match_score": score,
+                "matching_skills": matching_skills if matching_skills else role["core_skills"][:4],
+                "sample_companies": role["sample_companies"],
+                "direct_apply_url": role.get("direct_apply_url", ""),
+                "portal_type": role.get("portal_type", "All Hiring Sites"),
+                "pitch": role["pitch"],
+                "target_resume": role.get("target_resume", "support")
+            })
 
     matched_roles.sort(key=lambda x: (x["applicants"], -x["match_score"], x["hours_ago"]))
     return {

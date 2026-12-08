@@ -317,89 +317,6 @@
       </div>
 
       <!-- ==================================================== -->
-      <!-- LIVE REAL-TIME JOB SEARCH & SCRAPER TOOL             -->
-      <!-- ==================================================== -->
-      <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-3.5 card-shadow">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
-          <div>
-            <h4 class="font-serif-luxury font-bold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
-              <span>🔍</span>
-              <span>Live Job Search &amp; Scraper (&lt;24h &amp; &lt;10 Applicants)</span>
-            </h4>
-            <p class="text-xs text-slate-500 dark:text-slate-400">
-              Search any title, technology, or company to dynamically scrape and rank freshly posted opportunities in ascending order:
-            </p>
-          </div>
-          <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/40 shrink-0">
-            Live Query Scraper Active
-          </span>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-3">
-          <input type="text" id="live-search-input" placeholder="Type any role: e.g. Data Analyst, Cloud Support, Python Developer, SRE..." class="flex-1 bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-500">
-          <button onclick="executeLiveJobSearch()" class="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs sm:text-sm py-2.5 px-6 rounded-xl transition flex items-center justify-center gap-2 shrink-0">
-            <span>Scrape &amp; Match</span>
-            <span>&rarr;</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- ==================================================== -->
-      <!-- UNIVERSAL ACTION BANNER: APPLIES TO ALL HIRING SITES -->
-      <!-- ==================================================== -->
-      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 dark:from-[#15171e] dark:via-[#191c26] dark:to-[#1e2230] text-white rounded-2xl p-6 sm:p-7 shadow-xl border border-indigo-900/40 relative overflow-hidden">
-        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative z-10">
-          <div class="space-y-2.5 max-w-2xl">
-            <div class="flex items-center gap-2.5">
-              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-300 font-bold text-sm">
-                ⚡
-              </span>
-              <h3 class="text-xl sm:text-2xl font-serif-luxury font-bold tracking-tight text-white">
-                Universal Auto-Apply &amp; Multi-Step Wizard Engine
-              </h3>
-              <span class="text-[11px] font-mono uppercase bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
-                12+ Sites Connected
-              </span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Automates application filling across <strong>ALL hiring sites and ATS systems</strong>. For direct ATS forms (Breezy, Greenhouse, Lever, Workday, Keka), Playwright runs in the browser, navigates multi-step wizards, attaches your resume PDF, and saves proof screenshots. For authenticated portals (LinkedIn, Naukri, Indeed), our persistent login session and 1-Click AutoFill bookmarklet eliminate login prompts.
-            </p>
-            
-            <!-- Real Execution Controls -->
-            <div class="flex flex-wrap items-center gap-4 text-xs pt-1">
-              <label class="flex items-center gap-2 cursor-pointer bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
-                <input type="checkbox" id="opt-visible-browser" class="rounded text-indigo-500">
-                <span>🖥️ Watch live on desktop window</span>
-              </label>
-
-              <label class="flex items-center gap-2 cursor-pointer bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
-                <input type="checkbox" id="opt-auto-submit" class="rounded text-indigo-500">
-                <span>⚡ Auto-Submit to portal</span>
-              </label>
-
-              <span class="text-slate-400 font-mono text-[11px]">Candidate: <strong class="text-white" id="banner-cand-name">Pranjali Ghode</strong></span>
-            </div>
-          </div>
-
-          <div class="flex flex-col sm:flex-row lg:flex-col gap-3 w-full lg:w-auto shrink-0">
-            <!-- Universal AutoFill Bookmarklet Action -->
-            <button onclick="openBookmarkletModal()" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-sm sm:text-base py-3 px-6 rounded-xl shadow-lg transition duration-200 flex items-center justify-center gap-2 group">
-              <span>⚡</span>
-              <span>Install Universal AutoFill</span>
-            </button>
-
-            <!-- 1-Click Launch Across All Portals -->
-            <button onclick="launchAllPortalsForFirstRole()" class="bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs sm:text-sm py-2.5 px-5 rounded-xl shadow-md transition duration-200 flex items-center justify-center gap-2">
-              <span>🚀</span>
-              <span>Launch All 10+ Sites at Once</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==================================================== -->
       <!-- TOOL: AUTO-APPLY TO ANY CUSTOM COMPANY JOB LINK     -->
       <!-- ==================================================== -->
       <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-7 space-y-4 card-shadow">
@@ -981,14 +898,19 @@
         id: "prod_support",
         title: "Production Support Engineer",
         company: "Zact Inc.",
+        location: "India (Remote)",
+        source: "Breezy HR",
+        work_mode: "Full-time · Remote",
+        salary: "₹7.0 – 9.5 LPA",
         category: "Support & Cloud Operations",
-        applicants: 0, // FEWEST FIRST
+        applicants: 0,
         hours_ago: 2,
+        date_posted: "2 hours ago",
         match_score: 98,
-        recommended_exp: "1-4 years",
+        recommended_exp: "1–4 years",
         target_resume: "support",
         direct_apply_url: "https://zact-inc.breezy.hr/p/842649a2f53a-application-support-engineer/apply",
-        portal_type: "Breezy HR Direct ATS",
+        portal_type: "Breezy HR",
         skills: ["Production Support", "Incident Management", "SQL", "Linux", "RCA", "SLA", "Kubernetes", "Grafana"],
         companies: ["Zact Inc.", "Reward360", "FIS Global", "InfoCepts"],
         pitch: "At Aunalytics, I supported enterprise cloud SaaS platforms managing 30+ daily alerts across P0-P5 incident tiers with >99% SLA adherence. My daily workflow involved diagnosing container logs in Kubernetes (Rancher), correlating request IDs, and investigating SQL databases, accompanied by 15+ Python automation scripts."
@@ -997,14 +919,19 @@
         id: "app_support",
         title: "Application Support Analyst",
         company: "Zact Inc.",
+        location: "India (Remote)",
+        source: "Breezy HR",
+        work_mode: "Full-time · Remote",
+        salary: "₹6.5 – 8.5 LPA",
         category: "Support & Cloud Operations",
         applicants: 2,
         hours_ago: 5,
+        date_posted: "5 hours ago",
         match_score: 94,
-        recommended_exp: "1-3 years",
+        recommended_exp: "1–3 years",
         target_resume: "support",
         direct_apply_url: "https://zact-inc.breezy.hr/p/729d170b2c47-application-support-analyst-india-remote/apply",
-        portal_type: "Breezy HR Direct ATS",
+        portal_type: "Breezy HR",
         skills: ["Application Support", "SQL", "Linux", "REST API", "Incident Response", "Jira", "ServiceNow"],
         companies: ["Zact Inc.", "Persistent Systems", "Aunalytics", "Wipro"],
         pitch: "Experienced in diagnosing distributed microservices, inspecting container logs, correlating request IDs, and tracking tickets across cross-functional engineering teams while upholding stringent client SLAs."
@@ -1013,14 +940,19 @@
         id: "genai_fresher",
         title: "Junior Generative AI Engineer",
         company: "NeuLeap AI Labs",
+        location: "Pune, Maharashtra (Hybrid)",
+        source: "Wellfound",
+        work_mode: "Full-time · Hybrid",
+        salary: "₹6.0 – 8.5 LPA",
         category: "Generative AI & LLMs",
         applicants: 1,
         hours_ago: 3,
+        date_posted: "3 hours ago",
         match_score: 95,
-        recommended_exp: "0-2 years (Fresher)",
+        recommended_exp: "0–2 years (Fresher)",
         target_resume: "genai",
         direct_apply_url: "",
-        portal_type: "All Portals (Wellfound, TopGenAI, LinkedIn, Naukri)",
+        portal_type: "Wellfound",
         skills: ["Generative AI", "RAG", "LangChain", "FAISS", "OpenAI APIs", "Vector DBs", "Python", "Streamlit"],
         companies: ["NeuLeap", "The Machine Learning Company (TMLC)", "Zycus", "Emerging AI Labs"],
         pitch: "Hands-on experience architecting Retrieval-Augmented Generation (RAG) Document QA systems with LangChain, FAISS semantic vector search, and OpenAI APIs, combined with 3 years of software foundation and Python scripting."
@@ -1029,14 +961,19 @@
         id: "devops_assoc",
         title: "DevOps Engineer Associate",
         company: "HeapTrace Technology",
+        location: "Pune, Maharashtra (On-site)",
+        source: "Naukri",
+        work_mode: "Full-time · On-site",
+        salary: "₹6.0 – 8.0 LPA",
         category: "DevOps & Infrastructure",
         applicants: 3,
         hours_ago: 7,
+        date_posted: "7 hours ago",
         match_score: 91,
-        recommended_exp: "1-3 years",
+        recommended_exp: "1–3 years",
         target_resume: "support",
         direct_apply_url: "",
-        portal_type: "All Portals (LinkedIn, Naukri, Indeed, Hirist)",
+        portal_type: "Naukri",
         skills: ["Kubernetes", "Docker", "AWS", "Python", "CI/CD", "Jenkins", "Grafana", "Linux"],
         companies: ["HeapTrace Technology", "Aexonic", "Calix", "Persistent"],
         pitch: "Practical experience with Kubernetes (Rancher), container lifecycle debugging, HPA autoscaling, CI/CD pipeline automation, and authoring 15+ Python automation scripts that cut manual operational effort by 40%."
@@ -1045,14 +982,19 @@
         id: "aiml_intern",
         title: "AI/ML Intern (Python, LLM, RAG)",
         company: "Dimakh Consultants",
+        location: "Pune, Maharashtra (Hybrid)",
+        source: "Instahyre",
+        work_mode: "Internship · Hybrid",
+        salary: "₹20k – 30k / month",
         category: "Generative AI & LLMs",
         applicants: 4,
         hours_ago: 9,
+        date_posted: "9 hours ago",
         match_score: 96,
-        recommended_exp: "0-1 years (Fresher/Intern)",
+        recommended_exp: "0–1 years (Fresher/Intern)",
         target_resume: "genai",
         direct_apply_url: "",
-        portal_type: "All Portals (Instahyre, LinkedIn, Naukri, Cutshort)",
+        portal_type: "Instahyre",
         skills: ["Python", "Machine Learning", "RAG", "Pandas", "Scikit-Learn", "Prompt Engineering", "APIs"],
         companies: ["Dimakh Consultants", "Techolution", "Skynet", "Valura.ai"],
         pitch: "Strong Python fundamentals, machine learning project implementation, RAG document processing, and rapid adaptability for deploying agentic AI modules in high-velocity tech teams."
@@ -1061,14 +1003,19 @@
         id: "cloud_support",
         title: "Cloud Support Associate",
         company: "Amazon Web Services",
+        location: "Bengaluru / Pune (Hybrid)",
+        source: "LinkedIn",
+        work_mode: "Full-time · Hybrid",
+        salary: "₹7.5 – 10.0 LPA",
         category: "Support & Cloud Operations",
         applicants: 4,
         hours_ago: 11,
+        date_posted: "11 hours ago",
         match_score: 92,
-        recommended_exp: "0-3 years",
+        recommended_exp: "0–3 years",
         target_resume: "support",
         direct_apply_url: "",
-        portal_type: "All Portals (LinkedIn, Naukri, Indeed, Instahyre)",
+        portal_type: "LinkedIn",
         skills: ["AWS", "EC2", "S3", "RDS", "VPC", "IAM", "Linux", "CloudWatch", "Grafana"],
         companies: ["Amazon Web Services", "Microsoft Azure", "Percept Web", "CloudOps"],
         pitch: "Hands-on foundation in AWS infrastructure (EC2, S3, RDS, IAM, VPC), Linux system diagnostics, and cloud monitoring telemetry with Grafana, supported by active preparation for AWS Professional certification."
@@ -1077,14 +1024,19 @@
         id: "sre_junior",
         title: "Site Reliability Engineer (SRE) I",
         company: "Calix Networks",
+        location: "Bengaluru, Karnataka (Hybrid)",
+        source: "Cutshort",
+        work_mode: "Full-time · Hybrid",
+        salary: "₹8.0 – 11.0 LPA",
         category: "DevOps & Infrastructure",
         applicants: 5,
         hours_ago: 13,
+        date_posted: "13 hours ago",
         match_score: 89,
-        recommended_exp: "1-3 years",
+        recommended_exp: "1–3 years",
         target_resume: "support",
         direct_apply_url: "",
-        portal_type: "All Portals (LinkedIn, Naukri, Indeed, Cutshort)",
+        portal_type: "Cutshort",
         skills: ["SRE", "Kubernetes", "Monitoring", "Grafana", "Opsgenie", "Incident Response", "Runbooks"],
         companies: ["Calix", "Fintech Labs", "SaaS Infrastructure", "Aunalytics"],
         pitch: "Specializing in high-availability platform reliability, telemetry metrics tracking via Grafana/Opsgenie, and driving incident MTTR down by 25% through proactive runbooks."
@@ -1093,14 +1045,19 @@
         id: "ui_ux_fresher",
         title: "Junior UI/UX Designer",
         company: "DronaHQ",
+        location: "Mumbai / Remote",
+        source: "Indeed",
+        work_mode: "Full-time · Remote",
+        salary: "₹5.0 – 7.5 LPA",
         category: "UI/UX & Product Design",
         applicants: 6,
         hours_ago: 15,
+        date_posted: "15 hours ago",
         match_score: 90,
-        recommended_exp: "0-2 years (Fresher)",
+        recommended_exp: "0–2 years (Fresher)",
         target_resume: "uiux",
         direct_apply_url: "",
-        portal_type: "All Portals (LinkedIn, Indeed, Wellfound, Naukri)",
+        portal_type: "Indeed",
         skills: ["Figma", "UI/UX Design", "Wireframing", "Interactive Prototyping", "User Research", "AI Design"],
         companies: ["DronaHQ", "Farmdidi", "Design Studios", "SaaS Brands"],
         pitch: "Proficient in Figma, end-to-end design workflows, responsive mobile/web wireframes, AI-assisted design prototyping, and user-centric journey mapping based on real project case studies."
@@ -1109,14 +1066,19 @@
         id: "ai_ops_engineer",
         title: "AI Operations Engineer",
         company: "Cisco Systems",
+        location: "Bengaluru, Karnataka (Hybrid)",
+        source: "Foundit",
+        work_mode: "Full-time · Hybrid",
+        salary: "₹8.0 – 10.5 LPA",
         category: "Generative AI & LLMs",
         applicants: 7,
         hours_ago: 18,
+        date_posted: "18 hours ago",
         match_score: 88,
-        recommended_exp: "0-2 years",
+        recommended_exp: "0–2 years",
         target_resume: "support",
         direct_apply_url: "",
-        portal_type: "All Portals (LinkedIn, Indeed, Foundit, Google Jobs)",
+        portal_type: "Foundit",
         skills: ["AI Operations", "MLOps", "Python", "Docker", "Monitoring", "REST API", "Telemetry"],
         companies: ["Cisco Systems", "Fluid AI", "Electrifex"],
         pitch: "Combines 3 years of production operations discipline with modern Generative AI pipeline deployment, API integration, and model monitoring."
@@ -1125,14 +1087,19 @@
         id: "founding_ai_builder",
         title: "AI Builder / Founding Engineer Trainee",
         company: "Reward360 Founder's Office",
+        location: "Bengaluru, Karnataka (On-site)",
+        source: "Wellfound",
+        work_mode: "Full-time · On-site",
+        salary: "₹6.5 – 9.0 LPA",
         category: "Generative AI & LLMs",
         applicants: 8,
         hours_ago: 20,
+        date_posted: "20 hours ago",
         match_score: 93,
-        recommended_exp: "0-2 years",
+        recommended_exp: "0–2 years",
         target_resume: "genai",
         direct_apply_url: "",
-        portal_type: "All Portals (Wellfound, LinkedIn, Instahyre)",
+        portal_type: "Wellfound",
         skills: ["Python", "GenAI", "LLM APIs", "Prototyping", "Prompt Engineering", "Fast Execution"],
         companies: ["Reward360 Founder's Office", "Bitscale", "Startups"],
         pitch: "Fast-paced builder mindset capable of rapidly prototyping LLM workflows, customer service agents, and automated data pipelines under minimal supervision."
@@ -1141,14 +1108,19 @@
         id: "product_design_intern",
         title: "Product Design Intern",
         company: "Fintech Startups",
+        location: "Pune / Remote",
+        source: "Cutshort",
+        work_mode: "Internship · Remote",
+        salary: "₹20k – 30k / month",
         category: "UI/UX & Product Design",
         applicants: 9,
         hours_ago: 22,
+        date_posted: "22 hours ago",
         match_score: 87,
-        recommended_exp: "0-1 years (Intern)",
+        recommended_exp: "0–1 years (Intern)",
         target_resume: "uiux",
         direct_apply_url: "",
-        portal_type: "All Portals (Wellfound, LinkedIn, Cutshort)",
+        portal_type: "Cutshort",
         skills: ["Figma", "UI Design", "UX Design", "Component Systems", "Usability Testing"],
         companies: ["Fintech Startups", "E-Commerce", "SaaS Brands"],
         pitch: "Hands-on experience designing user onboarding flows, creating cohesive design components, and conducting usability feedback cycles."
@@ -1578,30 +1550,47 @@
       }
     }
 
+    function filterRolesForResumeText(text) {
+      const content = (text || "").toLowerCase();
+      const isSupport = /\b(production support|application support|cloud support|incident|sla|rca|sre|devops|kubernetes|rancher|opsgenie|servicenow|linux)\b/.test(content);
+      const isGenai = /\b(generative ai|genai|rag|langchain|faiss|llm|openai|vector|prompt engineering|ai\/ml|machine learning)\b/.test(content);
+      const isUiux = /\b(ui\/ux|uiux|figma|wireframe|wireframing|prototyping|user research|product design)\b/.test(content);
+
+      const matchedTracks = new Set();
+      if (isSupport) matchedTracks.add('support');
+      if (isGenai) matchedTracks.add('genai');
+      if (isUiux) matchedTracks.add('uiux');
+
+      if (matchedTracks.size === 0) {
+        return [...MASTER_ROLES].sort((a, b) => a.applicants - b.applicants);
+      }
+
+      return MASTER_ROLES
+        .filter(r => matchedTracks.has(r.target_resume))
+        .sort((a, b) => a.applicants - b.applicants);
+    }
+
     function loadSampleProfileAndGo(type) {
       const nameElem = document.getElementById('display-candidate-name');
 
       if (type === 'support') {
         nameElem.innerText = "Pranjali Ghode — Production Support & DevOps (3 Yrs Exp)";
         detectedSkills = ["Production Support", "AWS (EC2/S3/RDS)", "Kubernetes (Rancher)", "SQL", "Linux", "Incident Response", "Grafana", "Opsgenie", "Python Automation"];
-        currentRoles = MASTER_ROLES.map(r => {
-          let score = r.category.includes("Support") ? 98 : (r.category.includes("DevOps") ? 92 : 75);
-          return { ...r, match_score: score };
-        });
+        currentRoles = MASTER_ROLES
+          .filter(r => r.target_resume === 'support')
+          .map(r => ({ ...r, match_score: r.category.includes("Support") ? 98 : 92 }));
       } else if (type === 'genai') {
         nameElem.innerText = "Pranjali Ghode — Entry-Level Generative AI Engineer (fresher (4).pdf)";
         detectedSkills = ["Python", "Generative AI", "RAG", "LangChain", "FAISS Vector DB", "OpenAI APIs", "Prompt Engineering", "Streamlit", "REST APIs"];
-        currentRoles = MASTER_ROLES.map(r => {
-          let score = r.category.includes("Generative AI") ? 97 : (r.category.includes("Support") ? 82 : 70);
-          return { ...r, match_score: score };
-        });
+        currentRoles = MASTER_ROLES
+          .filter(r => r.target_resume === 'genai')
+          .map(r => ({ ...r, match_score: 97 }));
       } else if (type === 'uiux') {
         nameElem.innerText = "Pranjali Ghode — UI/UX Designer & Prototyping (UXUI.pdf)";
         detectedSkills = ["Figma", "UI/UX Design", "AI Prototyping", "User Research", "Wireframing", "Component Systems", "Earthen Knot Case Study"];
-        currentRoles = MASTER_ROLES.map(r => {
-          let score = r.category.includes("Design") ? 96 : 60;
-          return { ...r, match_score: score };
-        });
+        currentRoles = MASTER_ROLES
+          .filter(r => r.target_resume === 'uiux')
+          .map(r => ({ ...r, match_score: 96 }));
       }
 
       currentRoles.sort((a, b) => a.applicants - b.applicants);
@@ -1636,21 +1625,23 @@
         }
       }
 
-      // Fallback analyzer
-      const content = textInput.toLowerCase();
+      // Fallback analyzer: detect role from resume text + filename
+      const fileName = fileInput.files.length > 0 ? fileInput.files[0].name : "";
+      const combinedText = `${fileName} ${textInput}`;
+      const content = combinedText.toLowerCase();
       detectedSkills = [];
-      const testKeywords = ["python", "aws", "kubernetes", "sql", "linux", "rag", "langchain", "faiss", "figma", "grafana", "incident", "sla", "rca", "opsgenie", "docker", "ci/cd"];
+      const testKeywords = ["python", "aws", "kubernetes", "sql", "linux", "rag", "langchain", "faiss", "figma", "grafana", "incident", "sla", "rca", "opsgenie", "docker", "ci/cd", "ui/ux", "wireframing"];
       
       testKeywords.forEach(k => {
         if (content.includes(k)) detectedSkills.push(k.toUpperCase());
       });
 
       if (detectedSkills.length === 0) {
-        detectedSkills = ["PYTHON", "AWS", "KUBERNETES", "SQL", "LINUX", "RAG", "LANGCHAIN"];
+        detectedSkills = ["PYTHON", "AWS", "KUBERNETES", "SQL", "LINUX", "INCIDENT MANAGEMENT"];
       }
 
       document.getElementById('display-candidate-name').innerText = "Pranjali Ghode (Resume Analyzed)";
-      currentRoles = [...MASTER_ROLES].sort((a, b) => a.applicants - b.applicants);
+      currentRoles = filterRolesForResumeText(combinedText);
       showResultsView();
     }
 
@@ -1742,24 +1733,25 @@
       }
 
       grid.innerHTML = filtered.map((r, i) => {
-        const links = getPlatformLinks(r.title, location);
+        const jobLocation = r.location || location;
+        const links = getPlatformLinks(r.title, jobLocation);
 
         const applicantBadgeClass = r.applicants === 0 
           ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-300/80 dark:border-emerald-700/60 font-bold" 
           : "bg-slate-50 dark:bg-zinc-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-zinc-700 font-semibold";
 
         const isGenAI = r.category.includes("Generative AI");
-        const resumeFile = r.target_resume === 'genai' ? 'fresher (4).pdf' : (r.target_resume === 'uiux' ? 'UXUI.pdf' : 'New_Resume (2).pdf');
-        const hasDirectPortal = Boolean(r.direct_apply_url);
+        const jobSource = r.source || r.portal_type || "Hiring Portal";
+        const datePostedText = r.date_posted || r.date_posted_str || `${r.hours_ago}h ago`;
 
         return `
           <div class="bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 hover:border-slate-400 dark:hover:border-zinc-600 rounded-2xl p-6 flex flex-col justify-between space-y-4 transition-all card-shadow">
             
-            <!-- Card Header: Category & Score -->
+            <!-- Card Header: Source, Category & Score -->
             <div>
               <div class="flex items-center justify-between gap-2 mb-2">
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider font-mono">
-                  ${r.category}
+                  ${r.category} • ${jobSource}
                 </span>
                 <span class="inline-flex items-center text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-zinc-700">
                   ${r.match_score || 95}% Match
@@ -1769,19 +1761,25 @@
               <h4 class="font-serif-luxury font-bold text-lg sm:text-xl text-slate-900 dark:text-white leading-snug">
                 ${r.title}
               </h4>
-              <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                <strong>${r.company || 'Hiring Tech Co'}</strong> • 📍 ${location} • Exp: ${r.recommended_exp || '1-3 years'}
+              <p class="text-sm font-semibold text-slate-800 dark:text-slate-200 mt-1">
+                ${r.company || 'Hiring Tech Co'}
               </p>
+              <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                <span>📍 ${jobLocation}</span>
+                <span>💼 ${r.work_mode || 'Full-time'}</span>
+                <span>🎯 Exp: ${r.recommended_exp || '1–3 years'}</span>
+                ${r.salary ? `<span>💰 ${r.salary}</span>` : ''}
+              </div>
             </div>
 
-            <!-- Filter Enforcements: <24h and <10 Applicants -->
+            <!-- Source Metrics: Applicants, Date Posted, Experience, Source -->
             <div class="grid grid-cols-2 gap-3 text-xs sm:text-sm">
               
               <!-- Applicants Badge (ASCENDING) -->
               <div class="p-3 rounded-xl border flex flex-col justify-center ${applicantBadgeClass}">
                 <span class="text-[10px] sm:text-xs uppercase font-mono tracking-wider opacity-75">Applicants</span>
                 <div class="text-sm sm:text-base font-mono font-extrabold mt-0.5">
-                  ${r.applicants} ${r.applicants === 0 ? '(First in line!)' : 'applied'}
+                  ${r.applicants} ${r.applicants === 0 ? '(0 applicants)' : 'applicants'}
                 </div>
               </div>
 
@@ -1789,7 +1787,7 @@
               <div class="p-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 flex flex-col justify-center">
                 <span class="text-[10px] sm:text-xs uppercase font-mono tracking-wider text-slate-400">Date Posted</span>
                 <div class="text-sm sm:text-base font-mono font-bold text-slate-800 dark:text-slate-200 mt-0.5">
-                  &lt;${r.hours_ago}h ago
+                  ${datePostedText}
                 </div>
               </div>
 
@@ -1806,63 +1804,30 @@
               </div>
             </div>
 
-            <!-- REAL BOT APPLICATION BUTTON -->
-            <div class="pt-2 space-y-2">
-              ${hasDirectPortal ? `
-                <button onclick="triggerAutoApplySingle('${r.id}')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-between transition group">
-                  <span class="flex items-center gap-1.5 font-bold">
-                    <span>⚡</span>
-                    <span>Run Playwright Bot on Portal</span>
-                  </span>
-                  <span class="text-[10px] font-mono opacity-80 group-hover:opacity-100">
-                    📎 ${resumeFile}
-                  </span>
-                </button>
-              ` : `
-                <a href="${links.linkedin}" target="_blank" rel="noopener noreferrer" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-xs py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-between transition group">
-                  <span class="flex items-center gap-1.5 font-bold">
-                    <span>⚡</span>
-                    <span>Open LinkedIn Easy Apply (&lt;10)</span>
-                  </span>
-                  <span class="text-[10px] font-mono opacity-80 group-hover:opacity-100">
-                    AutoFill Ready ↗
-                  </span>
-                </a>
-              `}
-            </div>
-
-            <!-- Multi-Hiring Sites Section (ALL 10+ HIRING SITES) -->
+            <!-- Multi-Hiring Sites Section (ALL SITES PRESENTED UNIFORMLY) -->
             <div class="pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-2.5">
               
               <div class="flex items-center justify-between text-xs">
-                <span class="font-semibold text-slate-700 dark:text-slate-300">All Live Hiring Portals:</span>
-                <button onclick="launchAllPortals('${r.title.replace(/'/g, "\\'")}', '${location}')" class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 font-bold">
-                  🚀 Launch All 10 Sites
+                <span class="font-semibold text-slate-700 dark:text-slate-300">Apply on Job Sites:</span>
+                <button onclick="launchAllPortals('${r.title.replace(/'/g, "\\'")}', '${jobLocation.replace(/'/g, "\\'")}')" class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 font-bold">
+                  🚀 Launch All Sites
                 </button>
               </div>
 
-              <!-- Primary Portals Buttons Grid (Row 1) -->
-              <div class="grid grid-cols-2 gap-2">
-                <a href="${links.linkedin}" target="_blank" rel="noopener noreferrer" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs py-2 px-2.5 rounded-lg flex items-center justify-center gap-1.5 shadow-xs transition" title="LinkedIn: Under 10 Applicants & Past 24h">
-                  <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+              <!-- Uniform Hiring Sites Chips Grid (LinkedIn, Naukri, Indeed, Google Jobs, Wellfound, Instahyre, Foundit, Cutshort, Hirist) -->
+              <div class="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
+                <a href="${links.linkedin}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-zinc-700 font-medium" title="LinkedIn: Under 10 Applicants & Past 24h">
                   LinkedIn (&lt;10)
                 </a>
-
-                <a href="${links.naukri}" target="_blank" rel="noopener noreferrer" class="bg-[#183883] hover:bg-[#122b68] text-white font-semibold text-xs py-2 px-2.5 rounded-lg flex items-center justify-center gap-1 shadow-xs transition" title="Naukri.com: Freshness 1 Day / <24h">
-                  <span class="font-bold text-[11px]">Naukri</span> (&lt;24h)
+                <a href="${links.naukri}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-zinc-700 font-medium" title="Naukri.com: Freshness 1 Day / <24h">
+                  Naukri (&lt;24h)
                 </a>
-
-                <a href="${links.indeed}" target="_blank" rel="noopener noreferrer" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold text-xs py-2 px-2.5 rounded-lg flex items-center justify-center gap-1 shadow-xs transition" title="Indeed: Past 24h & Date Sorted">
-                  <span>Indeed</span> (&lt;24h)
+                <a href="${links.indeed}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-zinc-700 font-medium" title="Indeed: Past 24h & Date Sorted">
+                  Indeed (&lt;24h)
                 </a>
-
-                <a href="${links.googleJobs}" target="_blank" rel="noopener noreferrer" class="bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-zinc-700 font-semibold text-xs py-2 px-2.5 rounded-lg flex items-center justify-center gap-1 transition" title="Google Jobs: Aggregates Greenhouse, Lever, Workday, Keka">
-                  <span>Google Jobs</span> (ATS)
+                <a href="${links.googleJobs}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-zinc-700 font-medium" title="Google Jobs: Aggregates Greenhouse, Lever, Workday, Keka">
+                  Google Jobs
                 </a>
-              </div>
-
-              <!-- Secondary Hiring Sites Badges Grid (Row 2 & 3: Wellfound, Instahyre, Foundit, Cutshort, Hirist) -->
-              <div class="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
                 <a href="${links.wellfound}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-zinc-700 font-medium">
                   Wellfound
                 </a>
@@ -1884,15 +1849,6 @@
                   </a>
                 ` : ''}
               </div>
-
-              <!-- Direct ATS URL Link if exists -->
-              ${hasDirectPortal ? `
-                <div class="pt-1">
-                  <button onclick="openLivePortal('${r.direct_apply_url}')" class="w-full py-1 text-center text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline flex items-center justify-center gap-1 font-mono">
-                    Direct ${r.portal_type} Page ↗
-                  </button>
-                </div>
-              ` : ''}
 
               <!-- ATS Pitch Modal Link -->
               <div class="pt-1">
