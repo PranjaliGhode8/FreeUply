@@ -63,8 +63,9 @@ class MockMultiStepATSHandler(http.server.BaseHTTPRequestHandler):
 
 
 def post_json(path, payload):
+    port = getattr(post_json, "_port", 5050)
     req = urllib.request.Request(
-        f"http://127.0.0.1:5050{path}",
+        f"http://127.0.0.1:{port}{path}",
         data=json.dumps(payload).encode(),
         headers={"Content-Type": "application/json"},
         method="POST",
@@ -74,8 +75,16 @@ def post_json(path, payload):
 
 
 def run_all():
-    server = http.server.HTTPServer(("127.0.0.1", 5099), MockMultiStepATSHandler)
-    t = threading.Thread(target=server.serve_forever, daemon=True)
+    import os
+    import server as freeuply_server
+
+    os.environ["FREEUPLY_ALLOW_LOCAL_TEST"] = "1"
+    app_httpd = freeuply_server._ThreadingServer(("127.0.0.1", 5098), freeuply_server.RequestHandler)
+    threading.Thread(target=app_httpd.serve_forever, daemon=True).start()
+    post_json._port = 5098
+
+    mock_server = http.server.HTTPServer(("127.0.0.1", 5099), MockMultiStepATSHandler)
+    t = threading.Thread(target=mock_server.serve_forever, daemon=True)
     t.start()
 
     # Clean previous mock test run so Test 1 starts fresh
@@ -152,7 +161,8 @@ def run_all():
     print("Test 5 (Live Workday):", r5["status"], "| reason:", r5["error_reason"])
     assert r5["status"] in ("Manual Application Required", "Awaiting Approval", "Additional Information Required")
 
-    server.shutdown()
+    mock_server.shutdown()
+    app_httpd.shutdown()
     print("\nALL 5 APPLICATION AGENT MULTI-PLATFORM TESTS PASSED!")
 
 

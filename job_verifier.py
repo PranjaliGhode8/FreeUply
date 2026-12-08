@@ -115,27 +115,46 @@ def ensure_verification_tables():
 ensure_verification_tables()
 
 
+def is_blocked_ssrf_url(url):
+    """Return (True, reason) if URL targets non-HTTP(S) scheme, loopback, private, or metadata IPs."""
+    raw = (url or "").strip()
+    if not raw:
+        return True, "Missing URL"
+    parsed = urllib.parse.urlparse(raw)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return True, "Invalid or non-HTTP URL"
+    if os.environ.get("FREEUPLY_ALLOW_LOCAL_TEST") == "1":
+        return False, ""
+    host = (parsed.hostname or "").strip().lower()
+    if not host or host in ("localhost", "0.0.0.0") or host.endswith((".local", ".internal")):
+        return True, "Local/internal host is not allowed"
+    try:
+        ip_literal = ipaddress.ip_address(host)
+        if ip_literal.is_private or ip_literal.is_loopback or ip_literal.is_link_local or ip_literal.is_reserved or ip_literal.is_multicast or ip_literal.is_unspecified:
+            return True, "Private/internal IP address is not allowed"
+    except ValueError:
+        try:
+            infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM)
+            for info in infos:
+                resolved_ip = ipaddress.ip_address(info[4][0].split("%")[0])
+                if resolved_ip.is_private or resolved_ip.is_loopback or resolved_ip.is_link_local or resolved_ip.is_reserved or resolved_ip.is_multicast or resolved_ip.is_unspecified:
+                    return True, "Resolved private/internal IP address is not allowed"
+        except Exception:
+            pass
+    return False, ""
+
+
 def is_search_or_listing_url(url):
-    """Return (True, reason) if URL is missing or points to a generic search/careers directory."""
+    """Return (True, reason) if URL is missing, unsafe (SSRF), or points to a generic search/careers directory."""
     raw = (url or "").strip()
     if not raw:
         return True, "Missing direct application URL"
 
-    parsed = urllib.parse.urlparse(raw)
-    if parsed.scheme not in ("http", "https") or not parsed.netloc:
-        return True, "Invalid or non-HTTP URL"
+    blocked_ssrf, ssrf_reason = is_blocked_ssrf_url(raw)
+    if blocked_ssrf:
+        return True, ssrf_reason
 
-    # SSRF guard when running exposed publicly (FREEUPLY_PUBLIC_MODE=1)
-    if os.environ.get("FREEUPLY_PUBLIC_MODE") == "1":
-        host = (parsed.hostname or "").strip().lower()
-        if host in ("localhost", "0.0.0.0") or host.endswith((".local", ".internal")):
-            return True, "Local/internal host blocked in public mode"
-        try:
-            addr = ipaddress.ip_address(socket.gethostbyname(host))
-            if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved or addr.is_multicast:
-                return True, "Private/internal IP blocked in public mode"
-        except Exception:
-            pass
+    parsed = urllib.parse.urlparse(raw)
 
     low = raw.lower()
     for pat in SEARCH_URL_PATTERNS:

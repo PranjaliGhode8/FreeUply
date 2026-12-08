@@ -45,6 +45,10 @@
       background-color: rgba(0, 0, 0, 0.72);
       backdrop-filter: blur(4px);
     }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
   </style>
 </head>
 <body class="bg-[#f8fbff] dark:bg-black text-black dark:text-white min-h-screen antialiased transition-colors duration-200 selection:bg-blue-600 selection:text-white">
@@ -53,44 +57,44 @@
   <!-- HEADER & NAVIGATION                        -->
   <!-- ========================================== -->
   <header class="sticky top-0 z-40 bg-black text-white border-b-2 border-blue-600 transition-colors">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-2">
       
       <!-- Brand & Title -->
-      <div class="flex items-center space-x-3.5 cursor-pointer" onclick="showUploadView()">
-        <div class="w-9 h-9 rounded-xl bg-white border border-blue-500 flex items-center justify-center shadow-xs" aria-label="FreeUply Black Dove Logo">
+      <div class="flex items-center space-x-2.5 sm:space-x-3.5 cursor-pointer min-w-0" onclick="showUploadView()">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-white border border-blue-500 flex items-center justify-center shadow-xs" aria-label="FreeUply Black Dove Logo">
           <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M21.8 5.2c-1.5.7-3.1 1-4.7.8-.4-1.6-1.7-2.8-3.4-3-1.9-.2-3.7 1.1-4.1 3-.1.6-.1 1.2 0 1.8C6.9 7.6 4.4 6.2 2.6 4.1c-.4-.5-1.1-.4-1.3.2-.6 1.5-.3 3.2.7 4.4-.5 0-1-.2-1.4-.4-.4-.2-.9.1-.8.6.2 1.8 1.3 3.4 2.9 4.1-.4.1-.9.1-1.3 0-.5-.1-.9.4-.7.9.6 1.6 2 2.8 3.7 3.1-1.6 1.1-3.6 1.6-5.5 1.4-.5-.1-.8.6-.3.9 2.3 1.5 5 2.2 7.8 2.1 7.6-.2 13.7-6.4 13.7-14v-.6c.9-.7 1.7-1.5 2.3-2.5.3-.5-.2-1.1-.7-.8-.4.2-.8.4-1.2.5.6-.6 1-1.3 1.3-2 .2-.5-.3-.9-.8-.7z"/>
           </svg>
         </div>
-        <div>
-          <h1 class="font-bold text-base sm:text-lg text-white tracking-tight">
+        <div class="min-w-0">
+          <h1 class="font-bold text-sm sm:text-lg text-white tracking-tight truncate">
             FreeUply
           </h1>
         </div>
       </div>
 
       <!-- Right Controls: About Us, Profile & Theme -->
-      <div class="flex items-center space-x-2 sm:space-x-3">
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         
         <!-- About Us Page Link -->
-        <a href="about.html" class="inline-flex items-center px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-white/85 hover:text-white hover:bg-blue-600/20 transition">
+        <a href="about.html" class="inline-flex items-center px-2 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-white/85 hover:text-white hover:bg-blue-600/20 transition whitespace-nowrap">
           About Us
         </a>
 
         <!-- History Button -->
-        <button onclick="openHistoryModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-black text-white border border-white/25 hover:border-blue-500 transition shadow-xs">
+        <button onclick="openHistoryModal()" aria-label="Open application history" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-black text-white border border-white/25 hover:border-blue-500 transition shadow-xs whitespace-nowrap">
           <span>History</span>
           <span id="nav-app-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-blue-600 text-white">0</span>
         </button>
 
         <!-- Candidate Vault Button -->
-        <button onclick="openVaultModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 transition shadow-xs">
-          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <button onclick="openVaultModal()" aria-label="Open Candidate Profile Vault" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 transition shadow-xs">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           <span class="hidden sm:inline">Profile</span>
         </button>
 
         <!-- Theme Toggle -->
-        <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-xl border border-white/25 bg-black text-white flex items-center justify-center text-sm hover:border-blue-500 transition" title="Toggle theme">
+        <button onclick="toggleDarkMode()" aria-label="Toggle dark mode" class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl border border-white/25 bg-black text-white flex items-center justify-center text-sm hover:border-blue-500 transition" title="Toggle theme">
           <span id="theme-icon">🌙</span>
         </button>
       </div>
@@ -160,7 +164,7 @@
 
           <!-- Paste Text Area -->
           <div id="zone-paste" class="hidden space-y-2">
-            <textarea id="resume-text-input" rows="6" placeholder="Paste candidate resume text, project summaries, or skills here..." class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl p-4 text-sm font-mono text-black dark:text-white placeholder-blue-900/45 focus:outline-none focus:border-blue-600 dark:focus:border-blue-500 transition"></textarea>
+            <textarea id="resume-text-input" aria-label="Paste resume text" rows="6" placeholder="Paste candidate resume text, project summaries, or skills here..." class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl p-4 text-sm font-mono text-black dark:text-white placeholder-blue-900/45 dark:placeholder-blue-300/60 focus:outline-none focus:border-blue-600 dark:focus:border-blue-500 transition"></textarea>
           </div>
 
           <!-- Action Button: Extract & Analyze Resume First -->
@@ -219,7 +223,7 @@
           <!-- Prominent Start Apply Button directly below Uploaded Resume -->
           <div class="pt-2">
             <button onclick="startApplyFromResume()" id="btn-start-apply" disabled class="w-full bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/70 text-white dark:text-black font-semibold text-sm sm:text-base py-3.5 px-6 rounded-xl shadow-sm flex items-center justify-center gap-2 transition duration-200 disabled:opacity-45 disabled:cursor-not-allowed">
-              <span>Start Apply</span>
+              <span>Start Applying</span>
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
             </button>
           </div>
@@ -310,22 +314,22 @@
 
       <!-- Page 2 Dedicated Header: BOLD AND CENTERED -->
       <div class="text-center space-y-3 max-w-4xl mx-auto py-1">
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-bold tracking-tight text-black dark:text-white text-center leading-tight">
-          List of Jobs under 10 applicants. Start applying
-        </h1>
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-bold tracking-tight text-black dark:text-white text-center leading-tight">
+          Verified Live Jobs Matched to Your Resume
+        </h2>
 
         <!-- Dynamic Search, Location, Domain, Sort & Tracking Filter Controls -->
         <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
           <div class="flex items-center gap-1.5 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3 py-1.5 rounded-xl shadow-xs">
-            <input type="search" id="live-search-input" onkeydown="if(event.key==='Enter'){event.preventDefault();executeLiveJobSearch();}" placeholder="Search role, skill, company..." class="bg-transparent text-xs sm:text-sm text-black dark:text-white placeholder-blue-900/45 focus:outline-none w-52 sm:w-72">
+            <input type="search" id="live-search-input" aria-label="Search roles, skills, or companies" onkeydown="if(event.key==='Enter'){event.preventDefault();executeLiveJobSearch();}" placeholder="Search role, skill, company..." class="bg-transparent text-xs sm:text-sm text-black dark:text-white placeholder-blue-900/45 dark:placeholder-blue-300/60 focus:outline-none w-52 sm:w-72">
             <button type="button" onclick="executeLiveJobSearch()" class="px-2.5 py-1 rounded-lg bg-black dark:bg-white text-white dark:text-black text-xs font-semibold hover:opacity-90 transition">
               Search
             </button>
           </div>
 
           <div class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs">
-            <span class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">📍 Location:</span>
-            <select id="location-select" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
+            <label for="location-select" class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">📍 Location:</label>
+            <select id="location-select" aria-label="Filter by location" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
               <option value="all" selected>All Locations</option>
               <option value="Pune">Pune, Maharashtra</option>
               <option value="India">All India</option>
@@ -337,8 +341,8 @@
           </div>
 
           <div class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs">
-            <span class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">🏷️ Domain:</span>
-            <select id="category-filter" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
+            <label for="category-filter" class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">🏷️ Domain:</label>
+            <select id="category-filter" aria-label="Filter by domain" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
               <option value="all">All Domains</option>
               <option value="Support & Technical Operations">Support &amp; Technical Ops</option>
               <option value="Solutions & Customer Engineering">Solutions &amp; Customer Eng</option>
@@ -352,8 +356,8 @@
           </div>
 
           <div class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs">
-            <span class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">⇅ Sort:</span>
-            <select id="sort-select" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
+            <label for="sort-select" class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">⇅ Sort:</label>
+            <select id="sort-select" aria-label="Sort jobs" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
               <option value="ats" selected>Best ATS Match</option>
               <option value="recent">Most Recent</option>
               <option value="applicants">Fewest Applicants</option>
@@ -453,7 +457,7 @@
   <!-- ======================================================== -->
   <!-- MODAL 1: CANDIDATE VAULT (ENTER ONCE, AUTO-APPLY FOREVER)-->
   <!-- ======================================================== -->
-  <div id="vault-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+  <div id="vault-modal" role="dialog" aria-modal="true" aria-labelledby="vault-modal-heading" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl my-auto">
       
       <!-- Modal Header -->
@@ -482,26 +486,26 @@
           </h4>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Full Legal Name</label>
-              <input type="text" id="vault-name" required class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+              <label for="vault-name" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Full Legal Name</label>
+              <input type="text" id="vault-name" required class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white dark:placeholder-blue-300/60 focus:outline-none focus:border-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Email Address</label>
-              <input type="email" id="vault-email" required class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+              <label for="vault-email" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Email Address</label>
+              <input type="email" id="vault-email" required class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white dark:placeholder-blue-300/60 focus:outline-none focus:border-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Phone Number</label>
-              <input type="tel" id="vault-phone" required class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+              <label for="vault-phone" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Phone Number</label>
+              <input type="tel" id="vault-phone" required class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white dark:placeholder-blue-300/60 focus:outline-none focus:border-blue-600">
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Current Location (City, State)</label>
-              <input type="text" id="vault-location" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+              <label for="vault-location" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Current Location (City, State)</label>
+              <input type="text" id="vault-location" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white dark:placeholder-blue-300/60 focus:outline-none focus:border-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Preferred Work Locations</label>
-              <input type="text" id="vault-pref-locations" placeholder="Pune, Bengaluru, Remote, Nagpur" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+              <label for="vault-pref-locations" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Preferred Work Locations</label>
+              <input type="text" id="vault-pref-locations" placeholder="Pune, Bengaluru, Remote, Nagpur" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white dark:placeholder-blue-300/60 focus:outline-none focus:border-blue-600">
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -610,12 +614,12 @@
           </h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">LinkedIn URL</label>
-              <input type="url" id="vault-linkedin" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+              <label for="vault-linkedin" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">LinkedIn URL</label>
+              <input type="url" id="vault-linkedin" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white dark:placeholder-blue-300/60 focus:outline-none focus:border-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">GitHub / Portfolio URL</label>
-              <input type="url" id="vault-github" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+              <label for="vault-github" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">GitHub / Portfolio URL</label>
+              <input type="url" id="vault-github" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white dark:placeholder-blue-300/60 focus:outline-none focus:border-blue-600">
             </div>
           </div>
           <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/70 space-y-2.5">
@@ -644,7 +648,7 @@
                 <input type="password" id="vault-openai-key" placeholder="sk-... (optional, stored locally)" class="w-full bg-white dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
               </div>
             </div>
-            <p id="vault-ai-test-status" class="text-[11px] text-blue-950/65 dark:text-blue-200/75">Stored locally in SQLite for automatic screening-question drafting. Without an API key, FreeUply uses its offline semantic resume engine + 1-click ChatGPT/Gemini Web prompt.</p>
+            <p id="vault-ai-test-status" class="text-[11px] text-blue-950/65 dark:text-blue-200/75">Saved privately in your browser/local Vault for screening-question drafting. Without an API key, FreeUply uses its offline semantic resume engine + 1-click ChatGPT/Gemini Web prompt.</p>
           </div>
         </div>
 
@@ -674,10 +678,10 @@
 
         <!-- Section 6: Default Cover Pitch -->
         <div class="space-y-2 pt-2 border-t border-blue-100 dark:border-blue-900/70">
-          <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-950/65 dark:text-blue-200/75">
-            6. Default Executive Elevator Pitch
-          </h4>
-          <textarea id="vault-cover-note" rows="3" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl p-3 text-xs sm:text-sm font-mono text-black dark:text-white placeholder-blue-900/45 focus:outline-none focus:border-blue-600"></textarea>
+          <label for="vault-cover-note" class="block text-xs font-mono uppercase tracking-wider font-bold text-blue-950/65 dark:text-blue-200/75">
+            <span id="vault-pitch-sec-num">6.</span> Default Executive Elevator Pitch
+          </label>
+          <textarea id="vault-cover-note" rows="3" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl p-3 text-xs sm:text-sm font-mono text-black dark:text-white placeholder-blue-900/45 dark:placeholder-blue-300/60 focus:outline-none focus:border-blue-600"></textarea>
         </div>
 
         <!-- Action Buttons -->
@@ -850,7 +854,7 @@
   <!-- ======================================================== -->
   <!-- MODAL 4: APPLICATION HISTORY & CONFIRMED SUBMISSIONS     -->
   <!-- ======================================================== -->
-  <div id="history-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+  <div id="history-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5 shadow-2xl my-auto">
       
       <!-- Modal Header -->
@@ -1045,7 +1049,7 @@
   </div>
 
   <!-- Guided Application Assistant Modal -->
-  <div id="agent-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+  <div id="agent-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl max-w-2xl w-full p-6 sm:p-7 space-y-4 shadow-2xl my-8">
       <div class="flex items-start justify-between gap-3 border-b border-blue-100 dark:border-blue-900/70 pb-3">
         <div>
@@ -1349,7 +1353,8 @@
       if (/generative ai|genai|llm|ai engineer|ml engineer|machine learning/.test(t)) return ['Generative AI & LLMs', 'genai'];
       if (/support|incident|application support|production support|technical support/.test(t)) return ['Support & Technical Operations', 'support'];
       if (/sre|site reliability|devops|infrastructure|cloud|platform/.test(t)) return ['DevOps & Infrastructure', 'support'];
-      return ['Engineering & Tech', 'support'];
+      if (/\b(software|backend|frontend|full[- ]?stack|java|python|api|developer|engineer|qa|sdet|data)\b/.test(t)) return ['Software & API Engineering', 'support'];
+      return ['General & Operations', 'support'];
     }
 
     async function fetchPublicAtsJobsClientSide() {
@@ -1937,22 +1942,23 @@
 
     function filterRolesForResumeText(text) {
       const content = (text || "").toLowerCase();
-      const isSupport = /\b(production support|application support|cloud support|incident|sla|rca|sre|devops|kubernetes|rancher|opsgenie|servicenow|linux)\b/.test(content);
+      const isSupport = /\b(production support|application support|cloud support|incident|sla|rca|sre|devops|kubernetes|rancher|opsgenie|servicenow|zendesk|linux)\b/.test(content);
       const isGenai = /\b(generative ai|genai|rag|langchain|faiss|llm|openai|vector|prompt engineering|ai\/ml|machine learning)\b/.test(content);
       const isUiux = /\b(ui\/ux|uiux|figma|wireframe|wireframing|prototyping|user research|product design)\b/.test(content);
+      const isSwe = /\b(java|spring boot|python|golang|c\+\+|c#|\.net|node\.?js|react|typescript|javascript|microservices|rest api|backend|full[- ]?stack|software engineer)\b/.test(content);
 
       const matchedTracks = new Set();
-      if (isSupport) matchedTracks.add('support');
+      if (isSupport || isSwe) matchedTracks.add('support');
       if (isGenai) matchedTracks.add('genai');
       if (isUiux) matchedTracks.add('uiux');
 
       if (matchedTracks.size === 0) {
-        return [...MASTER_ROLES].sort((a, b) => a.applicants - b.applicants);
+        return [...MASTER_ROLES].sort((a, b) => (a.applicants ?? 999999) - (b.applicants ?? 999999));
       }
 
       return MASTER_ROLES
         .filter(r => matchedTracks.has(r.target_resume))
-        .sort((a, b) => a.applicants - b.applicants);
+        .sort((a, b) => (a.applicants ?? 999999) - (b.applicants ?? 999999));
     }
 
     const ATS_WEIGHTS = {
@@ -1965,9 +1971,9 @@
     };
 
     const ATS_SKILLS_LEXICON = [
-      "python", "java", "javascript", "typescript", "sql", "linux", "bash",
+      "python", "java", "javascript", "typescript", "c++", "c#", "golang", "rust", "ruby", "react", "node.js", "sql", "linux", "bash",
       "incident management", "root cause analysis", "sla management",
-      "production support", "application support", "cloud support",
+      "production support", "application support", "cloud support", "technical support",
       "troubleshooting", "monitoring", "log analysis", "sre", "devops",
       "ci/cd", "rest api", "microservices", "machine learning",
       "generative ai", "rag", "prompt engineering", "vector search",
@@ -1979,10 +1985,11 @@
     const ATS_TOOLS_LEXICON = [
       "aws", "azure", "gcp", "kubernetes", "docker", "rancher", "terraform",
       "ansible", "jenkins", "github actions", "gitlab ci", "grafana",
-      "prometheus", "datadog", "opsgenie", "pagerduty", "servicenow", "jira",
+      "prometheus", "datadog", "opsgenie", "pagerduty", "servicenow", "zendesk", "jira",
       "splunk", "elk", "postgresql", "mysql", "mongodb", "redis", "faiss",
       "langchain", "openai", "streamlit", "pandas", "scikit-learn", "figma",
-      "sketch", "adobe xd", "git", "postman"
+      "sketch", "adobe xd", "git", "postman", "django", "fastapi", "flask",
+      "spring boot", ".net"
     ];
 
     const ATS_RESP_GROUPS = {
@@ -2028,21 +2035,83 @@
       return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, 'i').test(low);
     }
 
+    function estimateYearsFromDatesJS(text) {
+      const monthMap = {
+        jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3,
+        apr: 4, april: 4, may: 5, jun: 6, june: 6,
+        jul: 7, july: 7, aug: 8, august: 8, sep: 9, sept: 9, september: 9,
+        oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12
+      };
+      const rx = /(?:(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s*[\s,./-]*)?((?:19|20)\d{2})\s*(?:-|–|—|\bto\b)\s*(?:(present|current|now|till\s*date)|(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s*[\s,./-]*)?((?:19|20)\d{2})?/gi;
+      const now = new Date();
+      const curYm = now.getFullYear() * 12 + (now.getMonth() + 1);
+      const intervals = [];
+      let inEdu = false;
+      for (const raw of (text || "").split(/\r?\n/)) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (EDU_HEADER_RX_JS.test(line) && line.split(/\s+/).length <= 5) { inEdu = true; continue; }
+        if (inEdu && SECTION_BREAK_RX_JS.test(line) && line.split(/\s+/).length <= 6) inEdu = false;
+        if (inEdu || /\b(b\.?tech|m\.?tech|b\.?e|bachelor|master|university|college|school|bca|mca|b\.?sc|m\.?sc|mba|b\.?com)\b/i.test(line)) continue;
+        rx.lastIndex = 0;
+        let m;
+        while ((m = rx.exec(line)) !== null) {
+          const [, m1, y1, pres, m2, y2] = m;
+          if (!y1 || (!pres && !y2)) continue;
+          const sy = parseInt(y1, 10);
+          const sm = monthMap[(m1 || "").toLowerCase()] || 1;
+          const ey = pres ? now.getFullYear() : parseInt(y2, 10);
+          const em = pres ? (now.getMonth() + 1) : (monthMap[(m2 || "").toLowerCase()] || (m1 ? 1 : 12));
+          const sYm = sy * 12 + sm;
+          const eYm = Math.min(curYm, ey * 12 + em);
+          if (sy >= 1970 && sy <= now.getFullYear() && eYm > sYm && (eYm - sYm) <= 45 * 12) {
+            intervals.push([sYm, eYm]);
+          }
+        }
+      }
+      if (intervals.length === 0) return null;
+      intervals.sort((a, b) => a[0] - b[0]);
+      const merged = [intervals[0]];
+      for (let i = 1; i < intervals.length; i++) {
+        const [s, e] = intervals[i];
+        const prev = merged[merged.length - 1];
+        if (s <= prev[1]) prev[1] = Math.max(prev[1], e);
+        else merged.push([s, e]);
+      }
+      const totalMonths = merged.reduce((acc, [s, e]) => acc + (e - s), 0);
+      return Math.round((totalMonths / 12) * 10) / 10;
+    }
+
     function parseResumeProfileJS(text) {
       const low = (text || "").toLowerCase();
       let skills = ATS_SKILLS_LEXICON.filter(s => wordPresentJS(s, low));
       if (wordPresentJS("rca", low) && !skills.includes("root cause analysis")) skills.push("root cause analysis");
-      if (wordPresentJS("sla", low) && !skills.includes("sla management")) skills.push("sla management");
+      if ((wordPresentJS("sla", low) || wordPresentJS("slas", low)) && !skills.includes("sla management")) skills.push("sla management");
+      if (wordPresentJS("rest apis", low) && !skills.includes("rest api")) skills.push("rest api");
+      if ((wordPresentJS("ticket triage", low) || wordPresentJS("triage", low)) && !skills.includes("troubleshooting")) skills.push("troubleshooting");
+      if ((wordPresentJS("escalations", low) || wordPresentJS("escalation", low)) && !skills.includes("incident management")) skills.push("incident management");
+      if (/(?:^|[,/(\s])Go(?=[,/)\s]|$)/.test(text || "") && !skills.includes("golang")) skills.push("golang");
 
       const tools = ATS_TOOLS_LEXICON.filter(t => wordPresentJS(t, low));
       skills = skills.filter(s => !tools.includes(s));
 
+      const nonHobbyBlob = low
+        .replace(/\([^)]*(?:hobby|academic|college|course|personal|self[- ]taught)[^)]*\)/g, " ")
+        .split(/\r?\n/)
+        .filter(l => !/\b(hobby|self[- ]taught|academic project|college project|coursework)\b/.test(l))
+        .join("\n");
+
       let yearsExp = null;
-      const expMatch = low.match(/(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s*(?:of)?\s*(?:experience|exp)?/);
+      const expMatch = nonHobbyBlob.match(/(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s*(?:of)?\s*(?:work|professional|industry|relevant)?\s*(?:experience|exp)?/);
       if (expMatch) {
         yearsExp = parseFloat(expMatch[1]);
-      } else if (/\b(fresher|intern|internship|entry[- ]level)\b/.test(low)) {
-        yearsExp = 0;
+      } else {
+        const dateYrs = estimateYearsFromDatesJS(text);
+        if (dateYrs !== null) {
+          yearsExp = dateYrs;
+        } else if (/\b(fresher|intern|internship|entry[- ]level)\b/.test(low)) {
+          yearsExp = 0;
+        }
       }
 
       const qualifications = ATS_QUAL_LEXICON.filter(q => wordPresentJS(q, low));
@@ -2511,6 +2580,8 @@
         { title: 'Site Reliability Engineer (SRE)', skills: ['linux', 'kubernetes', 'monitoring', 'incident management', 'python'], minYrs: 2 },
         { title: 'Junior Generative AI / LLM Engineer', skills: ['python', 'generative ai', 'rag', 'langchain', 'vector search'], minYrs: 0 },
         { title: 'QA Automation / SDET Engineer', skills: ['python', 'rest api', 'postman', 'ci/cd', 'troubleshooting'], minYrs: 0.5 },
+        { title: 'Backend / Software Engineer', skills: ['java', 'spring boot', 'python', 'rest api', 'sql', 'mysql', 'postgresql', 'microservices'], minYrs: 1 },
+        { title: 'Full-Stack Software Engineer', skills: ['javascript', 'typescript', 'react', 'node.js', 'rest api', 'sql'], minYrs: 1 },
         { title: 'UI/UX & Product Designer', skills: ['figma', 'ui/ux design', 'wireframing', 'prototyping', 'user research'], minYrs: 0 }
       ];
       return archetypes.map(a => {
@@ -2862,9 +2933,9 @@
                 </div>
               </div>
               
-              <h4 class="font-serif-luxury font-bold text-lg sm:text-xl text-black dark:text-white leading-snug">
+              <h3 class="font-serif-luxury font-bold text-lg sm:text-xl text-black dark:text-white leading-snug">
                 ${escHtml(r.title)}
-              </h4>
+              </h3>
               <p class="text-sm font-semibold text-black dark:text-white mt-1">
                 ${escHtml(r.company || 'Hiring Tech Co')}
               </p>
@@ -3126,6 +3197,8 @@
       populateVaultFormFields();
       const diskSec = document.getElementById('vault-disk-section');
       if (diskSec) diskSec.classList.toggle('hidden', !HAS_LOCAL_BACKEND);
+      const pitchNum = document.getElementById('vault-pitch-sec-num');
+      if (pitchNum) pitchNum.innerText = HAS_LOCAL_BACKEND ? '6.' : '5.';
       document.getElementById('vault-modal').classList.remove('hidden');
     }
 
@@ -3427,10 +3500,10 @@
           company: card.company || 'Employer',
           role: card.title || 'Target Role',
           status: 'Manual Application Required',
-          current_step: 'Static hosting mode (local Playwright server not active)',
+          current_step: 'Browser web mode (desktop autofill backend not running)',
           filled_fields: [],
           pending_questions: [],
-          error_reason: 'Run python3 server.py locally for Playwright verification, or click "Open Job Page" with the FreeUply Chrome Extension active.'
+          error_reason: 'In browser mode, FreeUply analyzes your resume, scores jobs, and opens verified application links. Click "Open Job Page" to apply directly (with the FreeUply Chrome Extension for 1-click autofill), or run `python3 server.py` locally for automated multi-step form filling.'
         };
         saveRunToLocalCache(fallbackRun);
         renderAgentModal(fallbackRun);
@@ -3606,6 +3679,45 @@
       const url = card.apply_url || card.direct_apply_url;
       if (url) window.open(url, '_blank', 'noopener,noreferrer');
     }
+
+    document.addEventListener('keydown', (e) => {
+      const modalClosers = [
+        ['agent-modal', closeAgentModal],
+        ['pitch-modal', closePitchModal],
+        ['resume-preview-modal', closeResumePreviewModal],
+        ['proof-image-modal', closeProofModal],
+        ['bookmarklet-modal', closeBookmarkletModal],
+        ['history-modal', closeHistoryModal],
+        ['auto-apply-modal', closeAutoApplyModal],
+        ['session-modal', closeSessionModal],
+        ['vault-modal', closeVaultModal],
+      ];
+      const openEntry = modalClosers.find(([id]) => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+      if (!openEntry) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        openEntry[1]();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const modalEl = document.getElementById(openEntry[0]);
+        const focusables = Array.from(modalEl.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+          .filter(el => el.offsetParent !== null);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !modalEl.contains(document.activeElement))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
 
     loadAgentRunsFromBackend();
     loadVerifiedLiveJobs('all');

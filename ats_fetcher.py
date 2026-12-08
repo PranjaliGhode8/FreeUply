@@ -531,11 +531,14 @@ def _collapse_duplicate_jobs(jobs):
 
 def match_live_jobs_to_resume(resume_text, extracted_skills, limit=24, verify_live=True, return_meta=False, profile=None, discovery=None):
     """Discover transferable roles and match, explain, and live-verify real ATS jobs."""
-    jobs = [
+    all_valid = [
         j for j in fetch_all_live_jobs()
         if (j.get("direct_apply_url") or "").strip()
         and not job_verifier.is_search_or_listing_url(j.get("direct_apply_url", ""))[0]
     ]
+    # Prefer fresh postings (<= 60 days old) so stale 100+ day old postings don't clutter results
+    fresh_jobs = [j for j in all_valid if (j.get("hours_ago") is None or j.get("hours_ago", 0) <= 24 * 60)]
+    jobs = fresh_jobs if len(fresh_jobs) >= 20 else all_valid
 
     if discovery is None:
         discovery = career_matcher.discover_related_roles(resume_text, profile=profile, use_ai=bool(profile))
@@ -564,7 +567,9 @@ def match_live_jobs_to_resume(resume_text, extracted_skills, limit=24, verify_li
 
 def search_verified_live_jobs(query, location="", limit=18):
     """Search real live ATS postings using query + transferable alternative job titles, and verify URLs live."""
-    jobs = fetch_all_live_jobs()
+    raw_jobs = fetch_all_live_jobs()
+    fresh_jobs = [j for j in raw_jobs if (j.get("hours_ago") is None or j.get("hours_ago", 0) <= 24 * 60)]
+    jobs = fresh_jobs if len(fresh_jobs) >= 20 else raw_jobs
     q_low = (query or "").strip().lower()
     loc_low = (location or "").strip().lower()
     q_terms = [t for t in re.findall(r"[a-z0-9]{2,}", q_low)]

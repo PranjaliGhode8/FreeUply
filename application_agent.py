@@ -251,6 +251,11 @@ class BasePlatformHandler:
                 };
                 const captcha = document.querySelector('iframe[src*="captcha"], iframe[src*="recaptcha"], iframe[src*="turnstile"], iframe[src*="hcaptcha"], .g-recaptcha, .cf-turnstile');
                 if (captcha && isVis(captcha)) return "CAPTCHA verification required";
+                const titleLow = (document.title || '').toLowerCase();
+                const hLow = Array.from(document.querySelectorAll('h1, h2')).slice(0, 3).map(h => h.innerText || '').join(' ').toLowerCase();
+                if (titleLow.includes('security check') || hLow.includes('security check') || hLow.includes('verify you are human')) {
+                    return "Security check / bot verification required";
+                }
                 const pwd = document.querySelector('input[type="password"]');
                 if (pwd && isVis(pwd)) return "Account sign-in or creation required";
                 return "";
@@ -333,27 +338,43 @@ class BasePlatformHandler:
                     const nm = (el.name || '').toLowerCase();
                     return id.startsWith('hp_') || nm.startsWith('hp_');
                 };
+                const isGenericPlaceholder = (txt) => /^(type here|enter|select|answer|\\.\\.\\.)/i.test((txt || '').trim());
+                const getHumanLabel = (el) => {
+                    const parts = [];
+                    if (el.id) {
+                        try {
+                            const l = document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
+                            if (l && l.innerText) parts.push(l.innerText.trim());
+                        } catch(_) {}
+                    }
+                    const lblBy = el.getAttribute('aria-labelledby');
+                    if (lblBy) {
+                        lblBy.split(/\\s+/).forEach((idRef) => {
+                            const refEl = document.getElementById(idRef);
+                            if (refEl && refEl.innerText) parts.push(refEl.innerText.trim());
+                        });
+                    }
+                    const pl = el.closest('label');
+                    if (pl && pl.innerText) parts.push(pl.innerText.trim());
+                    const wrap = el.closest('[data-automation-id], [class*="field"], [class*="question"], .form-group, li, section');
+                    if (wrap) {
+                        const ql = wrap.querySelector('label, legend, h3, h4, [class*="label"], [class*="title"]');
+                        if (ql && ql.innerText) parts.push(ql.innerText.trim());
+                    }
+                    const aria = (el.getAttribute('aria-label') || '').trim();
+                    if (aria && !isGenericPlaceholder(aria)) parts.push(aria);
+                    const ph = (el.getAttribute('placeholder') || '').trim();
+                    if (parts.length === 0 && ph && !isGenericPlaceholder(ph)) parts.push(ph);
+                    return [...new Set(parts.filter(Boolean))].join(' ').replace(/\\s+/g, ' ').trim();
+                };
                 const getLabel = (el) => {
                     const arr = [
-                        el.getAttribute('aria-label') || '',
+                        getHumanLabel(el),
                         el.getAttribute('placeholder') || '',
                         el.getAttribute('name') || '',
                         el.getAttribute('id') || '',
                         el.getAttribute('data-automation-id') || ''
                     ];
-                    if (el.id) {
-                        try {
-                            const l = document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
-                            if (l) arr.push(l.innerText || '');
-                        } catch(_) {}
-                    }
-                    const pl = el.closest('label');
-                    if (pl) arr.push(pl.innerText || '');
-                    const wrap = el.closest('[data-automation-id], .field, .form-group, .application-question, li');
-                    if (wrap) {
-                        const ql = wrap.querySelector('label, legend, h3, h4, span');
-                        if (ql) arr.push(ql.innerText || '');
-                    }
                     return arr.join(' ').replace(/\\s+/g, ' ').trim();
                 };
                 const setVal = (el, val) => {
@@ -378,9 +399,10 @@ class BasePlatformHandler:
                     const type = (el.type || '').toLowerCase();
                     if (['hidden', 'submit', 'button', 'file', 'checkbox', 'radio', 'password'].includes(type)) continue;
 
+                    const humanLabel = getHumanLabel(el);
                     const rawLabel = getLabel(el);
                     const lbl = rawLabel.toLowerCase();
-                    const fieldKey = el.name || el.id || rawLabel.slice(0, 60);
+                    const fieldKey = el.name || el.id || humanLabel.slice(0, 60) || rawLabel.slice(0, 60);
 
                     // Check custom user-supplied answer first
                     if (p.custom_answers[fieldKey] && setVal(el, p.custom_answers[fieldKey])) {
@@ -449,10 +471,11 @@ class BasePlatformHandler:
                         matched = true;
                     }
 
-                    const isReq = el.required || el.getAttribute('aria-required') === 'true' || rawLabel.includes('*');
+                    const isReq = el.required || el.getAttribute('aria-required') === 'true' || humanLabel.includes('*') || rawLabel.includes('*');
                     if (isReq && (!el.value || !el.value.trim())) {
-                        missing_required.push(rawLabel.slice(0, 80) || fieldKey);
-                        pending_questions.push({ key: fieldKey, label: rawLabel.slice(0, 120) || fieldKey, type: el.tagName.toLowerCase() });
+                        const displayLbl = (humanLabel || rawLabel).slice(0, 120) || fieldKey;
+                        missing_required.push(displayLbl.slice(0, 80));
+                        pending_questions.push({ key: fieldKey, label: displayLbl, type: el.tagName.toLowerCase() });
                     }
                 }
 

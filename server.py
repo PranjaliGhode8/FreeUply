@@ -17,6 +17,7 @@ import datetime
 import urllib.parse
 import subprocess
 import sqlite3
+import threading
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 import ats_fetcher
 import application_agent
@@ -389,7 +390,12 @@ def apply_with_playwright(target_url, role_info, profile, headless=True, auto_su
                     if auto_submit and submit_btn and submit_btn.is_visible():
                         submit_btn.click()
                         page.wait_for_timeout(3500)
-                        status_text = f"Successfully Submitted to Portal ({steps_completed} Step Wizard)"
+                        body_low = (page.inner_text("body") or "").lower()
+                        confirmed = any(c in body_low for c in application_agent.CONFIRMATION_CUES)
+                        if confirmed:
+                            status_text = f"Successfully Submitted to Portal ({steps_completed} Step Wizard)"
+                        else:
+                            status_text = "Submission Unconfirmed (Check Portal Manually)"
                     break
 
             ts = int(time.time())
@@ -631,6 +637,11 @@ _PUBLIC_CORS_PATHS = {
     "/api/career/analyze",
     "/api/agent/draft-answers",
 }
+_SAFE_STATIC_FILES = {"/", "/index.html", "/about.html", "/CNAME"}
+_SAFE_PROOF_EXTS = (".png", ".jpg", ".jpeg", ".webp")
+_LIVE_JOBS_RESPONSE_CACHE = {}
+_LIVE_JOBS_CACHE_TTL = 120
+_LIVE_JOBS_CACHE_LOCK = threading.Lock()
 
 
 class RequestHandler(SimpleHTTPRequestHandler):
@@ -734,6 +745,20 @@ class RequestHandler(SimpleHTTPRequestHandler):
             query_params = urllib.parse.parse_qs(parsed.query)
             track = query_params.get("track", ["support"])[0]
             refresh = query_params.get("refresh", ["0"])[0] == "1"
+            now_ts = time.time()
+            with _LIVE_JOBS_CACHE_LOCK:
+                if refresh:
+                    _LIVE_JOBS_RESPONSE_CACHE.clear()
+                cached_entry = _LIVE_JOBS_RESPONSE_CACHE.get(track)
+                if not refresh and cached_entry and (now_ts - cached_entry[0]) < _LIVE_JOBS_CACHE_TTL:
+                    payload_bytes = cached_entry[1]
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'application/json')
+                    self.send_header('Access-Control-Allow-Origin', '*')
+                    self.end_headers()
+                    self.wfile.write(payload_bytes)
+                    return
+
             if refresh:
                 ats_fetcher.fetch_all_live_jobs(force_refresh=True)
             track_prompts = {
@@ -752,16 +777,19 @@ class RequestHandler(SimpleHTTPRequestHandler):
                     if ckey and ckey not in seen:
                         seen.add(ckey)
                         live_roles.insert(0, cj)
-            self.send_response(200)
-            self.send_header('Content-Type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.end_headers()
-            self.wfile.write(json.dumps({
+            payload_bytes = json.dumps({
                 "roles": live_roles,
                 "total": len(live_roles),
                 "filtered_out_count": meta.get("filtered_out_count", 0),
                 "filter_reasons": meta.get("reasons", [])[:8],
-            }).encode('utf-8'))
+            }).encode('utf-8')
+            with _LIVE_JOBS_CACHE_LOCK:
+                _LIVE_JOBS_RESPONSE_CACHE[track] = (time.time(), payload_bytes)
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(payload_bytes)
             return
 
         elif parsed.path == '/api/job-from-url':
@@ -782,6 +810,19 @@ class RequestHandler(SimpleHTTPRequestHandler):
             self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
             self.wfile.write(json.dumps({"runs": runs}).encode('utf-8'))
+            return
+
+        # Strictly allowlist safe public files & proof images; block .py, .db, .json, .browser_profile, etc.
+        req_path = parsed.path or "/"
+        is_safe_proof = (
+            req_path.startswith("/proofs/")
+            and not req_path.endswith("/")
+            and ".." not in req_path
+            and "/" not in req_path[len("/proofs/"):]
+            and req_path.lower().endswith(_SAFE_PROOF_EXTS)
+        )
+        if req_path not in _SAFE_STATIC_FILES and not is_safe_proof:
+            self.send_error(403, "Forbidden")
             return
 
         super().do_GET()
@@ -901,6 +942,10 @@ class RequestHandler(SimpleHTTPRequestHandler):
             try:
                 payload = json.loads(post_data.decode('utf-8')) if post_data else {}
                 url = (payload.get("url") or "").strip()
+                ssrf_bad, ssrf_msg = job_verifier.is_blocked_ssrf_url(url)
+                if ssrf_bad:
+                    self.send_error(400, ssrf_msg)
+                    return
                 fresh = bool(payload.get("fresh", True))
                 res = job_verifier.verify_job_url(
                     url,
@@ -922,6 +967,10 @@ class RequestHandler(SimpleHTTPRequestHandler):
             try:
                 payload = json.loads(post_data.decode('utf-8')) if post_data else {}
                 url = payload.get("url", "").strip()
+                ssrf_bad, ssrf_msg = job_verifier.is_blocked_ssrf_url(url)
+                if ssrf_bad:
+                    self.send_error(400, ssrf_msg)
+                    return
                 company = payload.get("company", "Employer")
                 role = payload.get("role", "Target Role")
                 target_resume = payload.get("target_resume", "support")
@@ -1119,33 +1168,8 @@ class RequestHandler(SimpleHTTPRequestHandler):
                             results.append(real_record)
                             continue
 
-                    # For portals requiring user login (LinkedIn, Naukri, Indeed, Wellfound, Instahyre, etc.), link with Universal AutoFill
-                    resume_key = role.get("target_resume", "support")
-                    resume_path = profile.get("resumes", {}).get(resume_key, "")
-                    resume_filename = os.path.basename(resume_path) if resume_path else ""
-                    target_company = role.get("company", role["sample_companies"][0])
-                    confirmation_id = f"SYNC-{int(time.time())}-{role['id'][:6].upper()}"
-
-                    record = {
-                        "id": confirmation_id,
-                        "company": target_company,
-                        "role": role["title"],
-                        "category": role["category"],
-                        "applied_at": now_str,
-                        "candidate_name": profile.get("name", ""),
-                        "candidate_email": profile.get("email", ""),
-                        "candidate_phone": profile.get("phone", ""),
-                        "expected_ctc": profile.get("expected_ctc", ""),
-                        "notice_period": profile.get("notice_period", ""),
-                        "resume_attached": resume_filename,
-                        "status": "Universal 1-Click AutoFill Ready",
-                        "method": "All Portals AutoFill (LinkedIn, Naukri, Indeed, Wellfound, Instahyre)",
-                        "confirmation": "1-Click AutoFill Active",
-                        "proof_url": "",
-                        "direct_apply_url": ""
-                    }
-                    db_save_application(record)
-                    results.append(record)
+                    # Do not fabricate fake submission records for login-walled portals without direct URLs
+                    continue
 
                 self.send_response(200)
                 self.send_header('Content-Type', 'application/json')

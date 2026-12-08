@@ -19,6 +19,7 @@ Design principles:
   - Explicitly states this is an estimated compatibility score, not an employer ATS score.
 """
 
+import datetime
 import re
 
 DEFAULT_ATS_WEIGHTS = {
@@ -32,7 +33,7 @@ DEFAULT_ATS_WEIGHTS = {
 
 # Canonical technical & functional skills (distinct from tools & responsibilities)
 CANONICAL_SKILLS = [
-    "python", "java", "javascript", "typescript", "c++", "golang", "rust", "ruby",
+    "python", "java", "javascript", "typescript", "c++", "c#", "golang", "rust", "ruby",
     "flutter", "react", "node.js", "sql", "linux", "bash",
     "incident management", "root cause analysis", "sla management",
     "production support", "application support", "cloud support", "technical support",
@@ -52,10 +53,11 @@ CANONICAL_SKILLS = [
 CANONICAL_TOOLS = [
     "aws", "azure", "gcp", "kubernetes", "docker", "rancher", "terraform",
     "ansible", "jenkins", "github actions", "gitlab ci", "grafana",
-    "prometheus", "datadog", "opsgenie", "pagerduty", "servicenow", "jira",
+    "prometheus", "datadog", "opsgenie", "pagerduty", "servicenow", "zendesk", "jira",
     "splunk", "elk", "postgresql", "mysql", "mongodb", "redis", "faiss",
     "langchain", "openai", "streamlit", "pandas", "scikit-learn", "figma",
     "sketch", "adobe xd", "git", "postman", "django", "fastapi", "flask",
+    "spring boot", ".net",
     "salesforce", "hubspot", "llvm", "gcc",
 ]
 
@@ -91,6 +93,10 @@ SEMANTIC_EQUIVALENTS = {
     "jenkins": [("github actions", 0.65), ("gitlab ci", 0.65), ("ci/cd", 0.70)],
     "production support": [("application support", 0.80), ("technical support", 0.70), ("cloud support", 0.75), ("sre", 0.70)],
     "application support": [("production support", 0.80), ("technical support", 0.70)],
+    "devops": [("sre", 0.75), ("cloud infrastructure", 0.70), ("ci/cd", 0.65)],
+    "sre": [("devops", 0.75), ("production support", 0.70), ("incident management", 0.65)],
+    "zendesk": [("servicenow", 0.70), ("technical support", 0.70)],
+    "servicenow": [("zendesk", 0.70), ("incident management", 0.60)],
     "incident management": [("incident response", 0.85), ("sla management", 0.70)],
     "root cause analysis": [("rca", 0.90), ("troubleshooting", 0.75), ("log analysis", 0.70)],
     "generative ai": [("llm", 0.80), ("rag", 0.75), ("openai", 0.70)],
@@ -196,31 +202,114 @@ def _extract_education_lines(text, low_text):
     return [q.upper() for q in _DISPLAY_DEGREE_TERMS if _word_present(q, low_text)]
 
 
+_MONTH_MAP = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6,
+    "jul": 7, "july": 7, "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+}
+_DATE_RANGE_RX = re.compile(
+    r"(?:(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s*[\s,./-]*)?((?:19|20)\d{2})\s*(?:-|–|—|\bto\b)\s*(?:(present|current|now|till\s*date)|(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s*[\s,./-]*)?((?:19|20)\d{2})?",
+    re.I,
+)
+
+
+def _estimate_years_from_dates(text):
+    """Calculate merged work duration in years from employment date ranges, ignoring Education lines."""
+    now = datetime.date.today()
+    cur_ym = now.year * 12 + now.month
+    intervals = []
+    in_edu = False
+    for raw in (text or "").splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if _EDU_HEADER_RX.match(line) and len(line.split()) <= 5:
+            in_edu = True
+            continue
+        if in_edu and _SECTION_BREAK_RX.match(line) and len(line.split()) <= 6:
+            in_edu = False
+        if in_edu or re.search(r"\b(b\.?tech|m\.?tech|b\.?e|bachelor|master|university|college|school|bca|mca|b\.?sc|m\.?sc|mba|b\.?com)\b", line, re.I):
+            continue
+        for m in _DATE_RANGE_RX.finditer(line):
+            m1, y1, pres, m2, y2 = m.groups()
+            if not y1 or (not pres and not y2):
+                continue
+            sy = int(y1)
+            sm = _MONTH_MAP.get((m1 or "").lower(), 1)
+            if pres:
+                ey, em = now.year, now.month
+            else:
+                ey = int(y2)
+                em = _MONTH_MAP.get((m2 or "").lower(), 12 if not m1 else 1)
+            s_ym = sy * 12 + sm
+            e_ym = min(cur_ym, ey * 12 + em)
+            if 1970 <= sy <= now.year and e_ym > s_ym and (e_ym - s_ym) <= 45 * 12:
+                intervals.append((s_ym, e_ym))
+    if not intervals:
+        return None
+    intervals.sort()
+    merged = [intervals[0]]
+    for s_ym, e_ym in intervals[1:]:
+        ps, pe = merged[-1]
+        if s_ym <= pe:
+            merged[-1] = (ps, max(pe, e_ym))
+        else:
+            merged.append((s_ym, e_ym))
+    total_months = sum(e - s for s, e in merged)
+    return round(total_months / 12.0, 1)
+
+
+def _extract_years_experience(text, low):
+    cleaned_low = re.sub(r"\([^)]*(?:hobby|academic|college|course|personal|self[- ]taught)[^)]*\)", " ", low)
+    # Ignore explicit hobby/academic duration lines when scanning for "X years"
+    non_hobby_lines = [
+        l for l in cleaned_low.splitlines()
+        if not re.search(r"\b(hobby|self[- ]taught|academic project|college project|coursework)\b", l)
+    ]
+    exp_blob = "\n".join(non_hobby_lines)
+    m_exp = re.search(r"(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s*(?:of)?\s*(?:work|professional|industry|relevant)?\s*(?:experience|exp)?", exp_blob)
+    if m_exp:
+        return float(m_exp.group(1))
+    date_yrs = _estimate_years_from_dates(text)
+    if date_yrs is not None:
+        return date_yrs
+    if re.search(r"\b(fresher|intern|internship|entry[- ]level)\b", low):
+        return 0.0
+    return None
+
+
+def _normalize_common_aliases(skills, text, low):
+    if _word_present("rca", low) and "root cause analysis" not in skills:
+        skills.append("root cause analysis")
+    if (_word_present("sla", low) or _word_present("slas", low)) and "sla management" not in skills:
+        skills.append("sla management")
+    if _word_present("rest apis", low) and "rest api" not in skills:
+        skills.append("rest api")
+    if (_word_present("ticket triage", low) or _word_present("triage", low)) and "troubleshooting" not in skills:
+        skills.append("troubleshooting")
+    if (_word_present("escalations", low) or _word_present("escalation", low)) and "incident management" not in skills:
+        skills.append("incident management")
+    if _word_present("ec2", low) or _word_present("s3", low) or _word_present("rds", low):
+        if "aws" not in skills:
+            skills.append("aws")
+    if re.search(r"(?:^|[,/(\s])Go(?=[,/)\s]|$)", text or "") and "golang" not in skills:
+        skills.append("golang")
+    return skills
+
+
 def parse_resume_comprehensive(resume_text):
     """Extract only facts explicitly present in the candidate's resume."""
     text = resume_text or ""
     low = text.lower()
 
-    skills = [s for s in CANONICAL_SKILLS if _word_present(s, low)]
-    # Normalize common abbreviations in resume text
-    if _word_present("rca", low) and "root cause analysis" not in skills:
-        skills.append("root cause analysis")
-    if _word_present("sla", low) and "sla management" not in skills:
-        skills.append("sla management")
-    if _word_present("ec2", low) or _word_present("s3", low) or _word_present("rds", low):
-        if "aws" not in skills:
-            skills.append("aws")
+    skills = _normalize_common_aliases([s for s in CANONICAL_SKILLS if _word_present(s, low)], text, low)
 
     tools = [t for t in CANONICAL_TOOLS if _word_present(t, low)]
     # Remove any overlap so a term is not double-counted in both skills and tools
     skills = [s for s in skills if s not in tools]
 
-    years_exp = None
-    m_exp = re.search(r"(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s*(?:of)?\s*(?:experience|exp)?", low)
-    if m_exp:
-        years_exp = float(m_exp.group(1))
-    elif re.search(r"\b(fresher|intern|internship|entry[- ]level)\b", low):
-        years_exp = 0.0
+    years_exp = _extract_years_experience(text, low)
 
     qualifications = [q for q in QUALIFICATION_TERMS if _word_present(q, low)]
     certifications = [c for c in CERTIFICATION_TERMS if _word_present(c, low)]
@@ -453,10 +542,10 @@ def evaluate_ats_compatibility(resume_profile, job, weights=None):
         + pref_score * w["preferred_and_certs"]
     )
 
-    # Penalty for missing critical mandatory requirements or zero skill overlap
+    # Penalty for missing critical mandatory requirements or zero technical overlap
     critical_missing = missing_mandatory + missing_tools
     total_critical = len(req_skills) + len(req_tools)
-    if len(req_skills) >= 2 and len(missing_mandatory) == len(req_skills):
+    if len(req_skills) >= 2 and len(missing_mandatory) == len(req_skills) and len(matched_tools_details) == 0:
         raw_overall = min(raw_overall, 35)
     elif total_critical > 0 and len(matched_req_details) == 0 and len(matched_tools_details) == 0:
         raw_overall = min(raw_overall, 32)
