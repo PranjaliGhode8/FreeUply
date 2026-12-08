@@ -265,6 +265,17 @@
           </div>
         </div>
 
+        <!-- Discovered Related Roles & Transferable Career Paths -->
+        <div id="analysis-career-paths-box" class="hidden space-y-2.5 pt-2 border-t border-slate-100 dark:border-zinc-800">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Transferable Career Paths &amp; Related Roles (<span id="career-engine-label">AI Matcher</span>)
+            </h4>
+            <span class="text-[11px] text-slate-400">Click any role to search verified open jobs</span>
+          </div>
+          <div id="analysis-career-paths-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        </div>
+
         <!-- Separate Bottom Start Applying CTA -->
         <div class="pt-3 border-t border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
@@ -323,9 +334,13 @@
             <span class="text-xs text-slate-500 font-medium">🏷️ Domain:</span>
             <select id="category-filter" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer">
               <option value="all">All Domains</option>
-              <option value="Support & Cloud Operations">Support &amp; Operations</option>
-              <option value="DevOps & Infrastructure">DevOps &amp; Infrastructure</option>
-              <option value="Generative AI & LLMs">Generative AI &amp; RAG</option>
+              <option value="Support & Technical Operations">Support &amp; Technical Ops</option>
+              <option value="Solutions & Customer Engineering">Solutions &amp; Customer Eng</option>
+              <option value="DevOps & Infrastructure">DevOps &amp; SRE</option>
+              <option value="Generative AI & LLMs">Generative AI &amp; LLMs</option>
+              <option value="Software & API Engineering">Software &amp; API Eng</option>
+              <option value="QA & Reliability">QA &amp; Reliability</option>
+              <option value="Data & Analytics">Data &amp; Analytics</option>
               <option value="UI/UX & Product Design">UI/UX &amp; Product Design</option>
             </select>
           </div>
@@ -349,6 +364,17 @@
             <span>Saved Only</span>
           </label>
         </div>
+      </div>
+
+      <!-- Transferable Related Roles Bar -->
+      <div id="results-career-paths-bar" class="hidden p-4 rounded-2xl bg-white dark:bg-[#141518] border border-slate-200 dark:border-zinc-800 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-mono uppercase tracking-wider font-bold text-slate-600 dark:text-slate-300">
+            Recommended Related Roles from Your Transferable Skills:
+          </span>
+          <button onclick="loadVerifiedLiveJobs('all')" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Reset All Matches</button>
+        </div>
+        <div id="results-career-paths-chips" class="flex flex-wrap gap-2"></div>
       </div>
 
       <!-- Job Cards Grid -->
@@ -2286,7 +2312,9 @@
             detectedSkills = (data.extracted_skills || []).map(s => s.toUpperCase());
             currentRoles = data.roles || [];
             lastFilteredOutCount = Number(data.filtered_out_count || 0);
-            currentRoles.sort((a, b) => (a.applicants ?? 999) - (b.applicants ?? 999));
+            discoveredCareerPaths = data.career_paths || [];
+            transferableProfile = data.transferable_profile || null;
+            renderCareerPathsUI();
             const rp = data.resume_profile || {};
             renderResumeAnalysisPanel(
               data.candidate_name || "Resume Analysis Summary",
@@ -2306,7 +2334,7 @@
         }
       }
 
-      // Fallback analyzer: detect role from resume text + filename without fabricating missing fields
+      // Fallback analyzer: detect capabilities & transferable roles in-browser without fabricating fields
       const effectiveText = textInput.trim() || activeExtractedPdfText || "";
       syncCandidateProfileFromResumeText(effectiveText);
       const fileName = fileInput.files.length > 0 ? fileInput.files[0].name : "";
@@ -2315,12 +2343,133 @@
       resumeProfile.projects = extractProjectLinesJS(effectiveText);
       detectedSkills = [...resumeProfile.skills, ...resumeProfile.tools].map(s => s.toUpperCase());
 
+      discoveredCareerPaths = discoverCareerPathsJS(combinedText, resumeProfile);
+      transferableProfile = { engine: 'browser_capability_matcher' };
+      renderCareerPathsUI();
+
       const nameElem = document.getElementById('display-candidate-name');
       if (nameElem) nameElem.innerText = `${candidateProfile.name || 'Candidate'} (Resume Analyzed)`;
       const pubAts = await fetchPublicAtsJobsClientSide();
-      const basePool = [...filterRolesForResumeText(combinedText), ...(pubAts || []).slice(0, 60)];
-      currentRoles = applyPerJobAtsScoring(basePool, combinedText).sort((a, b) => (b.match_score || 0) - (a.match_score || 0)).slice(0, 24);
+      const basePool = [...filterRolesForResumeText(combinedText), ...(pubAts || []).slice(0, 80)];
+      currentRoles = scoreAndExplainJobsJS(basePool, combinedText, resumeProfile, discoveredCareerPaths).slice(0, 24);
       renderResumeAnalysisPanel(`${candidateProfile.name || 'Candidate'} — Resume Analysis Summary`, resumeProfile, currentRoles);
+    }
+
+    let discoveredCareerPaths = [];
+    let transferableProfile = null;
+
+    function discoverCareerPathsJS(text, resumeProfile) {
+      const pool = new Set([...(resumeProfile.skills || []), ...(resumeProfile.tools || [])]);
+      const yrs = resumeProfile.yearsExp || 0;
+      const archetypes = [
+        { title: 'Product Support Engineer', skills: ['troubleshooting', 'rest api', 'sql', 'root cause analysis', 'jira'], minYrs: 1 },
+        { title: 'Technical Support Engineer', skills: ['troubleshooting', 'linux', 'sql', 'rest api', 'log analysis'], minYrs: 0.5 },
+        { title: 'Application Support Engineer', skills: ['application support', 'sql', 'linux', 'incident management', 'log analysis'], minYrs: 1 },
+        { title: 'Production Support Engineer', skills: ['production support', 'incident management', 'sla management', 'sql', 'linux'], minYrs: 1 },
+        { title: 'L2 Support Engineer', skills: ['troubleshooting', 'root cause analysis', 'sql', 'rest api', 'monitoring'], minYrs: 1 },
+        { title: 'SaaS Support Engineer', skills: ['troubleshooting', 'rest api', 'sql', 'sla management', 'aws'], minYrs: 1 },
+        { title: 'Customer Success Engineer (Technical)', skills: ['rest api', 'troubleshooting', 'sql', 'python'], minYrs: 1 },
+        { title: 'Implementation Support Engineer', skills: ['rest api', 'sql', 'troubleshooting', 'postman'], minYrs: 1 },
+        { title: 'Technical Operations Engineer', skills: ['monitoring', 'linux', 'sql', 'incident management', 'python'], minYrs: 1 },
+        { title: 'Cloud Support Engineer', skills: ['aws', 'linux', 'monitoring', 'troubleshooting'], minYrs: 0.5 },
+        { title: 'Junior DevOps Engineer', skills: ['linux', 'git', 'docker', 'ci/cd', 'aws'], minYrs: 0.5 },
+        { title: 'DevOps Engineer', skills: ['kubernetes', 'docker', 'ci/cd', 'terraform', 'aws', 'linux'], minYrs: 2 },
+        { title: 'Site Reliability Engineer (SRE)', skills: ['linux', 'kubernetes', 'monitoring', 'incident management', 'python'], minYrs: 2 },
+        { title: 'Junior Generative AI / LLM Engineer', skills: ['python', 'generative ai', 'rag', 'langchain', 'vector search'], minYrs: 0 },
+        { title: 'QA Automation / SDET Engineer', skills: ['python', 'rest api', 'postman', 'ci/cd', 'troubleshooting'], minYrs: 0.5 },
+        { title: 'UI/UX & Product Designer', skills: ['figma', 'ui/ux design', 'wireframing', 'prototyping', 'user research'], minYrs: 0 }
+      ];
+      return archetypes.map(a => {
+        const matched = a.skills.filter(s => pool.has(s) || [...pool].some(p => p.includes(s) || s.includes(p)));
+        const missing = a.skills.filter(s => !matched.includes(s));
+        if (matched.length === 0) return null;
+        let score = Math.round((matched.length / a.skills.length) * 78 + (yrs >= a.minYrs ? 18 : 6));
+        if (a.minYrs >= 2 && yrs < 1.5) score = Math.min(score, 62);
+        score = Math.max(25, Math.min(96, score));
+        const tier = score >= 75 ? 'High Match' : (score >= 55 ? 'Transferable Match' : 'Career Transition');
+        return {
+          title: a.title,
+          tier,
+          compatibility_score: score,
+          matched_skills: matched,
+          skills_to_learn: missing,
+          why_relevant: `Matches ${matched.join(', ')}${missing.length ? `; builds toward ${missing.slice(0, 2).join(', ')}` : ''}.`
+        };
+      }).filter(Boolean).sort((a, b) => b.compatibility_score - a.compatibility_score).slice(0, 12);
+    }
+
+    function scoreAndExplainJobsJS(jobs, resumeText, resumeProfile, careerPaths) {
+      const scored = applyPerJobAtsScoring(jobs, resumeText);
+      const lowRes = (resumeText || '').toLowerCase();
+      return scored.map(j => {
+        const tLow = (j.title || '').toLowerCase();
+        const matchPath = (careerPaths || []).find(p => tLow.includes(p.title.toLowerCase()) || p.title.toLowerCase().split(' ').filter(w => w.length > 3).some(w => tLow.includes(w)));
+        const score = j.ats_breakdown ? j.ats_breakdown.overall : (j.match_score || 0);
+        const tier = score >= 75 ? 'High Match' : (score >= 55 ? 'Transferable Match' : (score >= 38 ? 'Career Transition' : 'Low Match'));
+        const strengths = (j.ats_breakdown && j.ats_breakdown.key_strengths) || [];
+        return {
+          ...j,
+          match_tier: tier,
+          matched_via_role: matchPath ? matchPath.title : 'Resume Skill Alignment',
+          transferable_skills: strengths,
+          why_it_matches: matchPath
+            ? `Related to ${matchPath.title}: ${matchPath.why_relevant}`
+            : (strengths.length > 0 ? `Matches your capabilities in ${strengths.slice(0, 3).join(', ')}.` : 'Overlapping technical capabilities.')
+        };
+      }).filter(j => j.match_tier !== 'Low Match' || (j.match_score || 0) >= 35)
+        .sort((a, b) => (b.match_score || 0) - (a.match_score || 0));
+    }
+
+    function searchByRelatedRoleTitle(roleTitle) {
+      const box = document.getElementById('live-search-input');
+      if (box) box.value = roleTitle;
+      goToResultsPage();
+      executeLiveJobSearch();
+    }
+
+    function renderCareerPathsUI() {
+      const aBox = document.getElementById('analysis-career-paths-box');
+      const aList = document.getElementById('analysis-career-paths-list');
+      const rBar = document.getElementById('results-career-paths-bar');
+      const rChips = document.getElementById('results-career-paths-chips');
+      const engLbl = document.getElementById('career-engine-label');
+      if (!Array.isArray(discoveredCareerPaths) || discoveredCareerPaths.length === 0) {
+        if (aBox) aBox.classList.add('hidden');
+        if (rBar) rBar.classList.add('hidden');
+        return;
+      }
+      if (engLbl && transferableProfile) {
+        const eng = transferableProfile.engine || 'local_capability_engine';
+        engLbl.innerText = eng === 'gemini' ? 'Google Gemini Career Engine' : (eng === 'chatgpt' ? 'ChatGPT Career Engine' : 'Capability & Semantic Matcher');
+      }
+      if (aBox && aList) {
+        aList.innerHTML = discoveredCareerPaths.slice(0, 8).map(cp => {
+          const badgeCls = cp.tier === 'High Match'
+            ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+            : (cp.tier === 'Transferable Match'
+              ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
+              : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800');
+          return `
+            <button type="button" onclick="searchByRelatedRoleTitle('${(cp.title || '').replace(/'/g, "\\'")}')" class="text-left p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 hover:border-indigo-400 transition space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-900 dark:text-white">${cp.title}</span>
+                <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${badgeCls}">${cp.tier} · ${cp.compatibility_score}%</span>
+              </div>
+              <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">${cp.why_relevant || ''}</p>
+              ${(cp.skills_to_learn && cp.skills_to_learn.length > 0) ? `<div class="text-[10px] text-slate-400 font-mono">To learn: ${cp.skills_to_learn.slice(0, 3).join(', ')}</div>` : ''}
+            </button>
+          `;
+        }).join('');
+        aBox.classList.remove('hidden');
+      }
+      if (rBar && rChips) {
+        rChips.innerHTML = discoveredCareerPaths.slice(0, 10).map(cp => `
+          <button type="button" onclick="searchByRelatedRoleTitle('${(cp.title || '').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-zinc-800 hover:bg-indigo-600 hover:text-white text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-zinc-700 transition">
+            ${cp.title} (${cp.compatibility_score}%)
+          </button>
+        `).join('');
+        rBar.classList.remove('hidden');
+      }
     }
 
     function renderSkills() {
@@ -2557,10 +2706,15 @@
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider font-mono">
                   ${jobSource} • ${r.category}
                 </span>
-                <div class="flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center justify-end gap-1.5">
                   <span class="inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800" title="${r.verification_reason || 'Direct individual posting URL verified'}">
                     ✓ Verified Live
                   </span>
+                  ${r.match_tier ? `
+                    <span class="inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full ${r.match_tier === 'High Match' ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800' : (r.match_tier === 'Transferable Match' ? 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800')} border">
+                      ${r.match_tier}
+                    </span>
+                  ` : ''}
                   <span class="inline-flex items-center text-xs font-mono font-bold px-2.5 py-1 rounded-full ${(r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0)) >= 75 ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'} border">
                     ${r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0)}% Est. ATS
                   </span>
@@ -2612,6 +2766,16 @@
                 `).join('')}
               </div>
             </div>
+
+            ${(r.why_it_matches || (r.resume_evidence && r.resume_evidence.length > 0)) ? `
+              <div class="rounded-xl border border-indigo-200/70 dark:border-indigo-900/50 bg-indigo-50/40 dark:bg-indigo-950/20 p-2.5 space-y-1 text-[11px]">
+                <div class="font-semibold text-indigo-900 dark:text-indigo-200">
+                  Why This Matches (${r.matched_via_role || r.category || 'Transferable Skills'}):
+                </div>
+                ${r.why_it_matches ? `<p class="text-slate-700 dark:text-slate-300 leading-snug">${r.why_it_matches}</p>` : ''}
+                ${(r.resume_evidence && r.resume_evidence.length > 0) ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 italic truncate" title="${r.resume_evidence[0]}">Resume evidence: "${r.resume_evidence[0]}"</div>` : ''}
+              </div>
+            ` : ''}
 
             <!-- Job-Specific Estimated ATS Compatibility Breakdown -->
             ${r.ats_breakdown ? `

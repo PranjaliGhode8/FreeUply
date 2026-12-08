@@ -20,6 +20,7 @@ import sqlite3
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 import ats_fetcher
 import application_agent
+import career_matcher
 import job_verifier
 import question_assistant
 
@@ -492,32 +493,20 @@ def extract_text_from_pdf(pdf_bytes):
         print(f"Error parsing PDF: {e}")
         return ""
 
-def analyze_resume_text(text):
-    text_lower = text.lower()
-    all_check_skills = [
-        "python", "sql", "aws", "kubernetes", "docker", "linux", "rancher",
-        "grafana", "opsgenie", "bash", "incident management", "rca", "sla",
-        "langchain", "rag", "faiss", "openai", "generative ai", "llm", "vector database",
-        "figma", "ui/ux", "prototyping", "wireframing", "ci/cd", "jenkins",
-        "git", "github", "jira", "servicenow", "rest api", "pandas", "machine learning"
-    ]
-    extracted_skills = [s for s in all_check_skills if s in text_lower]
-
+def analyze_resume_text(text, profile=None):
+    lines = [l.strip() for l in (text or "").split("\n") if l.strip()]
     name = "Candidate"
-    lines = [l.strip() for l in text.split("\n") if l.strip()]
     if lines:
         first_line = lines[0]
         if len(first_line) < 40 and not any(w in first_line.lower() for w in ["resume", "curriculum", "page", "email"]):
             name = first_line
 
-    is_support = any(k in text_lower for k in ["support", "incident", "sla", "rca", "ticket", "operations"])
-    is_genai = any(k in text_lower for k in ["rag", "langchain", "llm", "generative ai", "vector", "faiss"])
-    is_uiux = any(k in text_lower for k in ["figma", "ui/ux", "wireframe", "prototype", "user experience"])
-    is_devops = any(k in text_lower for k in ["kubernetes", "docker", "ci/cd", "terraform", "jenkins", "aws"])
+    discovery = career_matcher.discover_related_roles(text, profile=profile, use_ai=True)
+    cap = discovery["capabilities"]
+    extracted_skills = list(dict.fromkeys([s.lower() for s in cap.get("skills", []) + cap.get("tools", [])]))
 
     matched_roles = []
     curated_candidates = []
-    resume_profile = ats_fetcher.parse_resume_profile(text)
     filtered_out = 0
     filter_reasons = []
 
@@ -525,48 +514,42 @@ def analyze_resume_text(text):
         url = (role.get("direct_apply_url") or "").strip()
         if not url:
             continue
-        matching_skills = [s for s in role["core_skills"] if s in text_lower]
-        if (role["category"] == "Support & Cloud Operations" and is_support) or \
-           (role["category"] == "Generative AI & LLMs" and is_genai) or \
-           (role["category"] == "UI/UX & Product Design" and is_uiux) or \
-           (role["category"] == "DevOps & Infrastructure" and (is_devops or is_support)) or \
-           (not is_support and not is_genai and not is_uiux and not is_devops):
-            item = {
-                "id": role["id"],
-                "title": role["title"],
-                "company": role.get("company", role["sample_companies"][0]),
-                "location": role.get("location", "India (Remote)"),
-                "source": role.get("portal_type", "Breezy HR"),
-                "work_mode": role.get("work_mode", "Full-time"),
-                "recommended_exp": role.get("recommended_experience", "1–3 years"),
-                "category": role["category"],
-                "applicants": None,
-                "hours_ago": idx + 2,
-                "date_posted": f"{idx + 2}h ago",
-                "date_posted_str": f"Posted {idx + 2}h ago",
-                "skills": role["core_skills"],
-                "matching_skills": matching_skills if matching_skills else role["core_skills"][:4],
-                "sample_companies": role["sample_companies"],
-                "direct_apply_url": url,
-                "portal_type": role.get("portal_type", "Breezy HR"),
-                "pitch": role["pitch"],
-                "jd_snippet": role["pitch"],
-                "target_resume": role.get("target_resume", "support")
-            }
-            ats = ats_fetcher.compute_job_ats_score(resume_profile, item)
-            item["match_score"] = ats["overall"]
-            item["ats_breakdown"] = ats
-            curated_candidates.append(item)
+        curated_candidates.append({
+            "id": role["id"],
+            "title": role["title"],
+            "company": role.get("company", role["sample_companies"][0]),
+            "location": role.get("location", "India (Remote)"),
+            "source": role.get("portal_type", "Breezy HR"),
+            "work_mode": role.get("work_mode", "Full-time"),
+            "recommended_exp": role.get("recommended_experience", "1–3 years"),
+            "category": role["category"],
+            "applicants": None,
+            "hours_ago": idx + 2,
+            "date_posted": f"{idx + 2}h ago",
+            "date_posted_str": f"Posted {idx + 2}h ago",
+            "skills": role["core_skills"],
+            "matching_skills": [s for s in role["core_skills"] if s in (text or "").lower()] or role["core_skills"][:4],
+            "sample_companies": role["sample_companies"],
+            "direct_apply_url": url,
+            "portal_type": role.get("portal_type", "Breezy HR"),
+            "pitch": role["pitch"],
+            "jd_snippet": role["pitch"],
+            "target_resume": role.get("target_resume", "support"),
+        })
 
     if curated_candidates:
-        cver = job_verifier.verify_jobs_batch(curated_candidates, max_needed=len(curated_candidates), max_workers=4)
-        matched_roles.extend(cver["verified_jobs"])
-        filtered_out += cver["filtered_out_count"]
-        filter_reasons.extend(cver["reasons"])
+        cur_scored = career_matcher.score_and_explain_jobs(text, curated_candidates, profile=profile, discovery=discovery, limit=len(curated_candidates))
+        if cur_scored["jobs"]:
+            cver = job_verifier.verify_jobs_batch(cur_scored["jobs"], max_needed=len(cur_scored["jobs"]), max_workers=4)
+            matched_roles.extend(cver["verified_jobs"])
+            filtered_out += cver["filtered_out_count"]
+            filter_reasons.extend(cver["reasons"])
 
-    # Merge verified live exact ATS jobs (Greenhouse, Lever, Ashby, Workday)
+    # Merge verified live exact ATS jobs across all discovered transferable roles
     try:
-        live_matches, lver = ats_fetcher.match_live_jobs_to_resume(text, extracted_skills, limit=18, verify_live=True, return_meta=True)
+        live_matches, lver = ats_fetcher.match_live_jobs_to_resume(
+            text, extracted_skills, limit=24, verify_live=True, return_meta=True, profile=profile, discovery=discovery
+        )
         filtered_out += lver.get("filtered_out_count", 0)
         filter_reasons.extend(lver.get("reasons", []))
         seen = {(r["company"].lower(), r["title"].lower()) for r in matched_roles}
@@ -578,25 +561,30 @@ def analyze_resume_text(text):
     except Exception:
         pass
 
-    project_lines = [
-        l.strip() for l in lines
-        if any(k in l.lower() for k in ["project", "built ", "developed ", "architected ", "designed ", "implemented ", "automated "])
-    ][:4]
+    tier_order = {"High Match": 0, "Transferable Match": 1, "Career Transition": 2, "Low Match": 3}
+    matched_roles.sort(key=lambda x: (tier_order.get(x.get("match_tier", "Low Match"), 3), -x.get("match_score", 0), x.get("hours_ago", 999)))
 
-    matched_roles.sort(key=lambda x: (x.get("hours_ago", 999), -x.get("match_score", 0)))
     return {
         "candidate_name": name,
         "extracted_skills": extracted_skills,
         "resume_profile": {
-            "years_exp": resume_profile.get("years_exp"),
-            "qualifications": resume_profile.get("qualifications", []),
-            "responsibilities": resume_profile.get("responsibilities", []),
-            "projects": project_lines,
+            "years_exp": cap.get("years_exp"),
+            "qualifications": cap.get("qualifications", []),
+            "responsibilities": cap.get("responsibilities", []),
+            "projects": cap.get("projects", []),
         },
+        "transferable_profile": {
+            "engine": discovery["engine"],
+            "professional_skills": cap.get("professional_skills", []),
+            "foundational_skills": cap.get("foundational_skills", []),
+            "clusters": cap.get("clusters", {}),
+            "previous_titles": cap.get("previous_titles", []),
+        },
+        "career_paths": discovery["recommended_roles"],
         "total_roles_found": len(matched_roles),
         "filtered_out_count": filtered_out,
         "filter_reasons": filter_reasons[:8],
-        "roles": matched_roles
+        "roles": matched_roles,
     }
 
 class RequestHandler(SimpleHTTPRequestHandler):
@@ -801,6 +789,26 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 self.send_error(400, str(e))
                 return
 
+        elif self.path == '/api/career/analyze':
+            try:
+                payload = json.loads(post_data.decode('utf-8')) if post_data else {}
+                profile = db_load_profile()
+                rtext = (payload.get("resume_text") or profile.get("resume_text") or "").strip()
+                res = career_matcher.discover_related_roles(
+                    rtext,
+                    profile=profile,
+                    use_ai=bool(payload.get("use_ai", True)),
+                )
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": True, **res}).encode('utf-8'))
+                return
+            except Exception as e:
+                self.send_error(400, str(e))
+                return
+
         elif self.path == '/api/jobs/verify':
             try:
                 payload = json.loads(post_data.decode('utf-8')) if post_data else {}
@@ -950,6 +958,7 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 resume_text = ""
 
             # Persist latest resume_text in local profile so question_assistant stays grounded in real resume
+            prof = None
             try:
                 prof = db_load_profile()
                 prof["resume_text"] = resume_text[:6000]
@@ -957,7 +966,7 @@ class RequestHandler(SimpleHTTPRequestHandler):
             except Exception:
                 pass
 
-            analysis_result = analyze_resume_text(resume_text)
+            analysis_result = analyze_resume_text(resume_text, profile=prof)
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
             self.send_header('Access-Control-Allow-Origin', '*')

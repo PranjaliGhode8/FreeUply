@@ -14,6 +14,7 @@ import sqlite3
 import urllib.error
 import urllib.request
 import ats_engine
+import career_matcher
 import job_verifier
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -109,20 +110,28 @@ def _extract_skills(text):
 def _classify_role(title, jd_text):
     title_low = (title or "").lower()
     blob = f"{title_low} {(jd_text or '')[:600].lower()}"
-    if any(k in title_low for k in ["ui/ux", "ui ux", "product designer", "ux designer", "ux researcher", "design"]):
+    if any(k in title_low for k in ["ui/ux", "ui ux", "product designer", "ux designer", "ux researcher"]):
         return "UI/UX & Product Design", "uiux"
-    if any(k in title_low for k in ["generative ai", "genai", "llm", "ai engineer", "ml engineer", "machine learning", "ai/ml"]):
+    if any(k in title_low for k in ["generative ai", "genai", "llm", "ai engineer", "ml engineer", "machine learning", "ai/ml", "forward deployed"]):
         return "Generative AI & LLMs", "genai"
-    if any(k in title_low for k in ["support", "incident", "application support", "production support", "technical support", "cloud support"]):
-        return "Support & Cloud Operations", "support"
-    if any(k in title_low for k in ["sre", "site reliability", "devops", "infrastructure", "platform engineer", "cloud engineer"]):
+    if any(k in title_low for k in ["customer success", "solutions engineer", "implementation", "developer advocate"]):
+        return "Solutions & Customer Engineering", "support"
+    if any(k in title_low for k in ["support", "incident", "application support", "production support", "technical support", "cloud support", "technical operations", "application operations"]):
+        return "Support & Technical Operations", "support"
+    if any(k in title_low for k in ["sre", "site reliability", "devops", "infrastructure", "platform engineer", "cloud engineer", "release engineer"]):
         return "DevOps & Infrastructure", "support"
+    if any(k in title_low for k in ["qa", "sdet", "test automation", "quality engineer"]):
+        return "QA & Reliability", "support"
+    if any(k in title_low for k in ["data analyst", "analytics", "business analyst"]):
+        return "Data & Analytics", "support"
+    if any(k in title_low for k in ["backend", "api", "integration engineer", "software engineer", "python"]):
+        return "Software & API Engineering", "support"
     if re.search(r"\b(figma|wireframe|prototyping|user research)\b", blob):
         return "UI/UX & Product Design", "uiux"
     if re.search(r"\b(langchain|rag|faiss|generative ai|llm)\b", blob):
         return "Generative AI & LLMs", "genai"
     if re.search(r"\b(production support|application support|incident management|servicenow|opsgenie)\b", blob):
-        return "Support & Cloud Operations", "support"
+        return "Support & Technical Operations", "support"
     return "Engineering & Tech", "support"
 
 
@@ -474,68 +483,61 @@ def compute_job_ats_score(resume_profile, job):
     return ats_engine.evaluate_ats_compatibility(resume_profile, job)
 
 
-def match_live_jobs_to_resume(resume_text, extracted_skills, limit=18, verify_live=True, return_meta=False):
-    """Filter, rank, and live-verify real ATS jobs against the candidate's resume."""
-    jobs = fetch_all_live_jobs()
-    low_text = (resume_text or "").lower()
-    resume_profile = parse_resume_profile(resume_text)
-    if extracted_skills:
-        merged_skills = list(dict.fromkeys(resume_profile["skills"] + [s.lower() for s in extracted_skills if s.lower() not in resume_profile.get("tools", [])]))
-        resume_profile["skills"] = merged_skills
+def match_live_jobs_to_resume(resume_text, extracted_skills, limit=24, verify_live=True, return_meta=False, profile=None, discovery=None):
+    """Discover transferable roles and match, explain, and live-verify real ATS jobs."""
+    jobs = [
+        j for j in fetch_all_live_jobs()
+        if (j.get("direct_apply_url") or "").strip()
+        and not job_verifier.is_search_or_listing_url(j.get("direct_apply_url", ""))[0]
+    ]
 
-    is_support = any(k in low_text for k in ["support", "incident", "sla", "rca", "sre", "devops", "kubernetes", "linux"])
-    is_genai = any(k in low_text for k in ["rag", "langchain", "llm", "generative ai", "faiss", "ai/ml", "machine learning"])
-    is_uiux = any(k in low_text for k in ["figma", "ui/ux", "wireframe", "prototyping", "product design"])
+    if discovery is None:
+        discovery = career_matcher.discover_related_roles(resume_text, profile=profile, use_ai=bool(profile))
 
-    matched = []
-    for job in jobs:
-        if not (job.get("direct_apply_url") or "").strip():
-            continue
-        is_bad, _ = job_verifier.is_search_or_listing_url(job.get("direct_apply_url", ""))
-        if is_bad:
-            continue
-
-        cat = job.get("category", "")
-        if cat == "Engineering & Tech":
-            title_low = job["title"].lower()
-            if not any(k in title_low for k in ["support", "devops", "sre", "cloud", "ai", "ml", "python", "design", "ux", "ui"]):
-                continue
-
-        track_hit = (
-            (is_support and cat in ("Support & Cloud Operations", "DevOps & Infrastructure"))
-            or (is_genai and cat == "Generative AI & LLMs")
-            or (is_uiux and cat == "UI/UX & Product Design")
-        )
-
-        if not track_hit:
-            continue
-
-        ats = compute_job_ats_score(resume_profile, job)
-        enriched = dict(job)
-        enriched["match_score"] = ats["overall"]
-        enriched["ats_breakdown"] = ats
-        matched.append(enriched)
-
-    # Sort freshest first, then highest ATS compatibility score
-    matched.sort(key=lambda x: (x.get("hours_ago", 999), -x.get("match_score", 0)))
+    scored = career_matcher.score_and_explain_jobs(
+        resume_text,
+        jobs,
+        profile=profile,
+        discovery=discovery,
+        limit=max(limit * 3, 45),
+    )
+    ranked_candidates = scored["jobs"]
 
     if not verify_live:
-        out = matched[:limit]
-        return (out, {"filtered_out_count": 0, "reasons": []}) if return_meta else out
+        out = ranked_candidates[:limit]
+        if return_meta:
+            return out, {"filtered_out_count": 0, "reasons": [], "discovery": discovery}
+        return out
 
-    check_pool = matched[:max(limit * 3, 45)]
-    ver = job_verifier.verify_jobs_batch(check_pool, max_needed=limit, max_workers=10, use_cache=True)
+    ver = job_verifier.verify_jobs_batch(ranked_candidates, max_needed=limit, max_workers=10, use_cache=True)
+    ver["discovery"] = discovery
     if return_meta:
         return ver["verified_jobs"], ver
     return ver["verified_jobs"]
 
 
 def search_verified_live_jobs(query, location="", limit=18):
-    """Search real live ATS postings by keyword/location and verify every returned URL live."""
+    """Search real live ATS postings using query + transferable alternative job titles, and verify URLs live."""
     jobs = fetch_all_live_jobs()
     q_low = (query or "").strip().lower()
     loc_low = (location or "").strip().lower()
     q_terms = [t for t in re.findall(r"[a-z0-9]{2,}", q_low)]
+
+    generic_nouns = {"engineer", "developer", "specialist", "analyst", "associate", "manager", "senior", "junior", "lead", "staff", "intern"}
+    domain_terms = [t for t in q_terms if t not in generic_nouns and len(t) >= 3]
+
+    # Expand search ONLY across related alternative job titles sharing overlapping capability clusters
+    related_phrases = set()
+    if q_low:
+        matched_clusters = set()
+        for arch in career_matcher.ROLE_ARCHETYPES:
+            arch_terms = [arch["title"].lower()] + [s.lower() for s in arch.get("search_terms", [])]
+            if any(q_low in t or t in q_low for t in arch_terms) or (domain_terms and all(dt in " ".join(arch_terms) for dt in domain_terms)):
+                related_phrases.update(arch_terms)
+                matched_clusters.update(arch.get("clusters", [])[:1])
+        for arch in career_matcher.ROLE_ARCHETYPES:
+            if matched_clusters and arch.get("clusters", [None])[0] in matched_clusters:
+                related_phrases.update([arch["title"].lower()] + [s.lower() for s in arch.get("search_terms", [])])
 
     scored = []
     for job in jobs:
@@ -550,28 +552,43 @@ def search_verified_live_jobs(query, location="", limit=18):
         job_loc_low = (job.get("location") or "").lower()
 
         rel = 0
+        matched_via = ""
         if q_low and q_low in title_low:
-            rel += 10
+            rel += 16
+            matched_via = job.get("title", "")
         if q_low and q_low in company_low:
             rel += 6
-        for t in q_terms:
+        for t in domain_terms or q_terms:
+            weight = 1 if t in generic_nouns else 5
             if t in title_low:
-                rel += 4
+                rel += weight
             elif t in jd_low:
-                rel += 2
+                rel += max(1, weight - 3)
 
-        if q_terms and rel == 0:
+        # Transferable title expansion match
+        if related_phrases:
+            for rp in sorted(related_phrases, key=len, reverse=True):
+                if rp in title_low:
+                    rel += 9
+                    if not matched_via:
+                        matched_via = f"Related role ({rp.title()})"
+                    break
+
+        if (domain_terms or q_terms) and rel < 4:
             continue
 
         if loc_low and loc_low not in ("all", "india", "remote") and (loc_low in job_loc_low or "remote" in job_loc_low):
             rel += 2
 
         item = dict(job)
+        if matched_via and q_low not in title_low:
+            item["matched_via_role"] = matched_via
+            item["why_it_matches"] = f"Related to '{query}' through overlapping responsibilities ({matched_via})."
         item["_rel"] = rel
         scored.append(item)
 
     scored.sort(key=lambda x: (-x["_rel"], x.get("hours_ago", 999)))
-    ver = job_verifier.verify_jobs_batch(scored[:max(limit * 3, 40)], max_needed=limit, max_workers=10, use_cache=True)
+    ver = job_verifier.verify_jobs_batch(scored[:max(limit * 3, 45)], max_needed=limit, max_workers=10, use_cache=True)
     for j in ver["verified_jobs"]:
         j.pop("_rel", None)
     return ver
