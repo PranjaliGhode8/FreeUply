@@ -13,6 +13,7 @@ import re
 import sqlite3
 import urllib.error
 import urllib.request
+import ats_engine
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "jobs.db")
@@ -185,6 +186,7 @@ def fetch_greenhouse(board_slug, company_name):
                 "category": category,
                 "target_resume": target_resume,
                 "jd_snippet": jd_plain[:260],
+                "jd_full": jd_plain[:3000],
             })
     except Exception:
         pass
@@ -230,6 +232,7 @@ def fetch_lever(company_slug, company_name):
                 "category": category,
                 "target_resume": target_resume,
                 "jd_snippet": jd_plain[:260],
+                "jd_full": jd_plain[:3000],
             })
     except Exception:
         pass
@@ -271,6 +274,7 @@ def fetch_ashby(company_slug, company_name):
                 "category": category,
                 "target_resume": target_resume,
                 "jd_snippet": jd_plain[:260],
+                "jd_full": jd_plain[:3000],
             })
     except Exception:
         pass
@@ -460,102 +464,13 @@ QUALIFICATION_TERMS = [
 
 
 def parse_resume_profile(resume_text):
-    """Extract only what is genuinely present in the resume without fabrication."""
-    low = (resume_text or "").lower()
-    skills = _extract_skills(resume_text)
-
-    years_exp = None
-    m_exp = re.search(r"(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s*(?:of)?\s*(?:experience|exp)?", low)
-    if m_exp:
-        years_exp = float(m_exp.group(1))
-    elif re.search(r"\b(fresher|intern|internship|entry[- ]level)\b", low):
-        years_exp = 0.0
-
-    qualifications = [q for q in QUALIFICATION_TERMS if re.search(r"(?<![a-z0-9])" + re.escape(q) + r"(?![a-z0-9])", low)]
-    responsibilities = [r for r in RESPONSIBILITY_TERMS if r in low]
-
-    return {
-        "skills": [s.lower() for s in skills],
-        "years_exp": years_exp,
-        "qualifications": qualifications,
-        "responsibilities": responsibilities,
-    }
-
-
-def _parse_job_min_years(exp_str):
-    if not exp_str or "not specified" in exp_str.lower() or "see job" in exp_str.lower():
-        return None
-    m = re.search(r"(\d+)", exp_str)
-    return float(m.group(1)) if m else None
+    """Delegate to the comprehensive 6-criteria resume parser."""
+    return ats_engine.parse_resume_comprehensive(resume_text)
 
 
 def compute_job_ats_score(resume_profile, job):
-    """Compute a per-job estimated ATS compatibility score across 4 dimensions."""
-    job_skills = [s.lower() for s in (job.get("skills") or [])]
-    jd_blob = f"{job.get('jd_snippet', '')} {job.get('pitch', '')}".lower()
-
-    # 1. Skills Match (40%)
-    if job_skills:
-        matched_sk = [s for s in job_skills if s in resume_profile["skills"] or any(s in rs or rs in s for rs in resume_profile["skills"])]
-        skills_score = round((len(matched_sk) / len(job_skills)) * 100)
-        skills_note = f"{len(matched_sk)}/{len(job_skills)} skills"
-    else:
-        skills_score = 30 if resume_profile["skills"] else 0
-        skills_note = "Limited job skill list"
-
-    # 2. Experience Match (25%)
-    cand_yrs = resume_profile["years_exp"]
-    req_min = _parse_job_min_years(job.get("recommended_exp", ""))
-    if cand_yrs is None:
-        exp_score = 25
-        exp_note = "Years not found in resume"
-    elif req_min is None:
-        exp_score = 70
-        exp_note = f"{cand_yrs:g} yrs in resume (job exp unspecified)"
-    elif cand_yrs >= req_min:
-        exp_score = 95 if cand_yrs <= req_min + 4 else 85
-        exp_note = f"{cand_yrs:g} yrs meets {req_min:g}+ yrs"
-    elif req_min > 0:
-        exp_score = max(20, round((cand_yrs / req_min) * 100))
-        exp_note = f"{cand_yrs:g} yrs vs {req_min:g}+ yrs required"
-    else:
-        exp_score = 90
-        exp_note = "Entry-level aligned"
-
-    # 3. Responsibility Match (20%)
-    job_resp = [r for r in RESPONSIBILITY_TERMS if r in jd_blob]
-    if job_resp:
-        matched_resp = [r for r in job_resp if r in resume_profile["responsibilities"]]
-        resp_score = round((len(matched_resp) / len(job_resp)) * 100)
-        resp_note = f"{len(matched_resp)}/{len(job_resp)} duties matched"
-    else:
-        resp_score = 35 if resume_profile["responsibilities"] else 15
-        resp_note = "General JD duties"
-
-    # 4. Qualification Match (15%)
-    cand_quals = resume_profile["qualifications"]
-    if not cand_quals:
-        qual_score = 20
-        qual_note = "Not found in resume"
-    else:
-        job_quals = [q for q in QUALIFICATION_TERMS if q in jd_blob]
-        if job_quals:
-            q_hit = any(q in cand_quals for q in job_quals)
-            qual_score = 95 if q_hit else 65
-            qual_note = "Matches listed qualification" if q_hit else "Degree listed in resume"
-        else:
-            qual_score = 80
-            qual_note = "Qualification listed in resume"
-
-    overall = round(skills_score * 0.40 + exp_score * 0.25 + resp_score * 0.20 + qual_score * 0.15)
-    return {
-        "overall": overall,
-        "skills": {"score": skills_score, "note": skills_note},
-        "experience": {"score": exp_score, "note": exp_note},
-        "responsibility": {"score": resp_score, "note": resp_note},
-        "qualification": {"score": qual_score, "note": qual_note},
-        "disclaimer": "Estimated ATS compatibility based on your resume vs. this job posting (not an employer ATS score).",
-    }
+    """Delegate to the configurable 6-criteria semantic ATS evaluator."""
+    return ats_engine.evaluate_ats_compatibility(resume_profile, job)
 
 
 def match_live_jobs_to_resume(resume_text, extracted_skills, limit=18):
@@ -564,7 +479,7 @@ def match_live_jobs_to_resume(resume_text, extracted_skills, limit=18):
     low_text = (resume_text or "").lower()
     resume_profile = parse_resume_profile(resume_text)
     if extracted_skills:
-        merged_skills = list(dict.fromkeys(resume_profile["skills"] + [s.lower() for s in extracted_skills]))
+        merged_skills = list(dict.fromkeys(resume_profile["skills"] + [s.lower() for s in extracted_skills if s.lower() not in resume_profile.get("tools", [])]))
         resume_profile["skills"] = merged_skills
 
     is_support = any(k in low_text for k in ["support", "incident", "sla", "rca", "sre", "devops", "kubernetes", "linux"])

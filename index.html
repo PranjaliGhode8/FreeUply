@@ -1609,34 +1609,87 @@
         .sort((a, b) => a.applicants - b.applicants);
     }
 
+    const ATS_WEIGHTS = {
+      required_skills: 0.30,
+      experience: 0.25,
+      responsibilities: 0.20,
+      tools: 0.10,
+      qualifications: 0.10,
+      preferred_and_certs: 0.05
+    };
+
     const ATS_SKILLS_LEXICON = [
-      "python", "sql", "aws", "kubernetes", "docker", "linux", "rancher",
-      "grafana", "opsgenie", "bash", "incident management", "incident response",
-      "rca", "sla", "langchain", "rag", "faiss", "openai", "generative ai",
-      "llm", "vector", "figma", "ui/ux", "prototyping", "wireframing", "ci/cd",
-      "jenkins", "git", "jira", "servicenow", "rest api", "pandas",
-      "machine learning", "terraform", "monitoring", "troubleshooting", "sre"
+      "python", "java", "javascript", "typescript", "sql", "linux", "bash",
+      "incident management", "root cause analysis", "sla management",
+      "production support", "application support", "cloud support",
+      "troubleshooting", "monitoring", "log analysis", "sre", "devops",
+      "ci/cd", "rest api", "microservices", "machine learning",
+      "generative ai", "rag", "prompt engineering", "vector search",
+      "ui/ux design", "wireframing", "prototyping", "user research",
+      "usability testing", "design systems", "relational databases",
+      "cloud infrastructure", "container orchestration", "automation scripting"
     ];
 
-    const ATS_RESP_LEXICON = [
-      "incident management", "troubleshooting", "root cause", "rca", "monitoring",
-      "automation", "scripting", "deployment", "ci/cd", "debugging", "log analysis",
-      "api", "database", "sql", "kubernetes", "cloud", "sla", "rag", "llm",
-      "prototyping", "wireframing", "user research", "design", "testing", "support"
+    const ATS_TOOLS_LEXICON = [
+      "aws", "azure", "gcp", "kubernetes", "docker", "rancher", "terraform",
+      "ansible", "jenkins", "github actions", "gitlab ci", "grafana",
+      "prometheus", "datadog", "opsgenie", "pagerduty", "servicenow", "jira",
+      "splunk", "elk", "postgresql", "mysql", "mongodb", "redis", "faiss",
+      "langchain", "openai", "streamlit", "pandas", "scikit-learn", "figma",
+      "sketch", "adobe xd", "git", "postman"
     ];
+
+    const ATS_RESP_GROUPS = {
+      incident_triage: ["incident management", "incident response", "triage", "p0", "p1", "on-call", "escalation", "sla"],
+      root_cause_debugging: ["root cause", "rca", "debug", "troubleshoot", "diagnos", "log analysis", "correlating"],
+      monitoring_reliability: ["monitoring", "alert", "telemetry", "observability", "uptime", "availability", "mttr", "runbook"],
+      automation_scripting: ["automat", "scripting", "reduce manual", "toil", "workflow"],
+      deployment_cicd: ["deploy", "ci/cd", "pipeline", "release", "autoscaling", "container lifecycle"],
+      api_db_investigation: ["database", "query", "stored procedure", "api integration", "microservice"],
+      ai_rag_building: ["rag", "retrieval", "vector", "embedding", "llm", "agentic", "prompt"],
+      ux_design_process: ["wireframe", "prototype", "user research", "usability", "journey map", "component system", "case study"]
+    };
+
+    const ATS_SEMANTIC_EQUIV = {
+      "sql": [["postgresql", 0.75], ["mysql", 0.75], ["relational databases", 0.75]],
+      "relational databases": [["sql", 0.75], ["postgresql", 0.75], ["mysql", 0.75]],
+      "aws": [["cloud infrastructure", 0.65], ["azure", 0.55], ["gcp", 0.55]],
+      "kubernetes": [["rancher", 0.80], ["container orchestration", 0.75], ["docker", 0.60]],
+      "grafana": [["prometheus", 0.70], ["datadog", 0.65], ["monitoring", 0.60]],
+      "opsgenie": [["pagerduty", 0.80], ["servicenow", 0.55]],
+      "ci/cd": [["jenkins", 0.75], ["github actions", 0.75], ["gitlab ci", 0.75]],
+      "production support": [["application support", 0.80], ["cloud support", 0.75], ["sre", 0.70]],
+      "incident management": [["incident response", 0.85], ["sla management", 0.70]],
+      "root cause analysis": [["troubleshooting", 0.75], ["log analysis", 0.70]],
+      "generative ai": [["llm", 0.80], ["rag", 0.75], ["openai", 0.70]],
+      "figma": [["sketch", 0.70], ["adobe xd", 0.70], ["prototyping", 0.60]],
+      "ui/ux design": [["wireframing", 0.75], ["prototyping", 0.75], ["user research", 0.70]]
+    };
 
     const ATS_QUAL_LEXICON = [
       "b.tech", "b.e", "bachelor", "master", "m.tech", "mca", "bca", "b.sc", "m.sc",
       "mba", "degree", "computer science", "information technology", "engineering",
-      "certified", "certification", "diploma", "graduate"
+      "diploma", "graduate"
     ];
+
+    const ATS_CERT_LEXICON = [
+      "aws certified", "certified kubernetes", "cka", "ckad", "azure certified",
+      "itil", "scrum", "certification", "certified"
+    ];
+
+    function wordPresentJS(term, low) {
+      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, 'i').test(low);
+    }
 
     function parseResumeProfileJS(text) {
       const low = (text || "").toLowerCase();
-      const skills = ATS_SKILLS_LEXICON.filter(s => {
-        const escaped = s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, 'i').test(low);
-      });
+      let skills = ATS_SKILLS_LEXICON.filter(s => wordPresentJS(s, low));
+      if (wordPresentJS("rca", low) && !skills.includes("root cause analysis")) skills.push("root cause analysis");
+      if (wordPresentJS("sla", low) && !skills.includes("sla management")) skills.push("sla management");
+
+      const tools = ATS_TOOLS_LEXICON.filter(t => wordPresentJS(t, low));
+      skills = skills.filter(s => !tools.includes(s));
 
       let yearsExp = null;
       const expMatch = low.match(/(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s*(?:of)?\s*(?:experience|exp)?/);
@@ -1646,91 +1699,177 @@
         yearsExp = 0;
       }
 
-      const qualifications = ATS_QUAL_LEXICON.filter(q => {
-        const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, 'i').test(low);
-      });
+      const qualifications = ATS_QUAL_LEXICON.filter(q => wordPresentJS(q, low));
+      const certifications = ATS_CERT_LEXICON.filter(c => wordPresentJS(c, low));
+      const responsibilities = Object.keys(ATS_RESP_GROUPS).filter(k =>
+        ATS_RESP_GROUPS[k].some(cue => low.includes(cue))
+      );
 
-      const responsibilities = ATS_RESP_LEXICON.filter(r => low.includes(r));
+      return {
+        rawLength: (text || "").trim().length,
+        skills,
+        tools,
+        yearsExp,
+        qualifications,
+        certifications,
+        responsibilities
+      };
+    }
 
-      return { skills, yearsExp, qualifications, responsibilities };
+    function bestMatchRatioJS(target, candPool) {
+      if (candPool.includes(target)) return [1.0, `${target} (exact)`];
+      for (const c of candPool) {
+        if (target.includes(c) || c.includes(target)) return [0.85, `${target} (~${c})`];
+      }
+      const eqs = ATS_SEMANTIC_EQUIV[target] || [];
+      for (const [eq, ratio] of eqs) {
+        if (candPool.includes(eq)) return [ratio, `${target} (transferable: ${eq})`];
+      }
+      return [0, null];
     }
 
     function computeJobAtsScoreJS(resumeProfile, job) {
-      const jobSkills = (job.skills || job.core_skills || []).map(s => s.toLowerCase());
-      const jdBlob = `${job.jd_snippet || ''} ${job.pitch || ''}`.toLowerCase();
+      const jdFull = `${job.title || ''} ${job.jd_full || job.jd_snippet || job.pitch || ''}`.toLowerCase();
+      const explicitSkills = (job.skills || job.core_skills || []).map(s => s.toLowerCase());
+      const reqSkills = [...new Set([
+        ...ATS_SKILLS_LEXICON.filter(s => wordPresentJS(s, jdFull)),
+        ...explicitSkills.filter(es => !ATS_TOOLS_LEXICON.includes(es))
+      ])];
+      const reqTools = [...new Set([
+        ...ATS_TOOLS_LEXICON.filter(t => wordPresentJS(t, jdFull)),
+        ...explicitSkills.filter(es => ATS_TOOLS_LEXICON.includes(es))
+      ])];
 
-      // 1. Skills Match (40%)
-      let skillsScore = 0;
-      let skillsNote = "No matching skills found";
-      if (jobSkills.length > 0) {
-        const matched = jobSkills.filter(js =>
-          resumeProfile.skills.some(rs => rs === js || rs.includes(js) || js.includes(rs))
-        );
-        skillsScore = Math.round((matched.length / jobSkills.length) * 100);
-        skillsNote = `${matched.length}/${jobSkills.length} skills`;
-      } else {
-        skillsScore = resumeProfile.skills.length > 0 ? 30 : 0;
-        skillsNote = "Limited job skill list";
+      const candCombined = [...new Set([...(resumeProfile.skills || []), ...(resumeProfile.tools || [])])];
+
+      // 1. Required Skills (30%)
+      let reqSkillsScore = candCombined.length > 0 ? 45 : 0;
+      const matchedReq = [];
+      const missingMandatory = [];
+      if (reqSkills.length > 0) {
+        let pts = 0;
+        reqSkills.forEach(rs => {
+          const [ratio, label] = bestMatchRatioJS(rs, candCombined);
+          if (ratio > 0) { pts += ratio; matchedReq.push(label); }
+          else { missingMandatory.push(rs); }
+        });
+        reqSkillsScore = Math.round((pts / reqSkills.length) * 100);
       }
 
-      // 2. Experience Match (25%)
-      let expScore = 25;
+      // 2. Experience (25%)
+      let expScore = 20;
       let expNote = "Years not found in resume";
-      const reqMatch = (job.recommended_exp || '').match(/(\d+)/);
+      const reqMatch = (job.recommended_exp || '').match(/(\d+(?:\.\d+)?)/);
       const reqMin = reqMatch ? parseFloat(reqMatch[1]) : null;
-      if (resumeProfile.yearsExp !== null) {
+      if (resumeProfile.yearsExp !== null && resumeProfile.yearsExp !== undefined) {
         if (reqMin === null) {
-          expScore = 70;
+          expScore = 65;
           expNote = `${resumeProfile.yearsExp} yrs in resume`;
         } else if (resumeProfile.yearsExp >= reqMin) {
-          expScore = resumeProfile.yearsExp <= reqMin + 4 ? 95 : 85;
+          expScore = resumeProfile.yearsExp <= reqMin + 5 ? 95 : 85;
           expNote = `${resumeProfile.yearsExp} yrs meets ${reqMin}+ yrs`;
         } else if (reqMin > 0) {
-          expScore = Math.max(20, Math.round((resumeProfile.yearsExp / reqMin) * 100));
-          expNote = `${resumeProfile.yearsExp} yrs vs ${reqMin}+ yrs req`;
+          expScore = Math.max(15, Math.round((resumeProfile.yearsExp / reqMin) * 85));
+          expNote = `${resumeProfile.yearsExp} yrs vs ${reqMin}+ yrs req (gap)`;
         } else {
           expScore = 90;
           expNote = "Entry-level aligned";
         }
       }
 
-      // 3. Responsibility Match (20%)
-      const jobResp = ATS_RESP_LEXICON.filter(r => jdBlob.includes(r));
-      let respScore = 20;
-      let respNote = "Not enough resume detail";
-      if (jobResp.length > 0) {
-        const matchedResp = jobResp.filter(r => resumeProfile.responsibilities.includes(r));
-        respScore = Math.round((matchedResp.length / jobResp.length) * 100);
-        respNote = `${matchedResp.length}/${jobResp.length} duties matched`;
-      } else if (resumeProfile.responsibilities.length > 0) {
-        respScore = 40;
-        respNote = "Partial duty alignment";
+      // 3. Responsibilities (20%)
+      const jdResps = Object.keys(ATS_RESP_GROUPS).filter(k =>
+        ATS_RESP_GROUPS[k].some(cue => jdFull.includes(cue))
+      );
+      let respScore = (resumeProfile.responsibilities || []).length > 0 ? 35 : 15;
+      let respNote = "Limited responsibility detail";
+      if (jdResps.length > 0) {
+        const matchedResp = jdResps.filter(r => (resumeProfile.responsibilities || []).includes(r));
+        respScore = Math.round((matchedResp.length / jdResps.length) * 100);
+        respNote = `${matchedResp.length}/${jdResps.length} duty areas`;
       }
 
-      // 4. Qualification Match (15%)
+      // 4. Tools (10%)
+      let toolsScore = (resumeProfile.tools || []).length > 0 ? 55 : 25;
+      const matchedTools = [];
+      const missingTools = [];
+      if (reqTools.length > 0) {
+        let tPts = 0;
+        reqTools.forEach(rt => {
+          const [ratio, label] = bestMatchRatioJS(rt, candCombined);
+          if (ratio > 0) { tPts += ratio; matchedTools.push(label); }
+          else { missingTools.push(rt); }
+        });
+        toolsScore = Math.round((tPts / reqTools.length) * 100);
+      }
+
+      // 5. Qualifications (10%)
       let qualScore = 20;
       let qualNote = "Not found in resume";
-      if (resumeProfile.qualifications.length > 0) {
-        const jobQuals = ATS_QUAL_LEXICON.filter(q => jdBlob.includes(q));
-        if (jobQuals.length > 0) {
-          const hit = jobQuals.some(q => resumeProfile.qualifications.includes(q));
-          qualScore = hit ? 95 : 65;
-          qualNote = hit ? "Matches listed qualification" : "Degree listed in resume";
+      let matchingQuals = [];
+      const candQuals = resumeProfile.qualifications || [];
+      if (candQuals.length > 0) {
+        const jdQuals = ATS_QUAL_LEXICON.filter(q => wordPresentJS(q, jdFull));
+        if (jdQuals.length > 0) {
+          matchingQuals = jdQuals.filter(q => candQuals.includes(q));
+          qualScore = matchingQuals.length > 0 ? 95 : 60;
+          qualNote = matchingQuals.length > 0 ? `Matches ${matchingQuals.slice(0, 2).join(', ')}` : `Lists ${candQuals[0]}`;
         } else {
+          matchingQuals = candQuals.slice(0, 2);
           qualScore = 80;
-          qualNote = "Qualification listed in resume";
+          qualNote = `Lists ${candQuals[0]}`;
         }
       }
 
-      const overall = Math.round(skillsScore * 0.40 + expScore * 0.25 + respScore * 0.20 + qualScore * 0.15);
+      // 6. Preferred & Certs (5%)
+      const prefScore = (resumeProfile.certifications || []).length > 0 ? 75 : 50;
+
+      let rawOverall = (
+        reqSkillsScore * ATS_WEIGHTS.required_skills +
+        expScore * ATS_WEIGHTS.experience +
+        respScore * ATS_WEIGHTS.responsibilities +
+        toolsScore * ATS_WEIGHTS.tools +
+        qualScore * ATS_WEIGHTS.qualifications +
+        prefScore * ATS_WEIGHTS.preferred_and_certs
+      );
+
+      const criticalMissing = [...missingMandatory, ...missingTools];
+      const totalCritical = reqSkills.length + reqTools.length;
+      if (reqSkills.length >= 2 && missingMandatory.length === reqSkills.length) {
+        rawOverall = Math.min(rawOverall, 35);
+      } else if (totalCritical > 0 && (criticalMissing.length / totalCritical) > 0.5) {
+        rawOverall = Math.max(10, rawOverall - Math.min(8, criticalMissing.length));
+      }
+
+      const overall = Math.max(0, Math.min(99, Math.round(rawOverall)));
+      const combinedSkillsPct = Math.round(reqSkillsScore * 0.75 + toolsScore * 0.25);
+
+      const keyStrengths = [...matchedReq, ...matchedTools].slice(0, 4);
+      if (expScore >= 85 && resumeProfile.yearsExp !== null) keyStrengths.push(expNote);
+
+      const gapAreas = [];
+      if (missingMandatory.length > 0) gapAreas.push(`Missing skills: ${missingMandatory.slice(0, 3).join(', ')}`);
+      if (missingTools.length > 0) gapAreas.push(`Missing tools: ${missingTools.slice(0, 3).join(', ')}`);
+      if (expScore < 60) gapAreas.push(expNote);
+      if (candQuals.length === 0) gapAreas.push("Qualification not found in resume");
+
+      const hasSufficientJd = (reqSkills.length + reqTools.length + jdResps.length) >= 2;
+      const insufficientWarning = (!hasSufficientJd || (resumeProfile.rawLength || 0) < 30 || (candCombined.length === 0 && resumeProfile.yearsExp === null))
+        ? "Insufficient data in resume or job description for a high-confidence estimate."
+        : "";
+
       return {
         overall,
-        skills: { score: skillsScore, note: skillsNote },
+        skills: { score: combinedSkillsPct, note: `Req ${reqSkillsScore}%, Tools ${toolsScore}%` },
         experience: { score: expScore, note: expNote },
         responsibility: { score: respScore, note: respNote },
         qualification: { score: qualScore, note: qualNote },
-        disclaimer: "Estimated ATS compatibility based on your resume vs. this job posting (not an employer ATS score)."
+        missing_mandatory_skills: criticalMissing.slice(0, 6),
+        matching_qualifications: matchingQuals,
+        key_strengths: keyStrengths.slice(0, 4),
+        gap_areas: gapAreas.slice(0, 4),
+        insufficient_data_warning: insufficientWarning,
+        disclaimer: "Estimated ATS compatibility based on your resume vs. this job posting — not an official employer ATS score."
       };
     }
 
@@ -2176,7 +2315,7 @@
 
             <!-- Job-Specific Estimated ATS Compatibility Breakdown -->
             ${r.ats_breakdown ? `
-              <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/50 p-3 space-y-2">
+              <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/50 p-3 space-y-2.5">
                 <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   <span>Estimated ATS Breakdown</span>
                   <span class="font-bold text-slate-800 dark:text-slate-200">${r.ats_breakdown.overall}%</span>
@@ -2199,6 +2338,31 @@
                     <div class="text-[10px] text-slate-400 truncate" title="${r.ats_breakdown.qualification.note}">${r.ats_breakdown.qualification.note}</div>
                   </div>
                 </div>
+
+                ${(r.ats_breakdown.key_strengths && r.ats_breakdown.key_strengths.length > 0) ? `
+                  <div class="text-[11px] text-emerald-700 dark:text-emerald-400 leading-snug">
+                    <strong>Strengths:</strong> ${r.ats_breakdown.key_strengths.join(', ')}
+                  </div>
+                ` : ''}
+
+                ${(r.ats_breakdown.missing_mandatory_skills && r.ats_breakdown.missing_mandatory_skills.length > 0) ? `
+                  <div class="text-[11px] text-rose-600 dark:text-rose-400 leading-snug">
+                    <strong>Missing required:</strong> ${r.ats_breakdown.missing_mandatory_skills.join(', ')}
+                  </div>
+                ` : ''}
+
+                ${(r.ats_breakdown.gap_areas && r.ats_breakdown.gap_areas.length > 0) ? `
+                  <div class="text-[11px] text-amber-700 dark:text-amber-400 leading-snug">
+                    <strong>Gaps:</strong> ${r.ats_breakdown.gap_areas.join(' · ')}
+                  </div>
+                ` : ''}
+
+                ${r.ats_breakdown.insufficient_data_warning ? `
+                  <div class="text-[10px] bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 rounded-lg px-2 py-1">
+                    ⚠️ ${r.ats_breakdown.insufficient_data_warning}
+                  </div>
+                ` : ''}
+
                 <p class="text-[10px] text-slate-400 leading-snug">
                   Estimated compatibility based on your resume vs. this posting — not an official employer ATS score.
                 </p>
