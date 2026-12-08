@@ -1,4 +1,4 @@
-// FreeUply Content Script: Auto-clicks Apply, fills multi-step ATS forms, attaches resume, advances steps, and submits when ready
+// FreeUply Content Script: Loop-free multi-step ATS filler, dropdown handler, resume attacher, and auto-submitter
 (function () {
   if (window.__freeuplyLoaded) return;
   window.__freeuplyLoaded = true;
@@ -8,8 +8,24 @@
   let autoStepEnabled = true;
   let autoSubmitEnabled = true;
   let fillTimer = null;
+  let isRunning = false;
   let lastActionAt = 0;
-  let hasSubmitted = false;
+  let lastStatusText = "";
+  const clickedActions = new Set();
+
+  function isVisible(el) {
+    if (!el) return false;
+    const style = window.getComputedStyle(el);
+    return style.display !== "none" && style.visibility !== "hidden" && el.offsetParent !== null;
+  }
+
+  function isHoneypot(el) {
+    const id = (el.id || "").toLowerCase();
+    const name = (el.name || "").toLowerCase();
+    if (id.startsWith("hp_") || name.startsWith("hp_")) return true;
+    const rect = el.getBoundingClientRect();
+    return rect.width <= 2 || rect.height <= 2;
+  }
 
   function setNativeValue(el, val) {
     if (!el || val === undefined || val === null || val === "") return false;
@@ -29,15 +45,6 @@
     return true;
   }
 
-  function isHoneypot(el) {
-    const id = (el.id || "").toLowerCase();
-    const name = (el.name || "").toLowerCase();
-    if (id.startsWith("hp_") || name.startsWith("hp_")) return true;
-    const rect = el.getBoundingClientRect();
-    if (rect.width <= 2 || rect.height <= 2) return true;
-    return false;
-  }
-
   function getFieldLabel(el) {
     const parts = [
       el.getAttribute("aria-label") || "",
@@ -47,8 +54,10 @@
       el.getAttribute("data-automation-id") || ""
     ];
     if (el.id) {
-      const lbl = document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
-      if (lbl) parts.push(lbl.innerText || "");
+      try {
+        const lbl = document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
+        if (lbl) parts.push(lbl.innerText || "");
+      } catch (_) {}
     }
     const parentLabel = el.closest("label");
     if (parentLabel) parts.push(parentLabel.innerText || "");
@@ -90,10 +99,58 @@
     return attachedCount;
   }
 
-  function isVisible(el) {
-    if (!el) return false;
-    const style = window.getComputedStyle(el);
-    return style.display !== "none" && style.visibility !== "hidden" && el.offsetParent !== null;
+  function fillSelectElements(profile) {
+    let changed = 0;
+    document.querySelectorAll("select").forEach((sel) => {
+      if (!isVisible(sel) || sel.disabled) return;
+      if (sel.selectedIndex > 0 && sel.value) return;
+      const lbl = getFieldLabel(sel);
+      const opts = Array.from(sel.options);
+      let target = null;
+
+      if (lbl.includes("country")) {
+        target = opts.find((o) => o.text.toLowerCase().includes((profile.country || "india").toLowerCase()));
+      } else if (lbl.includes("hear") || lbl.includes("source")) {
+        target = opts.find((o) => /linkedin|job board|website|online/i.test(o.text));
+      } else if (lbl.includes("degree") || lbl.includes("education")) {
+        target = opts.find((o) => /bachelor|b\.?tech|b\.?e|engineering/i.test(o.text));
+      } else if (lbl.includes("previous") || lbl.includes("former")) {
+        target = opts.find((o) => /^no$/i.test(o.text.trim()));
+      } else if (lbl.includes("authoriz") || lbl.includes("eligible") || lbl.includes("relocat") || lbl.includes("shift")) {
+        target = opts.find((o) => /^yes$/i.test(o.text.trim()));
+      }
+
+      if (target) {
+        sel.value = target.value;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+        changed++;
+      }
+    });
+    return changed;
+  }
+
+  function fillRadioGroups(profile) {
+    let changed = 0;
+    const seenGroups = new Set();
+    document.querySelectorAll('input[type="radio"]').forEach((r) => {
+      if (!r.name || seenGroups.has(r.name)) return;
+      seenGroups.add(r.name);
+      const group = Array.from(document.querySelectorAll(`input[type="radio"][name="${CSS.escape(r.name)}"]`));
+      if (group.some((item) => item.checked)) return;
+
+      const wrapperText = (r.closest("fieldset, [data-automation-id], .field, li")?.innerText || "").toLowerCase();
+      let want = null;
+      if (wrapperText.includes("previous") || wrapperText.includes("worked for") || wrapperText.includes("former employee") || wrapperText.includes("sponsor")) {
+        want = group.find((item) => /^no$/i.test((item.closest("label")?.innerText || item.value || "").trim()));
+      } else if (wrapperText.includes("authoriz") || wrapperText.includes("eligible") || wrapperText.includes("relocat") || wrapperText.includes("shift")) {
+        want = group.find((item) => /^yes$/i.test((item.closest("label")?.innerText || item.value || "").trim()));
+      }
+      if (want && isVisible(want)) {
+        want.click();
+        changed++;
+      }
+    });
+    return changed;
   }
 
   function hasBlockingGate() {
@@ -104,6 +161,13 @@
     if (captcha && isVisible(captcha)) return "Paused: Solve CAPTCHA to continue";
     if (password && isVisible(password)) return "Paused: Sign in / Create Account required";
     return null;
+  }
+
+  function hasValidationError() {
+    const err = document.querySelector(
+      '[data-automation-id="errorBanner"], [data-automation-id="errorMessage"], [role="alert"].error'
+    );
+    return Boolean(err && isVisible(err) && (err.innerText || "").trim().length > 0);
   }
 
   function findSubmitButton() {
@@ -119,7 +183,7 @@
       for (const btn of candidates) {
         if (!isVisible(btn) || btn.disabled) continue;
         const txt = (btn.innerText || btn.value || btn.getAttribute("aria-label") || "").toLowerCase();
-        if (txt.includes("submit") || txt.includes("apply") || sel === "#submit_app" || sel === '[data-automation-id="submit"]') {
+        if (txt.includes("submit") || sel === "#submit_app" || sel === '[data-automation-id="submit"]') {
           return btn;
         }
       }
@@ -139,11 +203,24 @@
     return false;
   }
 
+  function clickOnceForStep(actionKey, fn) {
+    const stepKey = `${location.href}::${actionKey}`;
+    if (clickedActions.has(stepKey)) return false;
+    clickedActions.add(stepKey);
+    lastActionAt = Date.now();
+    fn();
+    return true;
+  }
+
   function tryAutoClickApplyOrNext(filledCount, attachedCount) {
     const now = Date.now();
-    if (now - lastActionAt < 1800) return null;
+    if (now - lastActionAt < 2000) return null;
 
-    // 1. Workday / Ashby / Greenhouse / Lever Job Description page -> click "Apply"
+    if (hasValidationError()) {
+      return "Paused: Fix required field / dropdown";
+    }
+
+    // 1. Job Description page -> click "Apply" (once per URL)
     const applySelectors = [
       '[data-automation-id="adventureButton"]',
       'a[data-automation-id="applyButton"]',
@@ -156,35 +233,32 @@
     for (const sel of applySelectors) {
       const btn = document.querySelector(sel);
       if (btn && isVisible(btn) && /\bapply\b/i.test(btn.innerText || btn.getAttribute("aria-label") || "apply")) {
-        lastActionAt = now;
-        btn.click();
-        return "Clicked Apply";
+        if (clickOnceForStep("apply_btn", () => btn.click())) return "Clicked Apply";
+        return null;
       }
     }
-    const genericApplyBtn = Array.from(document.querySelectorAll("a, button")).find(el => {
-      if (!isVisible(el)) return false;
+    const genericApplyBtn = Array.from(document.querySelectorAll("a, button")).find((el) => {
+      if (!isVisible(el) || el.closest("#freeuply-ext-pill")) return false;
       const t = (el.innerText || "").trim().toLowerCase();
       return t === "apply" || t === "apply now" || t === "apply for this job";
     });
     if (genericApplyBtn) {
-      lastActionAt = now;
-      genericApplyBtn.click();
-      return "Clicked Apply";
+      if (clickOnceForStep("apply_generic", () => genericApplyBtn.click())) return "Clicked Apply";
+      return null;
     }
 
     // 2. Workday Apply Modal -> click "Autofill with Resume"
     const autofillBtn = document.querySelector('[data-automation-id="autofillWithResume"], a[href*="/apply/autofillWithResume"]');
     if (autofillBtn && isVisible(autofillBtn)) {
-      lastActionAt = now;
-      autofillBtn.click();
-      return "Selected Autofill with Resume";
+      if (clickOnceForStep("wd_autofill", () => autofillBtn.click())) return "Selected Autofill with Resume";
+      return null;
     }
 
     // 3. Stop if CAPTCHA or Login/Password gate is present
     const gate = hasBlockingGate();
     if (gate) return gate;
 
-    // 4. Advance multi-step wizard ("Save and Continue" / "Next") if we filled or attached on this step
+    // 4. Advance multi-step wizard ("Save and Continue" / "Next") once per step
     if (autoStepEnabled && (filledCount > 0 || attachedCount > 0)) {
       const nextBtn = document.querySelector(
         '[data-automation-id="bottom-navigation-next-button"], button[data-automation-id="pageFooterNextButton"]'
@@ -192,24 +266,25 @@
       if (nextBtn && isVisible(nextBtn) && !nextBtn.disabled) {
         const txt = (nextBtn.innerText || "").toLowerCase();
         if (!txt.includes("submit")) {
-          lastActionAt = now;
-          setTimeout(() => nextBtn.click(), 600);
-          return "Advancing to next step...";
+          const stepTitle = document.querySelector("h2, h1")?.innerText?.trim() || "step";
+          if (clickOnceForStep(`next_${stepTitle}`, () => setTimeout(() => nextBtn.click(), 600))) {
+            return "Advancing to next step...";
+          }
+          return null;
         }
       }
     }
 
-    // 5. Auto-Submit when all required fields are filled and resume is attached (no CAPTCHA/login)
-    if (autoSubmitEnabled && !hasSubmitted && (filledCount > 0 || attachedCount > 0)) {
+    // 5. Auto-Submit when all required fields are filled and no CAPTCHA/login
+    if (autoSubmitEnabled && (filledCount > 0 || attachedCount > 0)) {
       if (hasUnfilledRequiredFields()) {
-        return "Paused: Fill remaining required field(s) to submit";
+        return "Paused: Fill remaining required field(s)";
       }
       const submitBtn = findSubmitButton();
       if (submitBtn) {
-        hasSubmitted = true;
-        lastActionAt = now;
-        setTimeout(() => submitBtn.click(), 900);
-        return "Submitting application...";
+        if (clickOnceForStep("submit_app", () => setTimeout(() => submitBtn.click(), 900))) {
+          return "Submitting application...";
+        }
       }
     }
     return null;
@@ -229,7 +304,7 @@
     let filled = 0;
 
     inputs.forEach((el) => {
-      if (!isVisible(el) || isHoneypot(el)) return;
+      if (!isVisible(el) || isHoneypot(el) || el.closest("#freeuply-ext-pill")) return;
       const type = (el.type || "").toLowerCase();
       if (["hidden", "submit", "button", "file", "checkbox", "radio", "password"].includes(type)) return;
 
@@ -239,18 +314,36 @@
         if (setNativeValue(el, firstName)) filled++;
       } else if (/\b(last[\s_-]*name|surname|family[\s_-]*name|legalname\.lastname)\b/.test(label)) {
         if (setNativeValue(el, lastName)) filled++;
-      } else if (/\b(full[\s_-]*name|your name|candidate name|cname)\b/.test(label) || (label.includes("name") && !label.includes("company") && !label.includes("first") && !label.includes("last"))) {
+      } else if (/\b(full[\s_-]*name|your name|candidate name|cname)\b/.test(label) || (label.includes("name") && !label.includes("company") && !label.includes("first") && !label.includes("last") && !label.includes("school") && !label.includes("university"))) {
         if (setNativeValue(el, fullName)) filled++;
       } else if (type === "email" || label.includes("email")) {
         if (setNativeValue(el, profile.email)) filled++;
       } else if (type === "tel" || label.includes("phone") || label.includes("mobile")) {
         if (setNativeValue(el, shortPhone || cleanPhone)) filled++;
+      } else if (label.includes("postal") || label.includes("zip") || label.includes("pin code") || label.includes("pincode")) {
+        if (setNativeValue(el, profile.postalCode || "")) filled++;
+      } else if (label.includes("country")) {
+        if (setNativeValue(el, profile.country || "India")) filled++;
+      } else if (label.includes("state") || label.includes("province")) {
+        if (setNativeValue(el, profile.state || "")) filled++;
+      } else if (label.includes("city") || label.includes("location") || label.includes("address")) {
+        if (setNativeValue(el, profile.location || "")) filled++;
+      } else if (label.includes("job title") || label.includes("current title") || label.includes("role title")) {
+        if (setNativeValue(el, profile.currentTitle || "")) filled++;
+      } else if (label.includes("company") || label.includes("employer")) {
+        if (setNativeValue(el, profile.currentCompany || "")) filled++;
+      } else if (label.includes("school") || label.includes("university") || label.includes("college") || label.includes("institution")) {
+        if (setNativeValue(el, profile.university || "")) filled++;
+      } else if (label.includes("degree") || label.includes("qualification")) {
+        if (setNativeValue(el, profile.degree || "")) filled++;
+      } else if (label.includes("field of study") || label.includes("major") || label.includes("specialization")) {
+        if (setNativeValue(el, profile.fieldOfStudy || "")) filled++;
+      } else if (label.includes("graduation") && label.includes("year")) {
+        if (setNativeValue(el, profile.gradYear || "")) filled++;
       } else if (label.includes("linkedin")) {
         if (setNativeValue(el, profile.linkedin)) filled++;
       } else if (label.includes("github") || label.includes("portfolio") || label.includes("website")) {
         if (setNativeValue(el, profile.github)) filled++;
-      } else if (label.includes("city") || label.includes("location") || label.includes("address")) {
-        if (setNativeValue(el, profile.location || "")) filled++;
       } else if (label.includes("notice")) {
         if (setNativeValue(el, profile.noticePeriod || "15 Days")) filled++;
       } else if (label.includes("current") && (label.includes("ctc") || label.includes("salary") || label.includes("compensation"))) {
@@ -262,16 +355,16 @@
         if (setNativeValue(el, cleanSal)) filled++;
       } else if (label.includes("experience") && (label.includes("year") || label.includes("total"))) {
         if (setNativeValue(el, profile.experience || "")) filled++;
-      } else if (el.tagName === "TEXTAREA" && (label.includes("cover") || label.includes("ccoverletter"))) {
-        if (setNativeValue(el, profile.coverNote || "")) filled++;
-      } else if (el.tagName === "TEXTAREA" && (label.includes("summary") || label.includes("csummary"))) {
+      } else if (el.tagName === "TEXTAREA" && (label.includes("cover") || label.includes("ccoverletter") || label.includes("summary") || label.includes("csummary"))) {
         if (setNativeValue(el, profile.coverNote || "")) filled++;
       }
     });
 
-    // Tick standard consent / agreement checkboxes if present & unchecked
+    filled += fillSelectElements(profile);
+    filled += fillRadioGroups(profile);
+
     document.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
-      if (!isVisible(cb) || cb.checked) return;
+      if (!isVisible(cb) || cb.checked || cb.closest("#freeuply-ext-pill")) return;
       const lbl = getFieldLabel(cb);
       if (lbl.includes("agree") || lbl.includes("consent") || lbl.includes("terms") || lbl.includes("acknowledge")) {
         cb.click();
@@ -285,6 +378,9 @@
   }
 
   function showFloatingBadge(statusText) {
+    if (statusText === lastStatusText && document.getElementById("freeuply-ext-pill")) return;
+    lastStatusText = statusText;
+
     let badge = document.getElementById("freeuply-ext-pill");
     if (!badge) {
       badge = document.createElement("div");
@@ -307,35 +403,45 @@
         "gap:10px",
         "border:1px solid rgba(255,255,255,0.14)"
       ].join(";");
+      badge.innerHTML = `
+        <span id="freeuply-ext-status"></span>
+        <button id="freeuply-ext-btn" style="background:#fff;color:#0f172a;border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">
+          Auto-Fill Step
+        </button>
+      `;
       document.body.appendChild(badge);
+      badge.querySelector("#freeuply-ext-btn").onclick = () => {
+        if (!cachedData) return;
+        const res = runAutoFill(cachedData.freeuplyProfile, cachedData.freeuplyResume, true);
+        const parts = [`FreeUply: Filled ${res.filled}`];
+        if (res.attached) parts.push(`Attached ${cachedData.freeuplyResume?.name || "resume"}`);
+        if (res.action) parts.push(res.action);
+        showFloatingBadge(parts.join(" · "));
+      };
     }
 
-    badge.innerHTML = `
-      <span id="freeuply-ext-status">${statusText}</span>
-      <button id="freeuply-ext-btn" style="background:#fff;color:#0f172a;border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">
-        Auto-Fill Step
-      </button>
-    `;
-    badge.querySelector("#freeuply-ext-btn").onclick = () => {
-      if (!cachedData) return;
-      const res = runAutoFill(cachedData.freeuplyProfile, cachedData.freeuplyResume, true);
-      const parts = [`FreeUply: Filled ${res.filled}`];
-      if (res.attached) parts.push(`Attached ${cachedData.freeuplyResume?.name || "resume"}`);
-      if (res.action) parts.push(res.action);
-      badge.querySelector("#freeuply-ext-status").innerText = parts.join(" · ");
-    };
+    const statusEl = badge.querySelector("#freeuply-ext-status");
+    if (statusEl && statusEl.innerText !== statusText) {
+      statusEl.innerText = statusText;
+    }
   }
 
   function scheduleFill() {
-    if (!autoFillEnabled || !cachedData || !cachedData.freeuplyProfile) return;
+    if (isRunning || !autoFillEnabled || !cachedData || !cachedData.freeuplyProfile) return;
     clearTimeout(fillTimer);
     fillTimer = setTimeout(() => {
-      const res = runAutoFill(cachedData.freeuplyProfile, cachedData.freeuplyResume, true);
-      const parts = [];
-      if (res.filled > 0) parts.push(`Filled ${res.filled}`);
-      if (res.attached > 0) parts.push("Attached resume");
-      if (res.action) parts.push(res.action);
-      showFloatingBadge(parts.length > 0 ? `FreeUply: ${parts.join(" · ")}` : "FreeUply Ready");
+      if (isRunning) return;
+      isRunning = true;
+      try {
+        const res = runAutoFill(cachedData.freeuplyProfile, cachedData.freeuplyResume, true);
+        const parts = [];
+        if (res.filled > 0) parts.push(`Filled ${res.filled}`);
+        if (res.attached > 0) parts.push("Attached resume");
+        if (res.action) parts.push(res.action);
+        showFloatingBadge(parts.length > 0 ? `FreeUply: ${parts.join(" · ")}` : "FreeUply Ready");
+      } finally {
+        isRunning = false;
+      }
     }, 900);
   }
 
@@ -353,7 +459,12 @@
     }
   );
 
-  const observer = new MutationObserver(() => {
+  const observer = new MutationObserver((mutations) => {
+    const onlyOwnPill = mutations.every((m) => {
+      const tgt = m.target && m.target.nodeType === 1 ? m.target : m.target?.parentElement;
+      return tgt && tgt.closest("#freeuply-ext-pill");
+    });
+    if (onlyOwnPill) return;
     scheduleFill();
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });

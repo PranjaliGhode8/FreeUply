@@ -477,6 +477,52 @@
               <input type="text" id="vault-pref-locations" placeholder="Pune, Bengaluru, Remote, Nagpur" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
             </div>
           </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Country</label>
+              <input type="text" id="vault-country" placeholder="India" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">State / Province</label>
+              <input type="text" id="vault-state" placeholder="Maharashtra" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Postal / PIN Code</label>
+              <input type="text" id="vault-postal" placeholder="411001" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Current / Last Job Title</label>
+              <input type="text" id="vault-curr-title" placeholder="Production Support Engineer" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Current / Last Company</label>
+              <input type="text" id="vault-curr-company" placeholder="Aunalytics" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Total Experience (Years)</label>
+              <input type="text" id="vault-exp-years" placeholder="3" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Highest Degree</label>
+              <input type="text" id="vault-degree" placeholder="B.E. / B.Tech" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Field of Study</label>
+              <input type="text" id="vault-major" placeholder="Computer Science" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">University / College</label>
+              <input type="text" id="vault-university" placeholder="University Name" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Graduation Year</label>
+              <input type="text" id="vault-grad-year" placeholder="2022" class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-slate-500">
+            </div>
+          </div>
         </div>
 
         <!-- Section 2: Compensation & Notice Period -->
@@ -1404,6 +1450,16 @@
       document.getElementById('vault-linkedin').value = candidateProfile.linkedin_url || '';
       document.getElementById('vault-github').value = candidateProfile.github_url || '';
       document.getElementById('vault-cover-note').value = candidateProfile.default_cover_note || '';
+      if (document.getElementById('vault-country')) document.getElementById('vault-country').value = candidateProfile.country || 'India';
+      if (document.getElementById('vault-state')) document.getElementById('vault-state').value = candidateProfile.state || 'Maharashtra';
+      if (document.getElementById('vault-postal')) document.getElementById('vault-postal').value = candidateProfile.postal_code || '';
+      if (document.getElementById('vault-curr-title')) document.getElementById('vault-curr-title').value = candidateProfile.current_title || '';
+      if (document.getElementById('vault-curr-company')) document.getElementById('vault-curr-company').value = candidateProfile.current_company || '';
+      if (document.getElementById('vault-exp-years')) document.getElementById('vault-exp-years').value = candidateProfile.experience || '';
+      if (document.getElementById('vault-degree')) document.getElementById('vault-degree').value = candidateProfile.degree || '';
+      if (document.getElementById('vault-major')) document.getElementById('vault-major').value = candidateProfile.field_of_study || '';
+      if (document.getElementById('vault-university')) document.getElementById('vault-university').value = candidateProfile.university || '';
+      if (document.getElementById('vault-grad-year')) document.getElementById('vault-grad-year').value = candidateProfile.grad_year || '';
 
       if (candidateProfile.resumes) {
         if (candidateProfile.resumes.support) document.getElementById('vault-resume-support').innerText = candidateProfile.resumes.support;
@@ -1432,6 +1488,16 @@
       candidateProfile.linkedin_url = document.getElementById('vault-linkedin').value.trim();
       candidateProfile.github_url = document.getElementById('vault-github').value.trim();
       candidateProfile.default_cover_note = document.getElementById('vault-cover-note').value.trim();
+      if (document.getElementById('vault-country')) candidateProfile.country = document.getElementById('vault-country').value.trim();
+      if (document.getElementById('vault-state')) candidateProfile.state = document.getElementById('vault-state').value.trim();
+      if (document.getElementById('vault-postal')) candidateProfile.postal_code = document.getElementById('vault-postal').value.trim();
+      if (document.getElementById('vault-curr-title')) candidateProfile.current_title = document.getElementById('vault-curr-title').value.trim();
+      if (document.getElementById('vault-curr-company')) candidateProfile.current_company = document.getElementById('vault-curr-company').value.trim();
+      if (document.getElementById('vault-exp-years')) candidateProfile.experience = document.getElementById('vault-exp-years').value.trim();
+      if (document.getElementById('vault-degree')) candidateProfile.degree = document.getElementById('vault-degree').value.trim();
+      if (document.getElementById('vault-major')) candidateProfile.field_of_study = document.getElementById('vault-major').value.trim();
+      if (document.getElementById('vault-university')) candidateProfile.university = document.getElementById('vault-university').value.trim();
+      if (document.getElementById('vault-grad-year')) candidateProfile.grad_year = document.getElementById('vault-grad-year').value.trim();
 
       // Save to localStorage
       localStorage.setItem('rj_candidate_profile', JSON.stringify(candidateProfile));
@@ -1469,6 +1535,16 @@
         email: candidateProfile.email || "",
         phone: candidateProfile.phone || "",
         location: candidateProfile.location || "",
+        country: candidateProfile.country || "India",
+        state: candidateProfile.state || "",
+        postalCode: candidateProfile.postal_code || "",
+        currentTitle: candidateProfile.current_title || "",
+        currentCompany: candidateProfile.current_company || "",
+        degree: candidateProfile.degree || "",
+        fieldOfStudy: candidateProfile.field_of_study || "",
+        university: candidateProfile.university || "",
+        gradYear: candidateProfile.grad_year || "",
+        coverNote: candidateProfile.default_cover_note || "",
         noticePeriod: candidateProfile.notice_period || candidateProfile.noticePeriod || "15 Days",
         currentCtc: candidateProfile.current_ctc || candidateProfile.currentCtc || "",
         expectedCtc: candidateProfile.expected_ctc || candidateProfile.expectedCtc || "",
