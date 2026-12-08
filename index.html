@@ -146,11 +146,11 @@
             <textarea id="resume-text-input" rows="6" placeholder="Paste candidate resume text, project summaries, or skills here..." class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-xl p-4 text-sm font-mono text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:border-slate-500 dark:focus:border-zinc-500 transition"></textarea>
           </div>
 
-          <!-- Action Button: Trigger Navigation to Results Page -->
+          <!-- Action Button: Extract & Analyze Resume First -->
           <div class="pt-2">
-            <button onclick="analyzeResumeAndProceed()" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-sm sm:text-base py-3.5 px-6 rounded-xl shadow-sm flex items-center justify-center gap-2 transition duration-200">
-              <span>Extract Skills &amp; Search All Hiring Sites</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            <button onclick="analyzeResumeAndProceed()" id="btn-extract-skills" class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-sm sm:text-base py-3.5 px-6 rounded-xl shadow-sm flex items-center justify-center gap-2 transition duration-200">
+              <span>Extract Skills</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
             </button>
           </div>
 
@@ -215,6 +215,73 @@
 
         </div>
 
+      </div>
+
+      <!-- ==================================================== -->
+      <!-- STEP 2: RESUME ANALYSIS RESULTS PANEL (BEFORE JOBS)  -->
+      <!-- ==================================================== -->
+      <div id="resume-analysis-panel" class="hidden max-w-5xl mx-auto bg-white dark:bg-[#141518] border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 space-y-6 card-shadow">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-zinc-800 pb-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Resume Extraction Complete</span>
+            <h3 id="analysis-candidate-heading" class="font-serif-luxury font-bold text-xl sm:text-2xl text-slate-900 dark:text-white mt-0.5">
+              Resume Analysis Summary
+            </h3>
+          </div>
+          <button onclick="goToResultsPage()" class="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-sm sm:text-base py-3 px-6 rounded-xl shadow-sm flex items-center justify-center gap-2 transition shrink-0">
+            <span>Start Applying</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </button>
+        </div>
+
+        <!-- Extracted Skills -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Extracted Skills &amp; Technical Competencies</h4>
+          <div id="analysis-skills-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Experience, Qualifications, Projects & Overall Analysis -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 space-y-1.5">
+            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Professional Experience</h4>
+            <p id="analysis-experience-text" class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed"></p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 space-y-1.5">
+            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Educational Qualifications</h4>
+            <p id="analysis-education-text" class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed"></p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 space-y-1.5">
+            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Relevant Projects &amp; Profile Details</h4>
+            <p id="analysis-projects-text" class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed"></p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 space-y-1.5">
+            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Overall Resume Analysis</h4>
+            <p id="analysis-overall-text" class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Job-Specific Estimated ATS Compatibility Preview -->
+        <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-zinc-800">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Job-Specific Estimated ATS Compatibility Scores</h4>
+            <span class="text-[11px] text-slate-400">Estimated against available job descriptions — not an official employer ATS score</span>
+          </div>
+          <div id="analysis-ats-preview" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Separate Bottom Start Applying CTA -->
+        <div class="pt-3 border-t border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Review your extracted profile and per-job ATS estimates above, then click <strong>Start Applying</strong> to open matching job listings.
+          </p>
+          <button onclick="goToResultsPage()" class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-semibold text-sm sm:text-base py-3.5 px-8 rounded-xl shadow-sm flex items-center justify-center gap-2 transition shrink-0">
+            <span>Start Applying</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </button>
+        </div>
       </div>
 
     </div>
@@ -1676,24 +1743,129 @@
       });
     }
 
+    function goToResultsPage() {
+      showResultsView();
+    }
+
+    function extractProjectLinesJS(text) {
+      const lines = (text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      return lines.filter(l => /\b(project|built|developed|architected|designed|implemented|automated)\b/i.test(l)).slice(0, 4);
+    }
+
+    function renderResumeAnalysisPanel(candidateTitle, profile, roles) {
+      const panel = document.getElementById('resume-analysis-panel');
+      if (!panel) return;
+
+      document.getElementById('analysis-candidate-heading').innerText = candidateTitle || "Resume Analysis Summary";
+
+      // 1. Skills
+      const skillsEl = document.getElementById('analysis-skills-list');
+      if (detectedSkills.length > 0) {
+        skillsEl.innerHTML = detectedSkills.map(s => `
+          <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-zinc-700">
+            ${s}
+          </span>
+        `).join('');
+      } else {
+        skillsEl.innerHTML = `<span class="text-sm text-slate-500">No specific technical skills detected in the provided resume text.</span>`;
+      }
+
+      // 2. Experience & Years
+      const expEl = document.getElementById('analysis-experience-text');
+      if (profile.yearsExp !== null && profile.yearsExp !== undefined) {
+        const expLabel = profile.yearsExp === 0 ? "Fresher / Entry-level (0 years)" : `${profile.yearsExp} year(s) of experience`;
+        const respNote = profile.responsibilities && profile.responsibilities.length > 0
+          ? ` Observed responsibilities: ${profile.responsibilities.slice(0, 6).join(', ')}.`
+          : '';
+        expEl.innerText = `${expLabel}.${respNote}`;
+      } else {
+        expEl.innerText = "Years of experience not found in resume. (This is reflected conservatively in job compatibility scores.)";
+      }
+
+      // 3. Educational Qualifications
+      const eduEl = document.getElementById('analysis-education-text');
+      if (profile.qualifications && profile.qualifications.length > 0) {
+        eduEl.innerText = `Detected qualifications: ${profile.qualifications.map(q => q.toUpperCase()).join(', ')}.`;
+      } else {
+        eduEl.innerText = "Educational qualifications not found in resume.";
+      }
+
+      // 4. Projects & Profile Details
+      const projEl = document.getElementById('analysis-projects-text');
+      if (profile.projects && profile.projects.length > 0) {
+        projEl.innerText = profile.projects.join(' • ');
+      } else {
+        projEl.innerText = "No explicit project lines detected in resume text.";
+      }
+
+      // 5. Overall Resume Analysis
+      const overallEl = document.getElementById('analysis-overall-text');
+      const avgAts = roles.length > 0
+        ? Math.round(roles.reduce((acc, r) => acc + (r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0)), 0) / roles.length)
+        : 0;
+      const missingParts = [];
+      if (detectedSkills.length === 0) missingParts.push("technical skills");
+      if (profile.yearsExp === null || profile.yearsExp === undefined) missingParts.push("years of experience");
+      if (!profile.qualifications || profile.qualifications.length === 0) missingParts.push("educational qualifications");
+      const gapNote = missingParts.length > 0
+        ? ` Missing or unclear in resume: ${missingParts.join(', ')}.`
+        : " Core sections (skills, experience, and qualifications) are present.";
+      overallEl.innerText = `Found ${roles.length} matching role(s) with an average estimated ATS score of ${avgAts}%.${gapNote}`;
+
+      // 6. Per-Job ATS Compatibility Preview
+      const previewEl = document.getElementById('analysis-ats-preview');
+      previewEl.innerHTML = roles.slice(0, 6).map(r => {
+        const ats = r.ats_breakdown;
+        const score = ats ? ats.overall : (r.match_score || 0);
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold text-sm text-slate-900 dark:text-white">${r.title}</div>
+                <div class="text-xs text-slate-500">${r.company} • ${r.source || r.portal_type || 'Hiring Portal'}</div>
+              </div>
+              <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full ${score >= 75 ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'} border shrink-0">
+                ${score}% Est. ATS
+              </span>
+            </div>
+            ${ats ? `
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap gap-x-3 gap-y-0.5 font-mono">
+                <span>Skills: ${ats.skills.score}%</span>
+                <span>Exp: ${ats.experience.score}%</span>
+                <span>Duties: ${ats.responsibility.score}%</span>
+                <span>Qual: ${ats.qualification.score}%</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      panel.classList.remove('hidden');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     async function loadSampleProfileAndGo(type) {
       const nameElem = document.getElementById('display-candidate-name');
       let sampleResumeText = "";
+      let candidateTitle = "";
 
       if (type === 'support') {
-        if (nameElem) nameElem.innerText = "Pranjali Ghode — Production Support & DevOps (3 Yrs Exp)";
+        candidateTitle = "Pranjali Ghode — Production Support & DevOps (3 Yrs Exp)";
+        if (nameElem) nameElem.innerText = candidateTitle;
         detectedSkills = ["Production Support", "AWS (EC2/S3/RDS)", "Kubernetes (Rancher)", "SQL", "Linux", "Incident Response", "Grafana", "Opsgenie", "Python Automation"];
-        sampleResumeText = "Pranjali Ghode. 3 years experience in Production Support, Application Support, Incident Management, RCA, SLA, Kubernetes, Rancher, Linux, SQL, AWS, Grafana, Opsgenie, Python automation, scripting, log analysis, B.E. Engineering.";
+        sampleResumeText = "Pranjali Ghode. 3 years experience in Production Support, Application Support, Incident Management, RCA, SLA, Kubernetes, Rancher, Linux, SQL, AWS, Grafana, Opsgenie, Python automation, scripting, log analysis, B.E. Engineering.\nBuilt 15+ Python automation scripts reducing manual operational effort by 40%.";
         currentRoles = MASTER_ROLES.filter(r => r.target_resume === 'support');
       } else if (type === 'genai') {
-        if (nameElem) nameElem.innerText = "Pranjali Ghode — Entry-Level Generative AI Engineer (fresher (4).pdf)";
+        candidateTitle = "Pranjali Ghode — Entry-Level Generative AI Engineer (fresher (4).pdf)";
+        if (nameElem) nameElem.innerText = candidateTitle;
         detectedSkills = ["Python", "Generative AI", "RAG", "LangChain", "FAISS Vector DB", "OpenAI APIs", "Prompt Engineering", "Streamlit", "REST APIs"];
-        sampleResumeText = "Pranjali Ghode. Fresher entry-level Generative AI Engineer. Python, RAG, LangChain, FAISS, OpenAI, LLM, vector, REST API, machine learning, scripting, prototyping, B.E. Computer Science Engineering.";
+        sampleResumeText = "Pranjali Ghode. Fresher entry-level Generative AI Engineer. Python, RAG, LangChain, FAISS, OpenAI, LLM, vector, REST API, machine learning, scripting, prototyping, B.E. Computer Science Engineering.\nBuilt RAG Document QA project using LangChain and FAISS semantic vector search.";
         currentRoles = MASTER_ROLES.filter(r => r.target_resume === 'genai');
       } else if (type === 'uiux') {
-        if (nameElem) nameElem.innerText = "Pranjali Ghode — UI/UX Designer & Prototyping (UXUI.pdf)";
+        candidateTitle = "Pranjali Ghode — UI/UX Designer & Prototyping (UXUI.pdf)";
+        if (nameElem) nameElem.innerText = candidateTitle;
         detectedSkills = ["Figma", "UI/UX Design", "AI Prototyping", "User Research", "Wireframing", "Component Systems", "Earthen Knot Case Study"];
-        sampleResumeText = "Pranjali Ghode. UI/UX Designer, Figma, wireframing, prototyping, user research, design, usability testing, Fresher, B.E. Engineering.";
+        sampleResumeText = "Pranjali Ghode. UI/UX Designer, Figma, wireframing, prototyping, user research, design, usability testing, Fresher, B.E. Engineering.\nDesigned Earthen Knot end-to-end UX case study and responsive Figma prototypes.";
         currentRoles = MASTER_ROLES.filter(r => r.target_resume === 'uiux');
       }
 
@@ -1719,12 +1891,19 @@
       }
 
       currentRoles.sort((a, b) => (a.applicants ?? 999) - (b.applicants ?? 999));
-      showResultsView();
+      const profile = parseResumeProfileJS(sampleResumeText);
+      profile.projects = extractProjectLinesJS(sampleResumeText);
+      renderResumeAnalysisPanel(candidateTitle, profile, currentRoles);
     }
 
     async function analyzeResumeAndProceed() {
       const fileInput = document.getElementById('resume-file-input');
       const textInput = document.getElementById('resume-text-input').value;
+
+      if (fileInput.files.length === 0 && textInput.trim().length === 0) {
+        alert("Please upload a resume file or paste your resume text first.");
+        return;
+      }
 
       if (fileInput.files.length > 0 || textInput.trim().length > 0) {
         try {
@@ -1740,10 +1919,21 @@
             const data = await res.json();
             const nameElem = document.getElementById('display-candidate-name');
             if (nameElem) nameElem.innerText = data.candidate_name;
-            detectedSkills = data.extracted_skills.map(s => s.toUpperCase());
-            currentRoles = data.roles;
-            currentRoles.sort((a, b) => a.applicants - b.applicants);
-            showResultsView();
+            detectedSkills = (data.extracted_skills || []).map(s => s.toUpperCase());
+            currentRoles = data.roles || [];
+            currentRoles.sort((a, b) => (a.applicants ?? 999) - (b.applicants ?? 999));
+            const rp = data.resume_profile || {};
+            renderResumeAnalysisPanel(
+              data.candidate_name || "Resume Analysis Summary",
+              {
+                skills: detectedSkills,
+                yearsExp: rp.years_exp !== undefined ? rp.years_exp : null,
+                qualifications: rp.qualifications || [],
+                responsibilities: rp.responsibilities || [],
+                projects: rp.projects || []
+              },
+              currentRoles
+            );
             return;
           }
         } catch (e) {
@@ -1753,14 +1943,15 @@
 
       // Fallback analyzer: detect role from resume text + filename without fabricating missing fields
       const fileName = fileInput.files.length > 0 ? fileInput.files[0].name : "";
-      const combinedText = `${fileName} ${textInput}`;
+      const combinedText = `${fileName}\n${textInput}`;
       const resumeProfile = parseResumeProfileJS(combinedText);
+      resumeProfile.projects = extractProjectLinesJS(textInput);
       detectedSkills = resumeProfile.skills.map(s => s.toUpperCase());
 
       const nameElem = document.getElementById('display-candidate-name');
       if (nameElem) nameElem.innerText = "Candidate (Resume Analyzed)";
       currentRoles = applyPerJobAtsScoring(filterRolesForResumeText(combinedText), combinedText);
-      showResultsView();
+      renderResumeAnalysisPanel("Candidate — Resume Analysis Summary", resumeProfile, currentRoles);
     }
 
     function renderSkills() {

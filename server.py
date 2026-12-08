@@ -697,10 +697,21 @@ def analyze_resume_text(text):
     except Exception:
         pass
 
+    project_lines = [
+        l.strip() for l in lines
+        if any(k in l.lower() for k in ["project", "built ", "developed ", "architected ", "designed ", "implemented ", "automated "])
+    ][:4]
+
     matched_roles.sort(key=lambda x: (x.get("applicants") if x.get("applicants") is not None else 999, -x.get("match_score", 0), x.get("hours_ago", 999)))
     return {
         "candidate_name": name,
         "extracted_skills": extracted_skills,
+        "resume_profile": {
+            "years_exp": resume_profile.get("years_exp"),
+            "qualifications": resume_profile.get("qualifications", []),
+            "responsibilities": resume_profile.get("responsibilities", []),
+            "projects": project_lines,
+        },
         "total_roles_found": len(matched_roles),
         "roles": matched_roles
     }
