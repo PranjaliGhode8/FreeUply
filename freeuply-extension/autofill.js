@@ -1,4 +1,4 @@
-// FreeUply Content Script: Loop-free multi-step ATS filler, dropdown handler, resume attacher, and auto-submitter
+// FreeUply Content Script: Loop-free multi-step ATS filler, Workday listbox handler, resume attacher, and auto-submitter
 (function () {
   if (window.__freeuplyLoaded) return;
   window.__freeuplyLoaded = true;
@@ -12,6 +12,7 @@
   let lastActionAt = 0;
   let lastStatusText = "";
   const clickedActions = new Set();
+  const filledListboxes = new WeakSet();
 
   function isVisible(el) {
     if (!el) return false;
@@ -112,6 +113,8 @@
 
       if (lbl.includes("country")) {
         target = opts.find((o) => o.text.toLowerCase().includes((profile.country || "india").toLowerCase()));
+      } else if (lbl.includes("state") && profile.state) {
+        target = opts.find((o) => o.text.toLowerCase().includes(profile.state.toLowerCase()));
       } else if (lbl.includes("hear") || lbl.includes("source")) {
         target = opts.find((o) => /linkedin|job board|website|online/i.test(o.text));
       } else if (lbl.includes("degree") || lbl.includes("education")) {
@@ -131,7 +134,51 @@
     return changed;
   }
 
-  function fillRadioGroups(profile) {
+  async function fillWorkdayListboxes(profile) {
+    const listboxes = Array.from(document.querySelectorAll('button[aria-haspopup="listbox"]'));
+    let changed = 0;
+
+    for (const btn of listboxes) {
+      if (!isVisible(btn) || btn.disabled || filledListboxes.has(btn)) continue;
+      const currentText = (btn.innerText || "").trim().toLowerCase();
+      if (currentText && currentText !== "select one" && !currentText.includes("choose")) continue;
+
+      const lbl = getFieldLabel(btn);
+      let matcher = null;
+      if (lbl.includes("country")) {
+        const c = (profile.country || "india").toLowerCase();
+        matcher = (t) => t.includes(c);
+      } else if (lbl.includes("state") && profile.state) {
+        const st = profile.state.toLowerCase();
+        matcher = (t) => t.includes(st);
+      } else if (lbl.includes("phone") && lbl.includes("type")) {
+        matcher = (t) => t.includes("mobile") || t.includes("cell");
+      } else if (lbl.includes("hear") || lbl.includes("source")) {
+        matcher = (t) => /linkedin|job board|careers|website|online/.test(t);
+      } else if (lbl.includes("previous") || lbl.includes("former")) {
+        matcher = (t) => t === "no";
+      } else if (lbl.includes("authoriz") || lbl.includes("eligible") || lbl.includes("relocat") || lbl.includes("shift")) {
+        matcher = (t) => t === "yes";
+      }
+
+      if (!matcher) continue;
+      filledListboxes.add(btn);
+      btn.click();
+      await new Promise((r) => setTimeout(r, 250));
+      const options = Array.from(document.querySelectorAll('[role="option"], [data-automation-id="promptOption"]'));
+      const pick = options.find((o) => isVisible(o) && matcher((o.innerText || "").trim().toLowerCase()));
+      if (pick) {
+        pick.click();
+        changed++;
+        await new Promise((r) => setTimeout(r, 150));
+      } else {
+        document.body.click();
+      }
+    }
+    return changed;
+  }
+
+  function fillRadioGroups() {
     let changed = 0;
     const seenGroups = new Set();
     document.querySelectorAll('input[type="radio"]').forEach((r) => {
@@ -222,14 +269,14 @@
       return "Paused: Fix required field / dropdown";
     }
 
-    // 1. Workday Apply Modal -> click "Autofill with Resume" FIRST (before background Apply button)
+    // 1. Workday Apply Modal -> click "Autofill with Resume" FIRST
     const autofillBtn = document.querySelector('[data-automation-id="autofillWithResume"], a[href*="/apply/autofillWithResume"]') ||
       Array.from(document.querySelectorAll("a, button")).find((el) => isVisible(el) && /^autofill with resume$/i.test((el.innerText || "").trim()));
     if (autofillBtn && isVisible(autofillBtn)) {
       if (clickOnceForStep("wd_autofill", () => autofillBtn.click())) return "Selected Autofill with Resume";
     }
 
-    // 2. Job Description page -> click "Apply" (once per URL)
+    // 2. Job Description page -> click "Apply"
     const applySelectors = [
       '[data-automation-id="adventureButton"]',
       'a[data-automation-id="applyButton"]',
@@ -291,7 +338,7 @@
     return null;
   }
 
-  function runAutoFill(profile, resumeObj, allowStepAdvance = false) {
+  async function runAutoFill(profile, resumeObj, allowStepAdvance = false) {
     if (!profile) return { filled: 0, attached: 0, action: "No synced profile" };
 
     const fullName = (profile.name || "").trim();
@@ -362,7 +409,8 @@
     });
 
     filled += fillSelectElements(profile);
-    filled += fillRadioGroups(profile);
+    filled += fillRadioGroups();
+    filled += await fillWorkdayListboxes(profile);
 
     document.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
       if (!isVisible(cb) || cb.checked || cb.closest("#freeuply-ext-pill")) return;
@@ -411,9 +459,20 @@
         </button>
       `;
       document.body.appendChild(badge);
-      badge.querySelector("#freeuply-ext-btn").onclick = () => {
-        if (!cachedData) return;
-        const res = runAutoFill(cachedData.freeuplyProfile, cachedData.freeuplyResume, true);
+      badge.querySelector("#freeuply-ext-btn").onclick = async () => {
+        if (!cachedData || !cachedData.freeuplyProfile) {
+          chrome.runtime.sendMessage({ type: "FREEUPLY_PULL_LOCAL_PROFILE" }, async (resp) => {
+            if (resp && resp.ok) {
+              cachedData = { ...(cachedData || {}), freeuplyProfile: resp.profile };
+              const res = await runAutoFill(cachedData.freeuplyProfile, cachedData.freeuplyResume, true);
+              showFloatingBadge(`FreeUply: Filled ${res.filled}` + (res.action ? ` · ${res.action}` : ""));
+            } else {
+              showFloatingBadge("Click FreeUply extension icon to set profile");
+            }
+          });
+          return;
+        }
+        const res = await runAutoFill(cachedData.freeuplyProfile, cachedData.freeuplyResume, true);
         const parts = [`FreeUply: Filled ${res.filled}`];
         if (res.attached) parts.push(`Attached ${cachedData.freeuplyResume?.name || "resume"}`);
         if (res.action) parts.push(res.action);
@@ -432,12 +491,12 @@
     const sinceAction = Date.now() - lastActionAt;
     const effectiveDelay = sinceAction < 2100 ? Math.max(delay, 2150 - sinceAction) : delay;
     clearTimeout(fillTimer);
-    fillTimer = setTimeout(() => {
+    fillTimer = setTimeout(async () => {
       if (isRunning) return;
       isRunning = true;
       let nextDelay = 0;
       try {
-        const res = runAutoFill(cachedData.freeuplyProfile, cachedData.freeuplyResume, true);
+        const res = await runAutoFill(cachedData.freeuplyProfile, cachedData.freeuplyResume, true);
         const parts = [];
         if (res.filled > 0) parts.push(`Filled ${res.filled}`);
         if (res.attached > 0) parts.push("Attached resume");
@@ -464,10 +523,27 @@
       if (data.freeuplyProfile) {
         scheduleFill();
       } else {
-        showFloatingBadge("FreeUply: Open FreeUply to sync profile");
+        chrome.runtime.sendMessage({ type: "FREEUPLY_PULL_LOCAL_PROFILE" }, (resp) => {
+          if (resp && resp.ok && resp.profile) {
+            cachedData = { ...(cachedData || {}), freeuplyProfile: resp.profile };
+            scheduleFill();
+          } else {
+            showFloatingBadge("FreeUply: Click extension icon to sync profile");
+          }
+        });
       }
     }
   );
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local") return;
+    cachedData = cachedData || {};
+    if (changes.freeuplyProfile) cachedData.freeuplyProfile = changes.freeuplyProfile.newValue;
+    if (changes.freeuplyResume) cachedData.freeuplyResume = changes.freeuplyResume.newValue;
+    if (changes.freeuplyAutoEnabled) autoFillEnabled = changes.freeuplyAutoEnabled.newValue !== false;
+    if (changes.freeuplyAutoSubmit) autoSubmitEnabled = changes.freeuplyAutoSubmit.newValue !== false;
+    if (cachedData.freeuplyProfile) scheduleFill(300);
+  });
 
   const observer = new MutationObserver((mutations) => {
     const onlyOwnPill = mutations.every((m) => {
@@ -481,10 +557,10 @@
 
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg && msg.type === "FREEUPLY_MANUAL_FILL") {
-      chrome.storage.local.get(["freeuplyProfile", "freeuplyResume", "freeuplyAutoSubmit"], (data) => {
+      chrome.storage.local.get(["freeuplyProfile", "freeuplyResume", "freeuplyAutoSubmit"], async (data) => {
         cachedData = data;
         autoSubmitEnabled = data.freeuplyAutoSubmit !== false;
-        const res = runAutoFill(data.freeuplyProfile, data.freeuplyResume, true);
+        const res = await runAutoFill(data.freeuplyProfile, data.freeuplyResume, true);
         const parts = [`Filled ${res.filled}`];
         if (res.attached) parts.push("Attached resume");
         if (res.action) parts.push(res.action);
