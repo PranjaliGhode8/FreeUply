@@ -27,6 +27,15 @@
     return true;
   }
 
+  function isHoneypot(el) {
+    const id = (el.id || "").toLowerCase();
+    const name = (el.name || "").toLowerCase();
+    if (id.startsWith("hp_") || name.startsWith("hp_")) return true;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 2 || rect.height <= 2) return true;
+    return false;
+  }
+
   function getFieldLabel(el) {
     const parts = [
       el.getAttribute("aria-label") || "",
@@ -41,9 +50,9 @@
     }
     const parentLabel = el.closest("label");
     if (parentLabel) parts.push(parentLabel.innerText || "");
-    const wrapper = el.closest("[data-automation-id], .field, .form-group, .application-question");
+    const wrapper = el.closest("[data-automation-id], .field, .form-group, .application-question, li");
     if (wrapper) {
-      const lbl = wrapper.querySelector("label, legend, span");
+      const lbl = wrapper.querySelector("label, legend, h3, h4, span");
       if (lbl) parts.push(lbl.innerText || "");
     }
     return parts.join(" ").toLowerCase();
@@ -153,7 +162,7 @@
     let filled = 0;
 
     inputs.forEach((el) => {
-      if (!isVisible(el)) return;
+      if (!isVisible(el) || isHoneypot(el)) return;
       const type = (el.type || "").toLowerCase();
       if (["hidden", "submit", "button", "file", "checkbox", "radio", "password"].includes(type)) return;
 
@@ -163,7 +172,7 @@
         if (setNativeValue(el, firstName)) filled++;
       } else if (/\b(last[\s_-]*name|surname|family[\s_-]*name|legalname\.lastname)\b/.test(label)) {
         if (setNativeValue(el, lastName)) filled++;
-      } else if (/\b(full[\s_-]*name|your name|candidate name)\b/.test(label) || (label.includes("name") && !label.includes("company") && !label.includes("first") && !label.includes("last"))) {
+      } else if (/\b(full[\s_-]*name|your name|candidate name|cname)\b/.test(label) || (label.includes("name") && !label.includes("company") && !label.includes("first") && !label.includes("last"))) {
         if (setNativeValue(el, fullName)) filled++;
       } else if (type === "email" || label.includes("email")) {
         if (setNativeValue(el, profile.email)) filled++;
@@ -179,10 +188,14 @@
         if (setNativeValue(el, profile.noticePeriod || "15 Days")) filled++;
       } else if (label.includes("current") && (label.includes("ctc") || label.includes("salary") || label.includes("compensation"))) {
         if (setNativeValue(el, profile.currentCtc || "")) filled++;
-      } else if (label.includes("expected") && (label.includes("ctc") || label.includes("salary") || label.includes("compensation"))) {
+      } else if ((label.includes("expected") || label.includes("desired") || label.includes("csalary")) && (label.includes("ctc") || label.includes("salary") || label.includes("compensation"))) {
         if (setNativeValue(el, profile.expectedCtc || "")) filled++;
       } else if (label.includes("experience") && (label.includes("year") || label.includes("total"))) {
         if (setNativeValue(el, profile.experience || "")) filled++;
+      } else if (el.tagName === "TEXTAREA" && (label.includes("cover") || label.includes("ccoverletter"))) {
+        if (setNativeValue(el, profile.coverNote || "")) filled++;
+      } else if (el.tagName === "TEXTAREA" && (label.includes("summary") || label.includes("csummary"))) {
+        if (setNativeValue(el, profile.coverNote || "")) filled++;
       }
     });
 
@@ -237,7 +250,7 @@
       if (!cachedData) return;
       const res = runAutoFill(cachedData.freeuplyProfile, cachedData.freeuplyResume, true);
       const parts = [`FreeUply: Filled ${res.filled}`];
-      if (res.attached) parts.push(`Attached ${cachedData.freeuplyResume.name}`);
+      if (res.attached) parts.push(`Attached ${cachedData.freeuplyResume?.name || "resume"}`);
       if (res.action) parts.push(res.action);
       badge.querySelector("#freeuply-ext-status").innerText = parts.join(" · ");
     };
