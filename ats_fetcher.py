@@ -14,6 +14,7 @@ import sqlite3
 import urllib.error
 import urllib.request
 import ats_engine
+import job_verifier
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "jobs.db")
@@ -473,8 +474,8 @@ def compute_job_ats_score(resume_profile, job):
     return ats_engine.evaluate_ats_compatibility(resume_profile, job)
 
 
-def match_live_jobs_to_resume(resume_text, extracted_skills, limit=18):
-    """Filter and rank live ATS jobs against the role/skills in the candidate's resume."""
+def match_live_jobs_to_resume(resume_text, extracted_skills, limit=18, verify_live=True, return_meta=False):
+    """Filter, rank, and live-verify real ATS jobs against the candidate's resume."""
     jobs = fetch_all_live_jobs()
     low_text = (resume_text or "").lower()
     resume_profile = parse_resume_profile(resume_text)
@@ -488,6 +489,12 @@ def match_live_jobs_to_resume(resume_text, extracted_skills, limit=18):
 
     matched = []
     for job in jobs:
+        if not (job.get("direct_apply_url") or "").strip():
+            continue
+        is_bad, _ = job_verifier.is_search_or_listing_url(job.get("direct_apply_url", ""))
+        if is_bad:
+            continue
+
         cat = job.get("category", "")
         if cat == "Engineering & Tech":
             title_low = job["title"].lower()
@@ -511,4 +518,60 @@ def match_live_jobs_to_resume(resume_text, extracted_skills, limit=18):
 
     # Sort freshest first, then highest ATS compatibility score
     matched.sort(key=lambda x: (x.get("hours_ago", 999), -x.get("match_score", 0)))
-    return matched[:limit]
+
+    if not verify_live:
+        out = matched[:limit]
+        return (out, {"filtered_out_count": 0, "reasons": []}) if return_meta else out
+
+    check_pool = matched[:max(limit * 3, 45)]
+    ver = job_verifier.verify_jobs_batch(check_pool, max_needed=limit, max_workers=10, use_cache=True)
+    if return_meta:
+        return ver["verified_jobs"], ver
+    return ver["verified_jobs"]
+
+
+def search_verified_live_jobs(query, location="", limit=18):
+    """Search real live ATS postings by keyword/location and verify every returned URL live."""
+    jobs = fetch_all_live_jobs()
+    q_low = (query or "").strip().lower()
+    loc_low = (location or "").strip().lower()
+    q_terms = [t for t in re.findall(r"[a-z0-9]{2,}", q_low)]
+
+    scored = []
+    for job in jobs:
+        url = (job.get("direct_apply_url") or "").strip()
+        is_bad, _ = job_verifier.is_search_or_listing_url(url)
+        if is_bad:
+            continue
+
+        title_low = (job.get("title") or "").lower()
+        company_low = (job.get("company") or "").lower()
+        jd_low = f"{job.get('jd_snippet', '')} {' '.join(job.get('skills', []))}".lower()
+        job_loc_low = (job.get("location") or "").lower()
+
+        rel = 0
+        if q_low and q_low in title_low:
+            rel += 10
+        if q_low and q_low in company_low:
+            rel += 6
+        for t in q_terms:
+            if t in title_low:
+                rel += 4
+            elif t in jd_low:
+                rel += 2
+
+        if q_terms and rel == 0:
+            continue
+
+        if loc_low and loc_low not in ("all", "india", "remote") and (loc_low in job_loc_low or "remote" in job_loc_low):
+            rel += 2
+
+        item = dict(job)
+        item["_rel"] = rel
+        scored.append(item)
+
+    scored.sort(key=lambda x: (-x["_rel"], x.get("hours_ago", 999)))
+    ver = job_verifier.verify_jobs_batch(scored[:max(limit * 3, 40)], max_needed=limit, max_workers=10, use_cache=True)
+    for j in ver["verified_jobs"]:
+        j.pop("_rel", None)
+    return ver

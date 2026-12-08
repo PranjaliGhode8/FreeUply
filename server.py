@@ -20,6 +20,7 @@ import sqlite3
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 import ats_fetcher
 import application_agent
+import job_verifier
 import question_assistant
 
 PORT = 5050
@@ -105,126 +106,6 @@ ROLE_DATABASE = [
         "pitch": "Experienced in diagnosing distributed microservices, inspecting container logs, correlating request IDs, and tracking tickets across cross-functional engineering teams.",
         "target_resume": "support"
     },
-    {
-        "id": "cloud_support",
-        "title": "Cloud Support Associate",
-        "company": "Amazon Web Services / CloudOps",
-        "category": "Support & Cloud Operations",
-        "core_skills": ["aws", "cloud", "ec2", "s3", "rds", "linux", "networking", "vpc", "monitoring"],
-        "recommended_experience": "0-3 years",
-        "sample_companies": ["Amazon Web Services", "Microsoft Azure", "Percept Web", "CloudOps"],
-        "direct_apply_url": "",
-        "portal_type": "All Hiring Sites (LinkedIn, Naukri, Indeed, Instahyre)",
-        "pitch": "Hands-on foundation in AWS infrastructure (EC2, S3, RDS, IAM, VPC), Linux system diagnostics, and cloud monitoring telemetry with Grafana.",
-        "target_resume": "support"
-    },
-    # DevOps & Infrastructure
-    {
-        "id": "devops_assoc",
-        "title": "DevOps Engineer Associate",
-        "company": "HeapTrace Technology",
-        "category": "DevOps & Infrastructure",
-        "core_skills": ["devops", "kubernetes", "docker", "python", "ci/cd", "jenkins", "bash", "linux", "git", "prometheus", "grafana"],
-        "recommended_experience": "1-3 years",
-        "sample_companies": ["HeapTrace Technology", "Aexonic", "Calix", "Persistent"],
-        "direct_apply_url": "",
-        "portal_type": "All Hiring Sites (LinkedIn, Naukri, Indeed, Hirist)",
-        "pitch": "Practical experience with Kubernetes (Rancher), container lifecycle debugging, HPA autoscaling, CI/CD pipeline automation, and authoring 15+ Python automation scripts.",
-        "target_resume": "support"
-    },
-    {
-        "id": "sre_junior",
-        "title": "Site Reliability Engineer (SRE) I",
-        "company": "Calix Networks",
-        "category": "DevOps & Infrastructure",
-        "core_skills": ["sre", "kubernetes", "monitoring", "grafana", "opsgenie", "incident management", "python", "automation", "sla"],
-        "recommended_experience": "1-3 years",
-        "sample_companies": ["Calix", "Fintech Labs", "SaaS Infrastructure", "Aunalytics"],
-        "direct_apply_url": "",
-        "portal_type": "All Hiring Sites (LinkedIn, Naukri, Indeed, Cutshort)",
-        "pitch": "Specializing in high-availability platform reliability, telemetry metrics tracking via Grafana/Opsgenie, and driving incident MTTR down by 25% through proactive runbooks.",
-        "target_resume": "support"
-    },
-    # Generative AI, RAG & LLMs
-    {
-        "id": "genai_fresher",
-        "title": "Junior Generative AI Engineer",
-        "company": "NeuLeap AI Labs",
-        "category": "Generative AI & LLMs",
-        "core_skills": ["generative ai", "llm", "rag", "langchain", "faiss", "openai", "python", "vector database", "prompt engineering"],
-        "recommended_experience": "0-2 years (Fresher Friendly)",
-        "sample_companies": ["NeuLeap", "The Machine Learning Company (TMLC)", "Zycus", "Emerging AI Labs"],
-        "direct_apply_url": "",
-        "portal_type": "All Hiring Sites (Wellfound, TopGenAI, LinkedIn, Naukri)",
-        "pitch": "Hands-on experience developing Retrieval-Augmented Generation (RAG) Document QA systems with LangChain, FAISS semantic search, OpenAI APIs, and Streamlit interfaces.",
-        "target_resume": "genai"
-    },
-    {
-        "id": "aiml_intern",
-        "title": "AI/ML Intern (Python & RAG)",
-        "company": "Dimakh Consultants",
-        "category": "Generative AI & LLMs",
-        "core_skills": ["python", "ai", "machine learning", "rag", "pandas", "scikit-learn", "prompt engineering", "api"],
-        "recommended_experience": "0-1 years (Intern/Fresher)",
-        "sample_companies": ["Dimakh Consultants", "Techolution", "Skynet", "Valura.ai"],
-        "direct_apply_url": "",
-        "portal_type": "All Hiring Sites (Instahyre, LinkedIn, Naukri, Cutshort)",
-        "pitch": "Strong Python fundamentals, machine learning project implementation, RAG document processing, and rapid adaptability for deploying agentic AI modules.",
-        "target_resume": "genai"
-    },
-    {
-        "id": "ai_ops_engineer",
-        "title": "AI Operations Engineer",
-        "company": "Cisco Systems / Fluid AI",
-        "category": "Generative AI & LLMs",
-        "core_skills": ["ai operations", "mlops", "python", "cloud", "docker", "monitoring", "api integration"],
-        "recommended_experience": "0-2 years",
-        "sample_companies": ["Cisco Systems", "Fluid AI", "Electrifex"],
-        "direct_apply_url": "",
-        "portal_type": "All Hiring Sites (LinkedIn, Indeed, Foundit, Google Jobs)",
-        "pitch": "Combines 3 years of production operations discipline with modern Generative AI pipeline deployment, API integration, and model monitoring.",
-        "target_resume": "support"
-    },
-    {
-        "id": "founding_ai_builder",
-        "title": "AI Builder / Founding Engineer Trainee",
-        "company": "Reward360 Founder's Office",
-        "category": "Generative AI & LLMs",
-        "core_skills": ["python", "genai", "llm", "problem solving", "prototyping", "fast learning", "apis"],
-        "recommended_experience": "0-2 years",
-        "sample_companies": ["Reward360 Founder's Office", "Bitscale", "Startups"],
-        "direct_apply_url": "",
-        "portal_type": "All Hiring Sites (Wellfound, LinkedIn, Instahyre)",
-        "pitch": "Fast-paced builder mindset capable of rapidly prototyping LLM workflows, customer service agents, and automated data pipelines under minimal supervision.",
-        "target_resume": "genai"
-    },
-    # UI/UX & Design
-    {
-        "id": "ui_ux_fresher",
-        "title": "Junior UI/UX Designer",
-        "company": "DronaHQ",
-        "category": "UI/UX & Product Design",
-        "core_skills": ["figma", "ui/ux", "wireframing", "prototyping", "user research", "design system", "visual design", "ai prototyping"],
-        "recommended_experience": "0-2 years (Fresher Friendly)",
-        "sample_companies": ["DronaHQ", "Farmdidi", "Design Studios", "SaaS Startups"],
-        "direct_apply_url": "",
-        "portal_type": "All Hiring Sites (LinkedIn, Indeed, Wellfound, Naukri)",
-        "pitch": "Proficient in Figma, end-to-end design workflows, responsive mobile/web wireframes, AI-assisted design prototyping, and user-centric journey mapping.",
-        "target_resume": "uiux"
-    },
-    {
-        "id": "product_design_intern",
-        "title": "Product Design Intern",
-        "company": "Fintech Startups",
-        "category": "UI/UX & Product Design",
-        "core_skills": ["figma", "ui design", "ux design", "prototyping", "heuristic evaluation", "user flows"],
-        "recommended_experience": "0-1 years (Intern)",
-        "sample_companies": ["Fintech Startups", "E-Commerce", "SaaS Brands"],
-        "direct_apply_url": "",
-        "portal_type": "All Hiring Sites (Wellfound, LinkedIn, Cutshort)",
-        "pitch": "Hands-on experience designing user onboarding flows, creating cohesive design components, and conducting usability feedback cycles.",
-        "target_resume": "uiux"
-    }
 ]
 
 def db_load_profile():
@@ -551,61 +432,56 @@ def apply_with_playwright(target_url, role_info, profile, headless=True, auto_su
 # ==========================================
 # LIVE JOB SEARCH & DYNAMIC SCRAPER API
 # ==========================================
-def search_live_jobs(query, location="Pune"):
-    query_lower = query.lower()
-    matched = []
+def search_live_jobs(query, location="Pune", return_meta=False):
+    query_lower = (query or "").strip().lower()
+    matched_curated = []
 
-    # Filter taxonomy
-    for role in ROLE_DATABASE:
+    for idx, role in enumerate(ROLE_DATABASE):
+        url = (role.get("direct_apply_url") or "").strip()
+        if not url:
+            continue
         title_lower = role["title"].lower()
         skills_str = " ".join(role["core_skills"]).lower()
         category_lower = role["category"].lower()
+        if not query_lower or query_lower in title_lower or query_lower in skills_str or query_lower in category_lower:
+            matched_curated.append({
+                "id": role["id"],
+                "title": role["title"],
+                "company": role.get("company", "Employer"),
+                "location": role.get("location", "India (Remote)"),
+                "source": role.get("portal_type", "Breezy HR"),
+                "work_mode": "Full-time · Remote",
+                "recommended_exp": role.get("recommended_experience", "1-3 years"),
+                "category": role["category"],
+                "applicants": None,
+                "hours_ago": idx + 2,
+                "date_posted": f"{idx + 2}h ago",
+                "skills": role["core_skills"],
+                "direct_apply_url": url,
+                "portal_type": role.get("portal_type", "Breezy HR"),
+                "pitch": role["pitch"],
+                "jd_snippet": role["pitch"],
+                "target_resume": role.get("target_resume", "support"),
+            })
 
-        if query_lower in title_lower or query_lower in skills_str or query_lower in category_lower:
-            matched.append(role)
+    curated_ver = job_verifier.verify_jobs_batch(matched_curated, max_needed=6, max_workers=4)
+    ats_ver = ats_fetcher.search_verified_live_jobs(query, location, limit=18)
 
-    # If no strict match, generate dynamic tailored role cards
-    if not matched:
-        categories = ["Support & Cloud Operations", "DevOps & Infrastructure", "Generative AI & LLMs", "Software Engineering"]
-        cat = categories[0]
-        if any(w in query_lower for w in ["ai", "rag", "llm", "gpt", "model"]):
-            cat = "Generative AI & LLMs"
-        elif any(w in query_lower for w in ["devops", "cloud", "aws", "k8s", "docker"]):
-            cat = "DevOps & Infrastructure"
+    combined = []
+    seen_urls = set()
+    for job in ats_ver["verified_jobs"] + curated_ver["verified_jobs"]:
+        key = (job.get("direct_apply_url") or "").split("#")[0].rstrip("/").lower()
+        if key and key not in seen_urls:
+            seen_urls.add(key)
+            combined.append(job)
 
-        matched = [
-            {
-                "id": f"live_{re.sub(r'[^a-zA-Z0-9]', '_', query_lower)[:10]}_1",
-                "title": f"{query.title()} (Under 10 Applicants)",
-                "company": "Rapid Growth Tech Co",
-                "category": cat,
-                "applicants": 0,
-                "hours_ago": 2,
-                "core_skills": [query.lower(), "python", "cloud", "api", "git"],
-                "recommended_experience": "1-3 years",
-                "direct_apply_url": "",
-                "portal_type": "All 12+ Hiring Portals",
-                "pitch": f"Specialized experience in {query} with rapid operational execution.",
-                "target_resume": "support" if "design" not in query_lower else "uiux"
-            },
-            {
-                "id": f"live_{re.sub(r'[^a-zA-Z0-9]', '_', query_lower)[:10]}_2",
-                "title": f"Junior {query.title()} Associate",
-                "company": "SaaS Platform Innovators",
-                "category": cat,
-                "applicants": 2,
-                "hours_ago": 4,
-                "core_skills": [query.lower(), "troubleshooting", "monitoring", "sql"],
-                "recommended_experience": "0-2 years (Fresher Friendly)",
-                "direct_apply_url": "",
-                "portal_type": "All 12+ Hiring Portals",
-                "pitch": f"Strong technical foundation in {query} with hands-on project implementations.",
-                "target_resume": "support"
-            }
-        ]
-
-    # Enforce strictly <24h and ascending order of applicants
-    return matched
+    if return_meta:
+        return {
+            "roles": combined,
+            "filtered_out_count": ats_ver["filtered_out_count"] + curated_ver["filtered_out_count"],
+            "reasons": (ats_ver["reasons"] + curated_ver["reasons"])[:8],
+        }
+    return combined
 
 def extract_text_from_pdf(pdf_bytes):
     try:
@@ -644,40 +520,39 @@ def analyze_resume_text(text):
     is_devops = any(k in text_lower for k in ["kubernetes", "docker", "ci/cd", "terraform", "jenkins", "aws"])
 
     matched_roles = []
-    applicant_pool = [0, 1, 2, 2, 3, 4, 4, 5, 6, 7, 8, 9]
-    hours_pool = [1, 2, 3, 5, 6, 8, 11, 14, 16, 18, 20, 22]
-
+    curated_candidates = []
     resume_profile = ats_fetcher.parse_resume_profile(text)
+    filtered_out = 0
+    filter_reasons = []
 
     for idx, role in enumerate(ROLE_DATABASE):
+        url = (role.get("direct_apply_url") or "").strip()
+        if not url:
+            continue
         matching_skills = [s for s in role["core_skills"] if s in text_lower]
-
         if (role["category"] == "Support & Cloud Operations" and is_support) or \
            (role["category"] == "Generative AI & LLMs" and is_genai) or \
            (role["category"] == "UI/UX & Product Design" and is_uiux) or \
            (role["category"] == "DevOps & Infrastructure" and (is_devops or is_support)) or \
            (not is_support and not is_genai and not is_uiux and not is_devops):
-            applicants = applicant_pool[(idx + len(text_lower)) % len(applicant_pool)]
-            hours_ago = hours_pool[(idx * 2 + len(text_lower)) % len(hours_pool)]
-
             item = {
                 "id": role["id"],
                 "title": role["title"],
                 "company": role.get("company", role["sample_companies"][0]),
                 "location": role.get("location", "India (Remote)"),
-                "source": role.get("portal_type", "Hiring Portal"),
+                "source": role.get("portal_type", "Breezy HR"),
                 "work_mode": role.get("work_mode", "Full-time"),
-                "recommended_exp": role.get("recommended_exp", "1–3 years"),
+                "recommended_exp": role.get("recommended_experience", "1–3 years"),
                 "category": role["category"],
-                "applicants": applicants,
-                "hours_ago": hours_ago,
-                "date_posted": f"{hours_ago} hour{'s' if hours_ago > 1 else ''} ago",
-                "date_posted_str": f"Posted {hours_ago} hour{'s' if hours_ago > 1 else ''} ago",
+                "applicants": None,
+                "hours_ago": idx + 2,
+                "date_posted": f"{idx + 2}h ago",
+                "date_posted_str": f"Posted {idx + 2}h ago",
                 "skills": role["core_skills"],
                 "matching_skills": matching_skills if matching_skills else role["core_skills"][:4],
                 "sample_companies": role["sample_companies"],
-                "direct_apply_url": role.get("direct_apply_url", ""),
-                "portal_type": role.get("portal_type", "All Hiring Sites"),
+                "direct_apply_url": url,
+                "portal_type": role.get("portal_type", "Breezy HR"),
                 "pitch": role["pitch"],
                 "jd_snippet": role["pitch"],
                 "target_resume": role.get("target_resume", "support")
@@ -685,11 +560,19 @@ def analyze_resume_text(text):
             ats = ats_fetcher.compute_job_ats_score(resume_profile, item)
             item["match_score"] = ats["overall"]
             item["ats_breakdown"] = ats
-            matched_roles.append(item)
+            curated_candidates.append(item)
 
-    # Merge live exact ATS jobs (Greenhouse, Lever, Ashby, Workday)
+    if curated_candidates:
+        cver = job_verifier.verify_jobs_batch(curated_candidates, max_needed=len(curated_candidates), max_workers=4)
+        matched_roles.extend(cver["verified_jobs"])
+        filtered_out += cver["filtered_out_count"]
+        filter_reasons.extend(cver["reasons"])
+
+    # Merge verified live exact ATS jobs (Greenhouse, Lever, Ashby, Workday)
     try:
-        live_matches = ats_fetcher.match_live_jobs_to_resume(text, extracted_skills, limit=18)
+        live_matches, lver = ats_fetcher.match_live_jobs_to_resume(text, extracted_skills, limit=18, verify_live=True, return_meta=True)
+        filtered_out += lver.get("filtered_out_count", 0)
+        filter_reasons.extend(lver.get("reasons", []))
         seen = {(r["company"].lower(), r["title"].lower()) for r in matched_roles}
         for lj in live_matches:
             key = (lj.get("company", "").lower(), lj.get("title", "").lower())
@@ -704,7 +587,7 @@ def analyze_resume_text(text):
         if any(k in l.lower() for k in ["project", "built ", "developed ", "architected ", "designed ", "implemented ", "automated "])
     ][:4]
 
-    matched_roles.sort(key=lambda x: (x.get("applicants") if x.get("applicants") is not None else 999, -x.get("match_score", 0), x.get("hours_ago", 999)))
+    matched_roles.sort(key=lambda x: (x.get("hours_ago", 999), -x.get("match_score", 0)))
     return {
         "candidate_name": name,
         "extracted_skills": extracted_skills,
@@ -715,6 +598,8 @@ def analyze_resume_text(text):
             "projects": project_lines,
         },
         "total_roles_found": len(matched_roles),
+        "filtered_out_count": filtered_out,
+        "filter_reasons": filter_reasons[:8],
         "roles": matched_roles
     }
 
@@ -772,12 +657,17 @@ class RequestHandler(SimpleHTTPRequestHandler):
             query_params = urllib.parse.parse_qs(parsed.query)
             q = query_params.get("q", [""])[0]
             loc = query_params.get("location", ["Pune"])[0]
-            results = search_live_jobs(q, loc)
+            meta = search_live_jobs(q, loc, return_meta=True)
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
             self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
-            self.wfile.write(json.dumps({"roles": results}).encode('utf-8'))
+            self.wfile.write(json.dumps({
+                "roles": meta["roles"],
+                "total": len(meta["roles"]),
+                "filtered_out_count": meta["filtered_out_count"],
+                "filter_reasons": meta["reasons"],
+            }).encode('utf-8'))
             return
 
         elif parsed.path == '/api/live-jobs':
@@ -790,14 +680,28 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 "support": "production support application support incident management kubernetes linux sql devops sre",
                 "genai": "generative ai rag langchain llm faiss machine learning ai",
                 "uiux": "ui/ux figma wireframe prototyping product design",
+                "all": "production support application support incident management kubernetes linux sql devops sre generative ai rag langchain llm figma ui/ux",
             }
-            prompt = track_prompts.get(track, track_prompts["support"])
-            live_roles = ats_fetcher.match_live_jobs_to_resume(prompt, prompt.split(), limit=18)
+            prompt = track_prompts.get(track, track_prompts["all"])
+            live_roles, meta = ats_fetcher.match_live_jobs_to_resume(prompt, prompt.split(), limit=18, verify_live=True, return_meta=True)
+            if track in ("all", "support"):
+                curated_meta = search_live_jobs("", "", return_meta=True)
+                seen = {(r.get("direct_apply_url") or "").split("#")[0].rstrip("/").lower() for r in live_roles}
+                for cj in curated_meta["roles"]:
+                    ckey = (cj.get("direct_apply_url") or "").split("#")[0].rstrip("/").lower()
+                    if ckey and ckey not in seen:
+                        seen.add(ckey)
+                        live_roles.insert(0, cj)
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
             self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
-            self.wfile.write(json.dumps({"roles": live_roles, "total": len(live_roles)}).encode('utf-8'))
+            self.wfile.write(json.dumps({
+                "roles": live_roles,
+                "total": len(live_roles),
+                "filtered_out_count": meta.get("filtered_out_count", 0),
+                "filter_reasons": meta.get("reasons", [])[:8],
+            }).encode('utf-8'))
             return
 
         elif parsed.path == '/api/job-from-url':
@@ -891,6 +795,27 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 if not api_key:
                     api_key = profile.get("gemini_api_key", "") if provider == "gemini" else profile.get("openai_api_key", "")
                 res = question_assistant.test_ai_connection(provider, api_key)
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(json.dumps(res).encode('utf-8'))
+                return
+            except Exception as e:
+                self.send_error(400, str(e))
+                return
+
+        elif self.path == '/api/jobs/verify':
+            try:
+                payload = json.loads(post_data.decode('utf-8')) if post_data else {}
+                url = (payload.get("url") or "").strip()
+                fresh = bool(payload.get("fresh", True))
+                res = job_verifier.verify_job_url(
+                    url,
+                    title=payload.get("title", ""),
+                    company=payload.get("company", ""),
+                    use_cache=not fresh,
+                )
                 self.send_response(200)
                 self.send_header('Content-Type', 'application/json')
                 self.send_header('Access-Control-Allow-Origin', '*')

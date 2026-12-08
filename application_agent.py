@@ -19,6 +19,7 @@ import sqlite3
 import time
 import urllib.parse
 import urllib.request
+import job_verifier
 import question_assistant
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -218,29 +219,20 @@ def get_agent_run(run_id):
 
 
 def verify_job_url_http(url):
-    """Fast HTTP pre-check before launching Playwright."""
-    if not url or not url.startswith("http"):
-        return False, "Invalid or empty application URL"
-    try:
-        req = urllib.request.Request(
-            url,
-            headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"},
-        )
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            if resp.status >= 400:
-                return False, f"HTTP {resp.status} returned by portal"
-            body = resp.read(24000).decode("utf-8", errors="ignore").lower()
-            for cue in EXPIRED_CUES:
-                if cue in body:
-                    return False, f"Job posting appears closed/expired ('{cue}')"
-            return True, "HTTP reachable"
-    except urllib.error.HTTPError as e:
-        if e.code in (404, 410):
-            return False, f"Job posting not found (HTTP {e.code})"
-        # 403/999 on LinkedIn/Naukri/Cloudflare is common for non-browser HTTP; let Playwright verify
-        return True, f"Portal requires browser context (HTTP {e.code})"
-    except Exception as e:
-        return False, f"Network error reaching job URL: {e}"
+    """Strict pre-flight check rejecting search pages, 404/expired postings, and dead links before Playwright."""
+    is_bad, bad_reason = job_verifier.is_search_or_listing_url(url)
+    if is_bad:
+        return False, bad_reason
+
+    vres = job_verifier.verify_job_url(url, use_cache=False)
+    if vres["available"]:
+        return True, vres["reason"]
+    if vres["permanent_unavailable"]:
+        return False, vres["reason"]
+    # On bot-protected/rate-limited portals returning 401/403/429/999 to urllib, allow Playwright DOM check
+    if vres.get("http_status") in (401, 403, 429, 999):
+        return True, f"Portal requires browser context ({vres['reason']})"
+    return False, vres["reason"]
 
 
 class BasePlatformHandler:
