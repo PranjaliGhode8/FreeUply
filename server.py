@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Resume Job Hunter Web Server & Universal Multi-Portal Auto-Apply Engine
+FreeUply Web Server & Universal Multi-Portal Auto-Apply Engine
 - Persistent Session Context for LinkedIn, Naukri, Indeed (.browser_profile)
 - Multi-Step ATS Wizard Loop (Workday, Taleo, Greenhouse, Lever, Ashby, Breezy)
 - SQLite Database Backend (jobs.db) with atomic transactions
@@ -941,7 +941,7 @@ class RequestHandler(SimpleHTTPRequestHandler):
 def run_server():
     server_address = ('127.0.0.1', PORT)
     httpd = HTTPServer(server_address, RequestHandler)
-    print(f"[*] Resume Job Hunter Real Autopilot running at http://127.0.0.1:{PORT}")
+    print(f"[*] FreeUply Real Autopilot running at http://127.0.0.1:{PORT}")
     httpd.serve_forever()
 
 if __name__ == '__main__':

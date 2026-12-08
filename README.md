@@ -1,4 +1,4 @@
-# ResumeJobHunter — Fresh Roles & Universal ATS Autopilot
+# FreeUply — Fresh Roles & Universal ATS Autopilot
 
 An editorial-grade job discovery and application autopilot focused on **fresh opportunities posted in the last 24 hours with under 10 applicants** (sorted ascending, 0 applicants first).
 
