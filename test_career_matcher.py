@@ -81,7 +81,9 @@ def run_tests():
     ]
     matched = career_matcher.score_and_explain_jobs(multi_resume, sample_jobs, limit=10)
     matched_titles = [j["title"] for j in matched["jobs"]]
-    print("3. Matched ATS jobs:", [(j["title"], j["match_tier"], j["match_score"], j["why_it_matches"]) for j in matched["jobs"]])
+    print("3. Matched jobs:", [(j["title"], j["match_tier"], j["why_it_matches"]) for j in matched["jobs"]])
+    for j in matched["jobs"]:
+        assert "match_score" not in j and "ats_breakdown" not in j, "ATS scoring fields must be removed"
     assert "Technical Operations Engineer" in matched_titles
     assert "Solutions Engineer" in matched_titles
     assert "Senior Accounting Manager" not in matched_titles, "Irrelevant keyword-trap role should be filtered out"

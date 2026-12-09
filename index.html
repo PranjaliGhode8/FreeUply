@@ -177,7 +177,7 @@
 
         </div>
 
-        <!-- Uploaded Resume Status, ATS Score & Start Apply (5 cols) -->
+        <!-- Uploaded Resume Status & Start Apply (5 cols) -->
         <div class="lg:col-span-5 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl p-7 sm:p-8 space-y-5 card-shadow flex flex-col justify-between">
           
           <div class="space-y-4">
@@ -185,7 +185,7 @@
               <h3 class="font-semibold text-base text-black dark:text-white">Uploaded Resume</h3>
             </div>
 
-            <!-- Single Uploaded Resume Card + Overall ATS Score -->
+            <!-- Single Uploaded Resume Card -->
             <div class="p-4 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/60 dark:bg-[#060b16] space-y-3">
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
@@ -198,17 +198,17 @@
                   </div>
                 </div>
 
-                <!-- Overall Resume ATS Score -->
+                <!-- Resume Status Pill -->
                 <div class="text-right shrink-0">
-                  <div class="text-[10px] font-mono uppercase tracking-wider text-blue-900/55 dark:text-blue-300/80">ATS Score</div>
-                  <div id="uploaded-resume-ats-badge" class="mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-blue-50 dark:bg-[#0b1326] text-black/85 dark:text-white border border-blue-200 dark:border-blue-800/80">
-                    --
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-blue-900/55 dark:text-blue-300/80">Status</div>
+                  <div id="uploaded-resume-status-badge" class="mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-bold bg-blue-50 dark:bg-[#0b1326] text-black/85 dark:text-white border border-blue-200 dark:border-blue-800/80">
+                    Waiting
                   </div>
                 </div>
               </div>
 
-              <p id="uploaded-resume-ats-desc" class="text-xs text-blue-950/65 dark:text-blue-200/75 leading-relaxed">
-                Your resume's overall estimated ATS score will be calculated from your extracted skills, experience, responsibilities, and qualifications against relevant job requirements.
+              <p id="uploaded-resume-status-desc" class="text-xs text-blue-950/65 dark:text-blue-200/75 leading-relaxed">
+                FreeUply extracts your skills, experience, qualifications, and projects to match relevant open roles and autofill applications.
               </p>
 
               <div class="pt-1">
@@ -471,7 +471,7 @@
 
         <div class="flex items-center gap-2">
           <span id="results-sort-badge" class="text-xs font-mono text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-3 py-1 rounded-full border border-blue-300 dark:border-blue-700">
-            Sorted by Best ATS Match
+            Sorted by Best Relevance
           </span>
         </div>
       </div>
@@ -547,7 +547,7 @@
           <div class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs">
             <label for="sort-select" class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">⇅ Sort:</label>
             <select id="sort-select" aria-label="Sort jobs" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
-              <option value="ats" selected>Best ATS Match</option>
+              <option value="relevance" selected>Best Relevance</option>
               <option value="recent">Most Recent</option>
               <option value="applicants">Fewest Applicants</option>
             </select>
@@ -710,10 +710,10 @@
 
         <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl p-6 space-y-2.5 card-shadow">
           <h3 class="font-serif-luxury font-bold text-lg text-black dark:text-white">
-            3. Honest, Per-Job Compatibility Scores
+            3. Clear Skill &amp; Requirement Matching
           </h3>
           <p class="text-sm text-black/75 dark:text-blue-200/75 leading-relaxed">
-            Every job card shows its own estimated ATS compatibility score and breakdown. If your resume is missing a skill, degree, or experience detail, the score reflects that honestly so you know what to expect before you apply.
+            Every job listing compares your resume against that specific job's skills, experience, and qualifications—highlighting matching strengths and any missing mandatory requirements clearly.
           </p>
         </div>
 
@@ -728,7 +728,7 @@
       </div>
 
       <div class="bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl p-6 text-sm text-black/75 dark:text-blue-200/75 leading-relaxed">
-        <strong class="text-black dark:text-white">Transparency note:</strong> The compatibility scores shown on FreeUply are estimates calculated by comparing your resume text against each job's requirements. They are meant to help you decide where to focus your time and are not official scores from an employer's hiring system.
+        <strong class="text-black dark:text-white">Transparency note:</strong> FreeUply discovers openings from verified official company career pages and highlights how your skills and experience align with each job's requirements.
       </div>
     </div>
 
@@ -860,7 +860,7 @@
         <!-- Section 3: Eligibility & Screening Answers -->
         <div data-vault-section class="space-y-3 pt-2 border-t border-blue-100 dark:border-blue-900/70">
           <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-950/65 dark:text-blue-200/75">
-            <span data-vault-sec-num>3.</span> ATS Screening &amp; Work Eligibility
+            <span data-vault-sec-num>3.</span> Screening &amp; Work Eligibility
           </h4>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
@@ -1971,7 +1971,7 @@
       const pubJobs = await fetchPublicAtsJobsClientSide();
       if (pubJobs.length > 0) {
         const resumeSrc = (document.getElementById('resume-text-input')?.value?.trim() || activeExtractedPdfText || '');
-        currentRoles = resumeSrc ? applyPerJobAtsScoring(pubJobs.slice(0, 40), resumeSrc) : pubJobs.slice(0, 30);
+        currentRoles = resumeSrc ? scoreAndExplainJobsJS(pubJobs.slice(0, 40), resumeSrc) : pubJobs.slice(0, 30);
       } else {
         currentRoles = [...MASTER_ROLES];
       }
@@ -1996,7 +1996,7 @@
           if (res.ok) {
             const data = await res.json();
             const rawRoles = data.roles || [];
-            currentRoles = resumeSrc ? applyPerJobAtsScoring(rawRoles, resumeSrc) : rawRoles;
+            currentRoles = rawRoles;
             lastFilteredOutCount = Number(data.filtered_out_count || 0);
             renderQueryExpansionBanner(data.query_expansion || localExpansion);
             renderRoles();
@@ -2043,7 +2043,7 @@
       }
       scoredPool.sort((a, b) => b._rel - a._rel || ((a.hours_ago ?? 999999) - (b.hours_ago ?? 999999)));
       const matchedPool = scoredPool.slice(0, 36);
-      currentRoles = resumeSrc ? applyPerJobAtsScoring(matchedPool, resumeSrc) : matchedPool;
+      currentRoles = matchedPool;
       lastFilteredOutCount = 0;
       renderRoles();
     }
@@ -2160,7 +2160,7 @@
 
       const resumeSrc = (document.getElementById('resume-text-input')?.value?.trim() || activeExtractedPdfText || '');
       const scoredArr = (resumeSrc && importedJob.jd_full && importedJob.jd_full.length > 100)
-        ? applyPerJobAtsScoring([importedJob], resumeSrc)
+        ? scoreAndExplainJobsJS([importedJob], resumeSrc)
         : [importedJob];
       const finalJob = scoredArr[0] || importedJob;
       currentRoles = [finalJob, ...currentRoles.filter(r => (r.direct_apply_url || '') !== (finalJob.direct_apply_url || ''))];
@@ -2671,10 +2671,13 @@
       document.getElementById('uploaded-resume-meta').innerText = `${Math.round(file.size / 1024)} KB • Reading document...`;
       document.getElementById('btn-preview-resume').disabled = false;
 
-      const badge = document.getElementById('uploaded-resume-ats-badge');
-      badge.innerText = '--';
-      badge.className = "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-blue-50 dark:bg-[#0b1326] text-black/85 dark:text-white border border-blue-200 dark:border-blue-800/80";
-      document.getElementById('uploaded-resume-ats-desc').innerText = "Click Extract Skills to calculate your resume's estimated ATS compatibility score.";
+      const badge = document.getElementById('uploaded-resume-status-badge');
+      if (badge) {
+        badge.innerText = 'Reading...';
+        badge.className = "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-bold bg-blue-50 dark:bg-[#0b1326] text-black/85 dark:text-white border border-blue-200 dark:border-blue-800/80";
+      }
+      const desc = document.getElementById('uploaded-resume-status-desc');
+      if (desc) desc.innerText = "Extracting skills, experience, qualifications, and projects from your resume...";
       document.getElementById('btn-start-apply').disabled = true;
 
       const extracted = await extractTextFromFileClient(file);
@@ -4027,20 +4030,16 @@
     }
 
     function updateSummaryMetricsAfterMatch() {
-      const scoredRoles = (currentRoles || []).filter(r => !r.insufficient_jd && typeof (r.ats_breakdown ? r.ats_breakdown.overall : r.match_score) === 'number');
-      const avgAts = scoredRoles.length > 0
-        ? Math.round(scoredRoles.reduce((acc, r) => acc + (r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0)), 0) / scoredRoles.length)
-        : 0;
       const overallEl = document.getElementById('analysis-overall-text');
       if (overallEl) {
         overallEl.innerText = currentRoles.length > 0
-          ? `Found ${currentRoles.length} personalized job match(es)${scoredRoles.length > 0 ? ` with an average estimated ATS score of ${avgAts}%` : ''}. Primary identity: ${editableApplicantProfile.primary_title || 'General'}.`
+          ? `Found ${currentRoles.length} matching job(s). Primary identity: ${editableApplicantProfile.primary_title || 'General'}.`
           : 'No matching open roles found for the current filters — try broadening target roles or location.';
       }
-      const badge = document.getElementById('uploaded-resume-ats-badge');
-      if (badge) badge.innerText = scoredRoles.length > 0 ? `${avgAts}%` : '—';
+      const badge = document.getElementById('uploaded-resume-status-badge');
+      if (badge) badge.innerText = 'Ready';
       const meta = document.getElementById('uploaded-resume-meta');
-      if (meta) meta.innerText = `${currentRoles.length} matching role(s) evaluated`;
+      if (meta) meta.innerText = `${currentRoles.length} matching role(s) found`;
     }
 
     function renderResumeAnalysisPanel(candidateTitle, profile, roles, options = {}) {
@@ -4090,10 +4089,6 @@
 
       // 5. Overall Resume Analysis
       const overallEl = document.getElementById('analysis-overall-text');
-      const scoredRoles = (roles || []).filter(r => !r.insufficient_jd && typeof (r.ats_breakdown ? r.ats_breakdown.overall : r.match_score) === 'number');
-      const avgAts = scoredRoles.length > 0
-        ? Math.round(scoredRoles.reduce((acc, r) => acc + (r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0)), 0) / scoredRoles.length)
-        : 0;
       const missingParts = [];
       if (detectedSkills.length === 0) missingParts.push("technical skills");
       if (profile.yearsExp === null || profile.yearsExp === undefined) missingParts.push("years of experience");
@@ -4102,8 +4097,8 @@
         ? ` Missing or unclear in resume: ${missingParts.join(', ')}.`
         : " Core sections (skills, experience, and qualifications) are present.";
       overallEl.innerText = isMatching
-        ? `Extracted ${detectedSkills.length} skill(s) and ${(profile.projects || []).length} project(s). Review your profile above while live jobs are evaluated...`
-        : `Found ${roles.length} matching role(s)${scoredRoles.length > 0 ? ` with an average estimated ATS score of ${avgAts}%` : ''}.${gapNote}`;
+        ? `Extracted ${detectedSkills.length} skill(s) and ${(profile.projects || []).length} project(s). Review your profile above while live jobs are matched...`
+        : `Found ${roles.length} matching role(s).${gapNote}`;
 
       hasExtractedResume = true;
       const fileInput = document.getElementById('resume-file-input');
@@ -4111,18 +4106,21 @@
       document.getElementById('uploaded-resume-filename').innerText = docName;
       document.getElementById('uploaded-resume-meta').innerText = isMatching
         ? "Resume extracted • Matching verified live jobs..."
-        : `${roles.length} matching role(s) evaluated`;
+        : `${roles.length} matching role(s) found`;
       document.getElementById('btn-preview-resume').disabled = false;
       document.getElementById('btn-start-apply').disabled = false;
 
-      const badge = document.getElementById('uploaded-resume-ats-badge');
-      badge.innerText = isMatching ? '...' : (scoredRoles.length > 0 ? `${avgAts}%` : '—');
-      badge.className = avgAts >= 75
-        ? "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-700"
-        : "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-white dark:bg-black text-black dark:text-white border border-black/25 dark:border-blue-700";
-      document.getElementById('uploaded-resume-ats-desc').innerText = isMatching
-        ? "Calculating job-specific ATS compatibility across verified live postings..."
-        : `Evaluated ${roles.length} matching job(s) individually against your core stack, experience, responsibilities, and location preferences.`;
+      const badge = document.getElementById('uploaded-resume-status-badge');
+      if (badge) {
+        badge.innerText = isMatching ? 'Matching...' : 'Extracted';
+        badge.className = "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-bold bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-700";
+      }
+      const desc = document.getElementById('uploaded-resume-status-desc');
+      if (desc) {
+        desc.innerText = isMatching
+          ? "Matching your core stack, experience, and location preferences across verified live postings..."
+          : `Matched ${roles.length} live job(s) against your core stack, experience, responsibilities, and location preferences.`;
+      }
 
       panel.classList.remove('hidden');
       if (options.scroll !== false) {
@@ -4507,12 +4505,14 @@
 
         if (!ats.insufficient_jd && tier === 'Low Match' && (score || 0) < 35 && !matchPath) continue;
 
+        const itemCopy = { ...j };
+        delete itemCopy.match_score;
+        delete itemCopy.ats_breakdown;
+        delete itemCopy.assessment_status;
         out.push({
-          ...j,
-          match_score: score,
+          ...itemCopy,
+          _rank_score: score ?? 0,
           insufficient_jd: Boolean(ats.insufficient_jd),
-          assessment_status: ats.assessment_status || 'Full JD Evaluated',
-          ats_breakdown: ats,
           match_tier: tier,
           geo_priority: geoPrio,
           pinned_role_match: Boolean(matchPath && matchPath.pinned),
@@ -4527,7 +4527,7 @@
         (a.insufficient_jd ? 1 : 0) - (b.insufficient_jd ? 1 : 0) ||
         (b.pinned_role_match ? 1 : 0) - (a.pinned_role_match ? 1 : 0) ||
         (a.geo_priority ?? 2) - (b.geo_priority ?? 2) ||
-        ((b.match_score ?? -1) - (a.match_score ?? -1))
+        ((b._rank_score ?? -1) - (a._rank_score ?? -1))
       );
     }
 
@@ -4909,7 +4909,7 @@
           <div class="h-full min-h-[340px] flex flex-col items-center justify-center text-center px-6 py-12">
             <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-600 dark:text-blue-400 font-mono text-lg mb-3">💼</div>
             <h3 class="font-serif-luxury font-bold text-lg text-black dark:text-white">No Job Selected</h3>
-            <p class="text-xs text-blue-950/65 dark:text-blue-200/75 mt-1 max-w-sm">Select a verified job listing from the left panel or adjust your filters to inspect full job details and ATS compatibility.</p>
+            <p class="text-xs text-blue-950/65 dark:text-blue-200/75 mt-1 max-w-sm">Select a verified job listing from the left panel or adjust your filters to inspect full job details, matching skills, and apply.</p>
           </div>
         `;
         return;
@@ -4920,9 +4920,6 @@
       const sourcePlatformLabel = r.source_platform || `${r.company || 'Employer'} Official Career Page (${jobSource})`;
       const applyUrl = r.application_url || r.apply_url || r.direct_apply_url || '#';
       const origUrl = r.original_job_url || applyUrl;
-      const isLimitedJd = Boolean(r.insufficient_jd || (r.ats_breakdown && r.ats_breakdown.insufficient_jd));
-      const rawAtsVal = r.ats_breakdown ? r.ats_breakdown.overall : r.match_score;
-      const atsScore = (!isLimitedJd && typeof rawAtsVal === 'number') ? rawAtsVal : null;
       const fbVerdict = jobFeedbackMap[r.id] || '';
       const datePostedText = (r.date_posted || r.date_posted_str || '').trim();
       const empType = r.employment_type || ((r.work_mode || '').split('·')[0] || 'Full-time').trim();
@@ -4967,9 +4964,6 @@
               </div>
               <div class="flex items-center gap-2">
                 ${r.match_tier ? `<span class="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-white dark:bg-black text-black dark:text-white border border-blue-200 dark:border-blue-800">${escHtml(r.match_tier)}</span>` : ''}
-                ${isLimitedJd
-                  ? `<span class="text-xs font-mono font-semibold px-3 py-1 rounded-full bg-white dark:bg-black text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800" title="Insufficient job description detail for a precise compatibility percentage">Limited Assessment</span>`
-                  : (atsScore !== null && atsScore > 0 ? `<span class="text-xs font-mono font-bold px-3 py-1 rounded-full ${atsScore >= 75 ? 'bg-blue-600 text-white border-blue-700' : 'bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-200 border-blue-300 dark:border-blue-700'} border">${escHtml(atsScore)}% ATS Match</span>` : '')}
               </div>
             </div>
 
@@ -5012,7 +5006,7 @@
               <span class="font-mono font-semibold text-blue-700 dark:text-blue-300 shrink-0">Status: ${escHtml(cardStatus)}</span>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-blue-950/65 dark:text-blue-200/75">
-              <span>${escHtml((r.ats_breakdown && r.ats_breakdown.disclaimer) || 'Estimated compatibility based on your resume vs. this job posting — not an official employer ATS score.')}</span>
+              <span>Matches are based on your extracted resume skills, experience, and target roles.</span>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="font-mono">Match feedback:</span>
                 <button type="button" data-cid="${safeCardId}" onclick="submitJobFeedback(this.dataset.cid, 'relevant')" class="px-2 py-0.5 rounded-md border text-[11px] font-semibold transition ${fbVerdict === 'relevant' ? 'bg-blue-600 text-white border-blue-700' : 'bg-white dark:bg-black text-black/80 dark:text-blue-200 border-blue-200 dark:border-blue-800 hover:bg-blue-50'}">👍 Relevant</button>
@@ -5173,14 +5167,14 @@
       const catFilter = document.getElementById('category-filter').value;
       const sourceFilter = document.getElementById('source-filter') ? document.getElementById('source-filter').value : 'all';
       const location = document.getElementById('location-select').value;
-      const sortMode = document.getElementById('sort-select') ? document.getElementById('sort-select').value : 'ats';
+      const sortMode = document.getElementById('sort-select') ? document.getElementById('sort-select').value : 'relevance';
       const hideApplied = document.getElementById('hide-applied-toggle') ? document.getElementById('hide-applied-toggle').checked : false;
 
       const sortBadge = document.getElementById('results-sort-badge');
       if (sortBadge) {
         sortBadge.innerText = sortMode === 'recent'
           ? 'Sorted by Most Recent'
-          : (sortMode === 'applicants' ? 'Sorted by Fewest Applicants' : 'Sorted by Best ATS Match');
+          : (sortMode === 'applicants' ? 'Sorted by Fewest Applicants' : 'Sorted by Best Relevance');
       }
 
       const applicantCountry = (editableApplicantProfile && editableApplicantProfile.location && editableApplicantProfile.location.country) || candidateProfile.country || '';
@@ -5214,23 +5208,22 @@
       }
 
       cards.sort((a, b) => {
-        const aLim = Boolean(a.insufficient_jd || (a.ats_breakdown && a.ats_breakdown.insufficient_jd));
-        const bLim = Boolean(b.insufficient_jd || (b.ats_breakdown && b.ats_breakdown.insufficient_jd));
-        const aRaw = a.ats_breakdown ? a.ats_breakdown.overall : a.match_score;
-        const bRaw = b.ats_breakdown ? b.ats_breakdown.overall : b.match_score;
-        const aAts = (!aLim && typeof aRaw === 'number') ? aRaw : -1;
-        const bAts = (!bLim && typeof bRaw === 'number') ? bRaw : -1;
+        const tierRank = { 'High Match': 0, 'Transferable Match': 1, 'Career Transition': 2, 'Low Match': 3 };
+        const aRank = tierRank[a.match_tier] ?? 3;
+        const bRank = tierRank[b.match_tier] ?? 3;
+        const aRel = a._rel ?? a._rank_score ?? 0;
+        const bRel = b._rel ?? b._rank_score ?? 0;
         if (sortMode === 'recent') {
-          return (a.hours_ago ?? 999) - (b.hours_ago ?? 999) || bAts - aAts;
+          return (a.hours_ago ?? 999) - (b.hours_ago ?? 999) || aRank - bRank || bRel - aRel;
         }
         if (sortMode === 'applicants') {
           const aApp = (a.applicants !== null && a.applicants !== undefined) ? Number(a.applicants) : 999999;
           const bApp = (b.applicants !== null && b.applicants !== undefined) ? Number(b.applicants) : 999999;
-          return aApp - bApp || bAts - aAts;
+          return aApp - bApp || aRank - bRank || bRel - aRel;
         }
-        return (aLim ? 1 : 0) - (bLim ? 1 : 0)
-          || ((a._geo_prio ?? a.geo_priority ?? 2) - (b._geo_prio ?? b.geo_priority ?? 2))
-          || (bAts - aAts)
+        return ((a._geo_prio ?? a.geo_priority ?? 2) - (b._geo_prio ?? b.geo_priority ?? 2))
+          || (aRank - bRank)
+          || (bRel - aRel)
           || ((a.hours_ago ?? 999) - (b.hours_ago ?? 999));
       });
 
@@ -5270,9 +5263,6 @@
         const jobLocation = r.location || 'Not specified';
         const jobSource = r.source || r.portal_type || 'Official Career Page';
         const datePostedText = (r.date_posted || r.date_posted_str || '').trim();
-        const isLim = Boolean(r.insufficient_jd || (r.ats_breakdown && r.ats_breakdown.insufficient_jd));
-        const rawScore = r.ats_breakdown ? r.ats_breakdown.overall : r.match_score;
-        const atsScore = (!isLim && typeof rawScore === 'number') ? rawScore : null;
         const isSelected = r.id === selectedJobId;
         const isApplied = Boolean(appliedCardsMap[r.id]);
         const agentRun = getRunForCard(r, r.application_url || r.apply_url);
@@ -5299,15 +5289,11 @@
                   ${escHtml(r.title)}
                 </h3>
               </div>
-              ${isLim ? `
-                <span class="shrink-0 inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-black text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800" title="Brief employer listing — open posting for full stack details">
-                  Limited JD
+              ${r.match_tier ? `
+                <span class="shrink-0 inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-black text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                  ${escHtml(r.match_tier)}
                 </span>
-              ` : (atsScore !== null && atsScore > 0 ? `
-                <span class="shrink-0 inline-flex items-center text-[11px] font-mono font-bold px-2 py-0.5 rounded-full ${atsScore >= 75 ? 'bg-blue-600 text-white' : 'bg-white dark:bg-black text-black dark:text-blue-200 border border-blue-200 dark:border-blue-800'}">
-                  ${escHtml(atsScore)}% ATS
-                </span>
-              ` : '')}
+              ` : ''}
             </div>
 
             <div class="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-black/70 dark:text-blue-200/75">
@@ -5629,7 +5615,6 @@
       if (!role) return;
 
       document.getElementById('pitch-modal-title').innerText = `Application Summary: ${role.title} (${role.company || 'Employer'})`;
-      const ats = role.ats_breakdown;
       const lines = [
         `Candidate: ${analyzedCandidateName || candidateProfile.name || 'Candidate'}`,
         `Email: ${candidateProfile.email || 'Not set'} | Phone: ${candidateProfile.phone || 'Not set'}`,
@@ -5637,14 +5622,11 @@
         ``,
         `Role: ${role.title} @ ${role.company || 'Company'} (${role.source || role.portal_type || 'Portal'})`,
       ];
-      if (ats) {
-        lines.push(`Estimated ATS Score: ${ats.overall}% (Skills ${ats.skills.score}%, Exp ${ats.experience.score}%, Duties ${ats.responsibility.score}%, Qual ${ats.qualification.score}%)`);
-        if (ats.key_strengths && ats.key_strengths.length > 0) {
-          lines.push(`Key Strengths: ${ats.key_strengths.join(', ')}`);
-        }
-        if (ats.gap_areas && ats.gap_areas.length > 0) {
-          lines.push(`Gaps to Address: ${ats.gap_areas.join('; ')}`);
-        }
+      if (Array.isArray(role.transferable_skills) && role.transferable_skills.length > 0) {
+        lines.push(`Matching Skills: ${role.transferable_skills.join(', ')}`);
+      }
+      if (Array.isArray(role.missing_mandatory_skills) && role.missing_mandatory_skills.length > 0) {
+        lines.push(`Missing Requirements: ${role.missing_mandatory_skills.join(', ')}`);
       }
       if (role.jd_snippet) {
         lines.push(``, `Role Summary: ${role.jd_snippet}`);

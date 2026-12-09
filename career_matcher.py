@@ -1501,12 +1501,7 @@ def score_and_explain_jobs(resume_text, jobs, profile=None, discovery=None, limi
         why_msg = _build_individual_job_explanation(job, ats, best_role, seniority_gap=seniority_gap)
 
         item = dict(job)
-        ats_copy = dict(ats)
-        ats_copy["overall"] = None if ats.get("insufficient_jd") else overall
-        item["match_score"] = None if ats.get("insufficient_jd") else overall
         item["insufficient_jd"] = bool(ats.get("insufficient_jd"))
-        item["assessment_status"] = ats.get("assessment_status", "Full JD Evaluated")
-        item["ats_breakdown"] = ats_copy
         item["match_tier"] = tier
         item["matched_via_role"] = matched_via
         item["pinned_role_match"] = is_pinned_match
@@ -1515,6 +1510,9 @@ def score_and_explain_jobs(resume_text, jobs, profile=None, discovery=None, limi
         item["resume_evidence"] = evidence
         item["transferable_skills"] = matched_skills_display
         item["missing_mandatory_skills"] = missing_display
+        item.pop("match_score", None)
+        item.pop("ats_breakdown", None)
+        item.pop("assessment_status", None)
         item["_rank_tuple"] = (
             1 if item["insufficient_jd"] else 0,
             0 if is_pinned_match else 1,

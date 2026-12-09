@@ -218,7 +218,7 @@ def run_all_tests():
     ui_matched = career_matcher.score_and_explain_jobs(UI_DEV_RESUME, DIVERSE_JOBS, discovery=ui_disc)
     ui_jobs = ui_matched["jobs"]
     ui_job_ids = [j["id"] for j in ui_jobs]
-    print("2. UI Developer matched job IDs (Pune default):", [(j["id"], j["location"], j["match_score"], j["assessment_status"]) for j in ui_jobs])
+    print("2. UI Developer matched job IDs (Pune default):", [(j["id"], j["location"], j["match_tier"]) for j in ui_jobs])
     assert "job_ui_pune" in ui_job_ids
     assert "job_fe_india_remote" in ui_job_ids
     assert "job_support_pune" not in ui_job_ids, "Product Support job leaked into UI Developer matches via secondary tools!"
@@ -228,22 +228,16 @@ def run_all_tests():
     # Pune job must rank ahead of Bengaluru job
     assert ui_job_ids.index("job_ui_pune") < ui_job_ids.index("job_fe_india_remote")
 
-    # 3. Individual Per-Job ATS Scores & Unique Explanations + Limited JD Handling
+    # 3. Unique Per-Job Explanations & Zero ATS Scoring Fields
     by_id = {j["id"]: j for j in ui_jobs}
-    score_pune_ui = by_id["job_ui_pune"]["match_score"]
-    score_blr_fe = by_id["job_fe_india_remote"]["match_score"]
-    assert score_pune_ui != score_blr_fe, f"Expected distinct scores, got {score_pune_ui} vs {score_blr_fe}"
-    assert score_pune_ui >= 80 and 45 <= score_blr_fe < score_pune_ui
+    for j in ui_jobs:
+        assert "match_score" not in j and "ats_breakdown" not in j and "assessment_status" not in j, "ATS scoring fields must not be returned"
+    assert by_id["job_ui_pune"]["match_tier"] == "High Match"
     assert by_id["job_ui_pune"]["why_it_matches"] != by_id["job_fe_india_remote"]["why_it_matches"]
     assert "PuneTech SaaS" in by_id["job_ui_pune"]["why_it_matches"]
     assert "Groww" in by_id["job_fe_india_remote"]["why_it_matches"]
-
-    # Sparse JD must NOT get a fake 53% score!
-    assert "job_sparse_jd" in by_id
-    assert by_id["job_sparse_jd"]["insufficient_jd"] is True
-    assert by_id["job_sparse_jd"]["match_score"] is None
-    assert by_id["job_sparse_jd"]["assessment_status"] == "Limited Assessment"
-    print("3. Individual scores verified:", score_pune_ui, "vs", score_blr_fe, "| Sparse JD:", by_id["job_sparse_jd"]["match_score"])
+    assert "job_sparse_jd" in by_id and by_id["job_sparse_jd"]["insufficient_jd"] is True
+    print("3. Per-job explanations & ATS scoring removal verified!")
 
     # 4. Verify the other 4 professions (Frontend, Product Support, Backend, DevOps)
     fe_disc = career_matcher.discover_related_roles(FRONTEND_RESUME, use_ai=False)
@@ -255,19 +249,19 @@ def run_all_tests():
     assert sup_disc["capabilities"]["primary_domain"] == "support_ops"
     assert sup_disc["recommended_roles"][0]["title"] == "Product Support Engineer"
     sup_jobs = career_matcher.score_and_explain_jobs(SUPPORT_RESUME, DIVERSE_JOBS, discovery=sup_disc)["jobs"]
-    assert sup_jobs[0]["id"] == "job_support_pune" and sup_jobs[0]["match_score"] >= 80
+    assert sup_jobs[0]["id"] == "job_support_pune" and sup_jobs[0]["match_tier"] == "High Match"
 
     be_disc = career_matcher.discover_related_roles(BACKEND_RESUME, use_ai=False)
     assert be_disc["capabilities"]["primary_domain"] == "backend_software"
     assert be_disc["capabilities"]["location"]["city"] == "Hyderabad"
     be_jobs = career_matcher.score_and_explain_jobs(BACKEND_RESUME, DIVERSE_JOBS, discovery=be_disc)["jobs"]
-    assert be_jobs[0]["id"] == "job_backend_hyd" and be_jobs[0]["match_score"] >= 80
+    assert be_jobs[0]["id"] == "job_backend_hyd" and be_jobs[0]["match_tier"] == "High Match"
 
     do_disc = career_matcher.discover_related_roles(DEVOPS_RESUME, use_ai=False)
     assert do_disc["capabilities"]["primary_domain"] == "devops_cloud"
     assert do_disc["capabilities"]["location"]["city"] == "Mumbai"
     do_jobs = career_matcher.score_and_explain_jobs(DEVOPS_RESUME, DIVERSE_JOBS, discovery=do_disc)["jobs"]
-    assert do_jobs[0]["id"] == "job_devops_mum" and do_jobs[0]["match_score"] >= 80
+    assert do_jobs[0]["id"] == "job_devops_mum" and do_jobs[0]["match_tier"] == "High Match"
     print("4. All 5 professional archetypes (UI, Frontend, Support, Backend, DevOps) verified!")
 
     # 5. Edge Cases: Multiple Previous Roles, Confirmed Profile Pinning/Transition, Missing Location, Incomplete Resume
