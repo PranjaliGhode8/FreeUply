@@ -92,12 +92,6 @@
           About Us
         </a>
 
-        <!-- History Button -->
-        <button onclick="openHistoryModal()" aria-label="Open application history" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-black text-white border border-white/25 hover:border-blue-500 transition shadow-xs whitespace-nowrap">
-          <span>History</span>
-          <span id="nav-app-count" class="px-1.5 py-0.5 rounded-full text-xs font-mono bg-blue-600 text-white">0</span>
-        </button>
-
         <!-- Candidate Vault Button -->
         <button onclick="openVaultModal()" aria-label="Open Candidate Profile Vault" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 transition shadow-xs">
           <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -1055,70 +1049,10 @@
       <div class="flex items-center justify-between pt-3 border-t border-blue-100 dark:border-blue-900/70">
         <span class="text-xs text-black font-mono dark:text-blue-300/80" id="dispatch-summary-count"></span>
         <div class="flex gap-2">
-          <button onclick="openHistoryModal(); closeAutoApplyModal();" class="text-xs font-semibold px-4 py-2 rounded-xl border border-blue-200 dark:border-blue-800/80 text-black dark:text-blue-100 hover:bg-blue-50 dark:hover:bg-blue-950 transition">
-            View Ledger
-          </button>
           <button onclick="closeAutoApplyModal()" class="text-xs font-semibold px-5 py-2 rounded-xl bg-black dark:bg-white text-white dark:text-black hover:bg-blue-700 transition">
             Done
           </button>
         </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ======================================================== -->
-  <!-- MODAL 4: APPLICATION HISTORY & CONFIRMED SUBMISSIONS     -->
-  <!-- ======================================================== -->
-  <div id="history-modal" role="dialog" aria-modal="true" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5 shadow-2xl my-auto">
-      
-      <!-- Modal Header -->
-      <div class="flex items-center justify-between border-b border-blue-100 dark:border-blue-900/70 pb-4">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-sm">📋</span>
-            <h3 class="font-serif-luxury font-bold text-xl sm:text-2xl text-black dark:text-white">Application Ledger &amp; SQLite History</h3>
-          </div>
-          <p class="text-xs sm:text-sm text-black dark:text-blue-200/75 mt-1">
-            Confirmed jobs submitted autonomously with real full-page screenshots and portal verification.
-          </p>
-        </div>
-        <button onclick="closeHistoryModal()" class="text-black hover:text-black dark:hover:text-white text-2xl font-bold leading-none p-1 dark:text-blue-300/80">
-          &times;
-        </button>
-      </div>
-
-      <!-- Ledger Summary Stats -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-        <div class="bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-xl p-3">
-          <span class="text-xs font-mono text-black block dark:text-blue-300/80">Total Records</span>
-          <span class="text-xl font-bold font-mono text-black dark:text-white" id="stat-total-applied">5</span>
-        </div>
-        <div class="bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-xl p-3">
-          <span class="text-xs font-mono text-black block dark:text-blue-300/80">Portals Covered</span>
-          <span class="text-xl font-bold font-mono text-blue-600 dark:text-blue-400">All 12+</span>
-        </div>
-        <div class="bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-xl p-3">
-          <span class="text-xs font-mono text-black block dark:text-blue-300/80">Applicant Filter</span>
-          <span class="text-xl font-bold font-mono text-blue-600 dark:text-blue-400">&lt;10 Apps</span>
-        </div>
-        <div class="bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-xl p-3">
-          <span class="text-xs font-mono text-black block dark:text-blue-300/80">Database</span>
-          <span class="text-xl font-bold font-mono text-black dark:text-white">SQLite Active</span>
-        </div>
-      </div>
-
-      <!-- Applications Table / Cards List -->
-      <div class="space-y-3" id="history-items-container">
-        <!-- Injected via JavaScript -->
-      </div>
-
-      <!-- Modal Footer -->
-      <div class="flex items-center justify-between pt-4 border-t border-blue-100 dark:border-blue-900/70">
-        <button onclick="closeHistoryModal()" class="px-5 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black font-semibold text-xs sm:text-sm ml-auto">
-          Close Ledger
-        </button>
       </div>
 
     </div>
@@ -6043,7 +5977,6 @@
         ['resume-preview-modal', closeResumePreviewModal],
         ['proof-image-modal', closeProofModal],
         ['bookmarklet-modal', closeBookmarkletModal],
-        ['history-modal', closeHistoryModal],
         ['auto-apply-modal', closeAutoApplyModal],
         ['session-modal', closeSessionModal],
         ['vault-modal', closeVaultModal],
