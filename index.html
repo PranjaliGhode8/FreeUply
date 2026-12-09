@@ -143,12 +143,12 @@
 
           <!-- Upload File Area -->
           <div id="zone-file" class="space-y-3.5">
-            <label for="resume-file-input" class="border-2 border-dashed border-blue-300 dark:border-blue-800/80 hover:border-blue-600 dark:hover:border-blue-500 rounded-xl p-8 flex flex-col items-center justify-center text-center cursor-pointer bg-blue-50/40 dark:bg-[#060b16] hover:bg-blue-50 dark:hover:bg-blue-950/60 transition group">
+            <label id="resume-dropzone" for="resume-file-input" ondragover="handleResumeDragOver(event)" ondragleave="handleResumeDragLeave(event)" ondrop="handleResumeDrop(event)" class="border-2 border-dashed border-blue-300 dark:border-blue-800/80 hover:border-blue-600 dark:hover:border-blue-500 rounded-xl p-8 flex flex-col items-center justify-center text-center cursor-pointer bg-blue-50/40 dark:bg-[#060b16] hover:bg-blue-50 dark:hover:bg-blue-950/60 transition group">
               <div class="w-12 h-12 rounded-full bg-blue-50 dark:bg-[#0b1326] text-black/75 dark:text-blue-100 flex items-center justify-center mb-3">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
               </div>
               <p class="font-semibold text-black dark:text-white text-sm sm:text-base">Click to select resume or drag &amp; drop</p>
-              <p class="text-xs sm:text-sm text-blue-950/65 dark:text-blue-200/75 mt-1">Supports PDF, DOCX, TXT</p>
+              <p class="text-xs sm:text-sm text-blue-950/65 dark:text-blue-200/75 mt-1">Supports PDF, DOCX, TXT • Auto-extracts skills, experience, education &amp; projects</p>
               <input type="file" id="resume-file-input" accept=".pdf,.txt,.docx" class="hidden" onchange="handleFileSelected(event)">
             </label>
 
@@ -164,7 +164,7 @@
 
           <!-- Paste Text Area -->
           <div id="zone-paste" class="hidden space-y-2">
-            <textarea id="resume-text-input" aria-label="Paste resume text" rows="6" placeholder="Paste candidate resume text, project summaries, or skills here..." class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl p-4 text-sm font-mono text-black dark:text-white placeholder-blue-900/45 dark:placeholder-blue-300/60 focus:outline-none focus:border-blue-600 dark:focus:border-blue-500 transition"></textarea>
+            <textarea id="resume-text-input" oninput="scheduleAutoAnalyzeResume()" aria-label="Paste resume text" rows="6" placeholder="Paste candidate resume text, project summaries, or skills here..." class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl p-4 text-sm font-mono text-black dark:text-white placeholder-blue-900/45 dark:placeholder-blue-300/60 focus:outline-none focus:border-blue-600 dark:focus:border-blue-500 transition"></textarea>
           </div>
 
           <!-- Action Button: Extract & Analyze Resume First -->
@@ -1874,7 +1874,91 @@
           console.log("Client PDF.js parse fallback:", err);
         }
       }
+      if ((file.name || '').toLowerCase().endsWith('.docx') && typeof DecompressionStream !== 'undefined') {
+        try {
+          const buf = new Uint8Array(await file.arrayBuffer());
+          const view = new DataView(buf.buffer);
+          let pos = 0;
+          while (pos + 30 < buf.length) {
+            if (view.getUint32(pos, true) !== 0x04034b50) break;
+            const method = view.getUint16(pos + 8, true);
+            const compSize = view.getUint32(pos + 18, true);
+            const nameLen = view.getUint16(pos + 26, true);
+            const extraLen = view.getUint16(pos + 28, true);
+            const name = new TextDecoder().decode(buf.subarray(pos + 30, pos + 30 + nameLen));
+            const dataStart = pos + 30 + nameLen + extraLen;
+            const dataEnd = dataStart + compSize;
+            if (name === 'word/document.xml' && compSize > 0 && dataEnd <= buf.length) {
+              const rawSlice = buf.subarray(dataStart, dataEnd);
+              let xmlStr = "";
+              if (method === 0) {
+                xmlStr = new TextDecoder().decode(rawSlice);
+              } else if (method === 8) {
+                const ds = new DecompressionStream('deflate-raw');
+                const w = ds.writable.getWriter();
+                w.write(rawSlice);
+                w.close();
+                xmlStr = await new Response(ds.readable).text();
+              }
+              if (xmlStr) {
+                return xmlStr
+                  .replace(/<\/w:p>/gi, '\n')
+                  .replace(/<w:br[^>]*\/>/gi, '\n')
+                  .replace(/<[^>]+>/g, ' ')
+                  .replace(/[ \t]+\n/g, '\n')
+                  .replace(/\n{2,}/g, '\n')
+                  .replace(/[ \t]{2,}/g, ' ')
+                  .trim();
+              }
+            }
+            if (compSize === 0) break;
+            pos = dataEnd;
+          }
+        } catch (err) {
+          console.log("Client DOCX parse fallback:", err);
+        }
+      }
       return "";
+    }
+
+    let autoAnalyzeTimer = null;
+    function scheduleAutoAnalyzeResume() {
+      if (autoAnalyzeTimer) clearTimeout(autoAnalyzeTimer);
+      autoAnalyzeTimer = setTimeout(() => {
+        const txt = (document.getElementById('resume-text-input')?.value || '').trim();
+        if (txt.length >= 30) {
+          analyzeResumeAndProceed({ autoScroll: false, silent: true });
+        }
+      }, 600);
+    }
+
+    function handleResumeDragOver(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const dz = document.getElementById('resume-dropzone');
+      if (dz) dz.classList.add('border-blue-600', 'bg-blue-100/60', 'dark:bg-blue-950');
+    }
+
+    function handleResumeDragLeave(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const dz = document.getElementById('resume-dropzone');
+      if (dz) dz.classList.remove('border-blue-600', 'bg-blue-100/60', 'dark:bg-blue-950');
+    }
+
+    function handleResumeDrop(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      handleResumeDragLeave(e);
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (!files || files.length === 0) return;
+      const input = document.getElementById('resume-file-input');
+      try {
+        const dt = new DataTransfer();
+        dt.items.add(files[0]);
+        input.files = dt.files;
+      } catch (_) {}
+      handleFileSelected({ target: { files } });
     }
 
     async function handleFileSelected(event) {
@@ -1929,10 +2013,11 @@
         if (!document.getElementById('resume-text-input').value.trim()) {
           document.getElementById('resume-text-input').value = extracted;
         }
-        document.getElementById('uploaded-resume-meta').innerText = `${Math.round(file.size / 1024)} KB • Text extracted & ready`;
+        document.getElementById('uploaded-resume-meta').innerText = `${Math.round(file.size / 1024)} KB • Extracting skills & projects...`;
       } else {
-        document.getElementById('uploaded-resume-meta').innerText = `${Math.round(file.size / 1024)} KB • Ready for extraction`;
+        document.getElementById('uploaded-resume-meta').innerText = `${Math.round(file.size / 1024)} KB • Analyzing document...`;
       }
+      await analyzeResumeAndProceed({ autoScroll: true, silent: true });
     }
 
     function previewUploadedResume() {
@@ -1997,7 +2082,7 @@
       "ci/cd", "rest api", "microservices", "machine learning",
       "generative ai", "rag", "prompt engineering", "vector search",
       "ui/ux design", "wireframing", "prototyping", "user research",
-      "usability testing", "design systems", "relational databases",
+      "usability testing", "design systems", "ai agents", "json", "relational databases",
       "cloud infrastructure", "container orchestration", "automation scripting"
     ];
 
@@ -2006,8 +2091,8 @@
       "ansible", "jenkins", "github actions", "gitlab ci", "grafana",
       "prometheus", "datadog", "opsgenie", "pagerduty", "servicenow", "zendesk", "jira",
       "splunk", "elk", "postgresql", "mysql", "mongodb", "redis", "faiss",
-      "langchain", "openai", "streamlit", "pandas", "scikit-learn", "figma",
-      "sketch", "adobe xd", "git", "postman", "django", "fastapi", "flask",
+      "langchain", "llamaindex", "openai", "azure openai", "gemini", "chromadb", "pinecone", "streamlit", "pandas", "scikit-learn", "figma",
+      "sketch", "adobe xd", "git", "github", "postman", "django", "fastapi", "flask",
       "spring boot", ".net"
     ];
 
@@ -2442,9 +2527,10 @@
       return DISPLAY_DEGREE_TERMS_JS.filter(q => wordPresentJS(q, low)).map(q => q.toUpperCase());
     }
 
-    function renderResumeAnalysisPanel(candidateTitle, profile, roles) {
+    function renderResumeAnalysisPanel(candidateTitle, profile, roles, options = {}) {
       const panel = document.getElementById('resume-analysis-panel');
       if (!panel) return;
+      const isMatching = Boolean(options.matchingInProgress);
 
       document.getElementById('analysis-candidate-heading').innerText = candidateTitle || "Resume Analysis Summary";
 
@@ -2503,7 +2589,9 @@
       const gapNote = missingParts.length > 0
         ? ` Missing or unclear in resume: ${missingParts.join(', ')}.`
         : " Core sections (skills, experience, and qualifications) are present.";
-      overallEl.innerText = `Found ${roles.length} matching role(s) with an average estimated ATS score of ${avgAts}%.${gapNote}`;
+      overallEl.innerText = isMatching
+        ? `Extracted ${detectedSkills.length} skill(s) and ${(profile.projects || []).length} project(s). Matching verified live jobs...`
+        : `Found ${roles.length} matching role(s) with an average estimated ATS score of ${avgAts}%.${gapNote}`;
 
       // Update Uploaded Resume Card (single source of truth)
       hasExtractedResume = true;
@@ -2512,93 +2600,138 @@
         ? fileInput.files[0].name
         : "Pasted Resume Text";
       document.getElementById('uploaded-resume-filename').innerText = docName;
-      document.getElementById('uploaded-resume-meta').innerText = `${roles.length} matching role(s) evaluated`;
+      document.getElementById('uploaded-resume-meta').innerText = isMatching
+        ? "Resume extracted • Matching verified live jobs..."
+        : `${roles.length} matching role(s) evaluated`;
       document.getElementById('btn-preview-resume').disabled = false;
       document.getElementById('btn-start-apply').disabled = false;
 
       const badge = document.getElementById('uploaded-resume-ats-badge');
-      badge.innerText = `${avgAts}%`;
+      badge.innerText = isMatching ? '...' : `${avgAts}%`;
       badge.className = avgAts >= 75
         ? "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-700"
         : "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-white dark:bg-black text-black dark:text-white border border-black/25 dark:border-blue-700";
-      document.getElementById('uploaded-resume-ats-desc').innerText = `Average estimated ATS score (${avgAts}%) across ${roles.length} matching job(s) based on your uploaded resume's skills, experience, responsibilities, and qualifications (not an official employer ATS score).`;
+      document.getElementById('uploaded-resume-ats-desc').innerText = isMatching
+        ? "Calculating job-specific ATS compatibility across verified live postings..."
+        : `Average estimated ATS score (${avgAts}%) across ${roles.length} matching job(s) based on your uploaded resume's skills, experience, responsibilities, and qualifications (not an official employer ATS score).`;
 
       panel.classList.remove('hidden');
-      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (options.scroll !== false) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
-    async function analyzeResumeAndProceed() {
+    let activeAnalyzeRunSeq = 0;
+    async function analyzeResumeAndProceed(opts = {}) {
+      const runSeq = ++activeAnalyzeRunSeq;
       const fileInput = document.getElementById('resume-file-input');
       const textInput = document.getElementById('resume-text-input').value;
 
       if (fileInput.files.length === 0 && textInput.trim().length === 0) {
-        alert("Please upload a resume file or paste your resume text first.");
+        if (!opts.silent) alert("Please upload a resume file or paste your resume text first.");
         return;
       }
 
-      if (HAS_LOCAL_BACKEND && (fileInput.files.length > 0 || textInput.trim().length > 0)) {
-        try {
-          const formData = new FormData();
-          if (fileInput.files.length > 0) {
-            formData.append('resume_file', fileInput.files[0]);
-          } else {
-            formData.append('resume_text', textInput);
-          }
-
-          const res = await fetch('/api/parse-resume', { method: 'POST', body: formData });
-          if (res.ok) {
-            const data = await res.json();
-            const parsedTitle = data.candidate_name || '';
-            analyzedCandidateName = parsedTitle.replace(/\s*—.*$/, '').replace(/\s*\(Resume Analyzed\).*$/i, '').trim();
-            const nameElem = document.getElementById('display-candidate-name');
-            if (nameElem) nameElem.innerText = parsedTitle;
-            detectedSkills = (data.extracted_skills || []).map(s => s.toUpperCase());
-            currentRoles = data.roles || [];
-            lastFilteredOutCount = Number(data.filtered_out_count || 0);
-            discoveredCareerPaths = data.career_paths || [];
-            transferableProfile = data.transferable_profile || null;
-            renderCareerPathsUI();
-            const rp = data.resume_profile || {};
-            renderResumeAnalysisPanel(
-              parsedTitle || "Resume Analysis Summary",
-              {
-                skills: detectedSkills,
-                yearsExp: rp.years_exp !== undefined ? rp.years_exp : null,
-                qualifications: rp.qualifications || [],
-                educationDetails: rp.education_details || [],
-                responsibilities: rp.responsibilities || [],
-                projects: rp.projects || []
-              },
-              currentRoles
-            );
-            return;
-          }
-        } catch (e) {
-          console.log("Client-side fallback active:", e);
-        }
+      const btn = document.getElementById('btn-extract-skills');
+      const origBtnHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>Extracting Resume &amp; Matching Jobs...</span>';
       }
 
-      // Fallback analyzer: detect capabilities & transferable roles in-browser without fabricating fields
-      const effectiveText = textInput.trim() || activeExtractedPdfText || "";
-      syncCandidateProfileFromResumeText(effectiveText);
-      analyzedCandidateName = (candidateProfile.name || '').trim();
-      const fileName = fileInput.files.length > 0 ? fileInput.files[0].name : "";
-      const combinedText = `${fileName}\n${effectiveText}`;
-      const resumeProfile = parseResumeProfileJS(combinedText);
-      resumeProfile.projects = extractProjectLinesJS(effectiveText);
-      resumeProfile.educationDetails = extractEducationLinesJS(effectiveText);
-      detectedSkills = [...resumeProfile.skills, ...resumeProfile.tools].map(s => s.toUpperCase());
+      try {
+        // Phase A: Instant client-side extraction so Skills, Experience, Qualifications & Projects appear immediately
+        const effectiveText = textInput.trim() || activeExtractedPdfText || "";
+        let renderedPhaseA = false;
+        if (effectiveText.length > 0) {
+          syncCandidateProfileFromResumeText(effectiveText);
+          analyzedCandidateName = (candidateProfile.name || '').trim();
+          const fileName = fileInput.files.length > 0 ? fileInput.files[0].name : "";
+          const combinedText = `${fileName}\n${effectiveText}`;
+          const quickProfile = parseResumeProfileJS(combinedText);
+          quickProfile.projects = extractProjectLinesJS(effectiveText);
+          quickProfile.educationDetails = extractEducationLinesJS(effectiveText);
+          detectedSkills = [...quickProfile.skills, ...quickProfile.tools].map(s => s.toUpperCase());
+          discoveredCareerPaths = discoverCareerPathsJS(combinedText, quickProfile);
+          renderCareerPathsUI();
+          const quickTitle = `${candidateProfile.name || 'Candidate'} — Resume Analysis Summary`;
+          const nameElem = document.getElementById('display-candidate-name');
+          if (nameElem) nameElem.innerText = quickTitle;
+          renderResumeAnalysisPanel(quickTitle, quickProfile, [], { matchingInProgress: true, scroll: opts.autoScroll !== false });
+          renderedPhaseA = true;
+        }
 
-      discoveredCareerPaths = discoverCareerPathsJS(combinedText, resumeProfile);
-      transferableProfile = { engine: 'browser_capability_matcher' };
-      renderCareerPathsUI();
+        // Phase B: Local backend parse + live job matching (if available) or static public ATS matching
+        if (HAS_LOCAL_BACKEND && (fileInput.files.length > 0 || textInput.trim().length > 0)) {
+          try {
+            const formData = new FormData();
+            if (fileInput.files.length > 0) {
+              formData.append('resume_file', fileInput.files[0]);
+            } else {
+              formData.append('resume_text', textInput);
+            }
 
-      const nameElem = document.getElementById('display-candidate-name');
-      if (nameElem) nameElem.innerText = `${candidateProfile.name || 'Candidate'} (Resume Analyzed)`;
-      const pubAts = await fetchPublicAtsJobsClientSide();
-      const basePool = [...filterRolesForResumeText(combinedText), ...(pubAts || []).slice(0, 80)];
-      currentRoles = scoreAndExplainJobsJS(basePool, combinedText, resumeProfile, discoveredCareerPaths).slice(0, 24);
-      renderResumeAnalysisPanel(`${candidateProfile.name || 'Candidate'} — Resume Analysis Summary`, resumeProfile, currentRoles);
+            const res = await fetch('/api/parse-resume', { method: 'POST', body: formData });
+            if (res.ok && runSeq === activeAnalyzeRunSeq) {
+              const data = await res.json();
+              const parsedTitle = data.candidate_name || '';
+              analyzedCandidateName = parsedTitle.replace(/\s*—.*$/, '').replace(/\s*\(Resume Analyzed\).*$/i, '').trim();
+              const nameElem = document.getElementById('display-candidate-name');
+              if (nameElem) nameElem.innerText = parsedTitle;
+              detectedSkills = (data.extracted_skills || []).map(s => s.toUpperCase());
+              currentRoles = data.roles || [];
+              lastFilteredOutCount = Number(data.filtered_out_count || 0);
+              discoveredCareerPaths = data.career_paths || [];
+              transferableProfile = data.transferable_profile || null;
+              renderCareerPathsUI();
+              const rp = data.resume_profile || {};
+              renderResumeAnalysisPanel(
+                parsedTitle || "Resume Analysis Summary",
+                {
+                  skills: detectedSkills,
+                  yearsExp: rp.years_exp !== undefined ? rp.years_exp : null,
+                  qualifications: rp.qualifications || [],
+                  educationDetails: rp.education_details || [],
+                  responsibilities: rp.responsibilities || [],
+                  projects: rp.projects || []
+                },
+                currentRoles,
+                { scroll: !renderedPhaseA && opts.autoScroll !== false }
+              );
+              return;
+            }
+          } catch (e) {
+            console.log("Client-side fallback active:", e);
+          }
+        }
+
+        if (runSeq !== activeAnalyzeRunSeq) return;
+        const fileName = fileInput.files.length > 0 ? fileInput.files[0].name : "";
+        const combinedText = `${fileName}\n${effectiveText}`;
+        const resumeProfile = parseResumeProfileJS(combinedText);
+        resumeProfile.projects = extractProjectLinesJS(effectiveText);
+        resumeProfile.educationDetails = extractEducationLinesJS(effectiveText);
+        detectedSkills = [...resumeProfile.skills, ...resumeProfile.tools].map(s => s.toUpperCase());
+        discoveredCareerPaths = discoverCareerPathsJS(combinedText, resumeProfile);
+        transferableProfile = { engine: 'browser_capability_matcher' };
+        renderCareerPathsUI();
+
+        const pubAts = await fetchPublicAtsJobsClientSide();
+        if (runSeq !== activeAnalyzeRunSeq) return;
+        const basePool = [...filterRolesForResumeText(combinedText), ...(pubAts || []).slice(0, 80)];
+        currentRoles = scoreAndExplainJobsJS(basePool, combinedText, resumeProfile, discoveredCareerPaths).slice(0, 24);
+        renderResumeAnalysisPanel(
+          `${candidateProfile.name || 'Candidate'} — Resume Analysis Summary`,
+          resumeProfile,
+          currentRoles,
+          { scroll: !renderedPhaseA && opts.autoScroll !== false }
+        );
+      } finally {
+        if (btn && runSeq === activeAnalyzeRunSeq) {
+          btn.disabled = false;
+          btn.innerHTML = origBtnHtml;
+        }
+      }
     }
 
     let discoveredCareerPaths = [];

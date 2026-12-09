@@ -42,6 +42,7 @@ CANONICAL_SKILLS = [
     "generative ai", "rag", "prompt engineering", "vector search",
     "ui/ux design", "wireframing", "prototyping", "user research",
     "usability testing", "design systems", "visual design",
+    "ai agents", "json",
     "relational databases", "cloud infrastructure", "container orchestration",
     "automation scripting", "cybersecurity", "network security", "penetration testing",
     "sales development", "outbound sales", "b2b sales", "account management",
@@ -55,8 +56,8 @@ CANONICAL_TOOLS = [
     "ansible", "jenkins", "github actions", "gitlab ci", "grafana",
     "prometheus", "datadog", "opsgenie", "pagerduty", "servicenow", "zendesk", "jira",
     "splunk", "elk", "postgresql", "mysql", "mongodb", "redis", "faiss",
-    "langchain", "openai", "streamlit", "pandas", "scikit-learn", "figma",
-    "sketch", "adobe xd", "git", "postman", "django", "fastapi", "flask",
+    "langchain", "llamaindex", "openai", "azure openai", "gemini", "chromadb", "pinecone", "streamlit", "pandas", "scikit-learn", "figma",
+    "sketch", "adobe xd", "git", "github", "postman", "django", "fastapi", "flask",
     "spring boot", ".net",
     "salesforce", "hubspot", "llvm", "gcc",
 ]
