@@ -13,8 +13,8 @@
       theme: {
         extend: {
           fontFamily: {
-            serif: ['"Playfair Display"', 'Georgia', 'serif'],
-            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
           }
         }
@@ -32,10 +32,11 @@
   </script>
   <style>
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
     .font-serif-luxury {
-      font-family: 'Playfair Display', Georgia, serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: -0.015em;
     }
     .card-shadow {
       box-shadow: 0 4px 20px -2px rgba(37, 99, 235, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.06);
@@ -478,9 +479,9 @@
         </div>
       </div>
 
-      <!-- Page 2 Dedicated Header: BOLD AND CENTERED -->
+      <!-- Page 2 Dedicated Header: LinkedIn-Style Clean Sans-Serif -->
       <div class="text-center space-y-3 max-w-4xl mx-auto py-1">
-        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-serif-luxury font-bold tracking-tight text-black dark:text-white text-center leading-tight">
+        <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-black dark:text-white text-center leading-tight">
           Verified Live Jobs Matched to Your Resume
         </h2>
 
@@ -4895,19 +4896,19 @@
           <div class="border-b border-blue-100 dark:border-blue-900/60 pb-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-mono font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">${escHtml(r.company || 'Hiring Tech Co')}</span>
+                <span class="text-sm font-semibold text-black dark:text-white">${escHtml(r.company || 'Employer')}</span>
                 <span class="text-blue-300 dark:text-blue-800">•</span>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">${escHtml(jobSource)}</span>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700">✓ Verified Live</span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">${escHtml(jobSource)}</span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700">✓ Verified Live</span>
               </div>
               <div class="flex items-center gap-2">
-                ${r.match_tier ? `<span class="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-white dark:bg-black text-black dark:text-white border border-blue-200 dark:border-blue-800">${escHtml(r.match_tier)}</span>` : ''}
+                ${r.match_tier ? `<span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-white dark:bg-black text-black dark:text-white border border-blue-200 dark:border-blue-800">${escHtml(r.match_tier)}</span>` : ''}
               </div>
             </div>
 
-            <h3 class="font-serif-luxury font-bold text-xl sm:text-2xl text-black dark:text-white leading-snug">${escHtml(r.title)}</h3>
+            <h3 class="text-xl sm:text-2xl font-semibold text-black dark:text-white leading-tight">${escHtml(r.title)}</h3>
 
-            <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-black/75 dark:text-blue-200/80">
+            <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-black/75 dark:text-blue-200/80">
               <span>📍 ${escHtml(r.location || 'Not specified')}</span>
               <span>💼 ${escHtml(empType)}</span>
               <span>🏢 ${escHtml(workMode)}</span>
@@ -4915,19 +4916,19 @@
               <span>🎯 Experience: ${escHtml(r.recommended_exp || 'See job posting')}</span>
               ${r.salary ? `<span>💰 ${escHtml(r.salary)}</span>` : ''}
             </div>
-            <div class="text-[11px] font-mono text-blue-950/70 dark:text-blue-200/75 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <div class="text-xs text-blue-950/75 dark:text-blue-200/80 flex flex-wrap items-center gap-x-3 gap-y-1">
               <span><strong>Found on:</strong> ${escHtml(sourcePlatformLabel)}</span>
-              <a href="${escHtml(origUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">Original Job Posting URL ↗</a>
-              ${applyUrl !== origUrl ? `<a href="${escHtml(applyUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">Application URL ↗</a>` : ''}
+              <a href="${escHtml(origUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 font-medium hover:underline">Original Job Posting URL ↗</a>
+              ${applyUrl !== origUrl ? `<a href="${escHtml(applyUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 font-medium hover:underline">Application URL ↗</a>` : ''}
             </div>
 
             <!-- Prominent Apply Now Direct Link + Auto-Fill Assistant -->
             <div class="pt-2 flex flex-wrap items-center gap-2.5">
-              <a href="${escHtml(applyUrl)}" target="_blank" rel="noopener noreferrer" data-cid="${safeCardId}" onclick="return handleApplyNowLinkClick(event, this.dataset.cid)" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-2.5 px-5 rounded-xl shadow-xs inline-flex items-center justify-center gap-2 transition">
+              <a href="${escHtml(applyUrl)}" target="_blank" rel="noopener noreferrer" data-cid="${safeCardId}" onclick="return handleApplyNowLinkClick(event, this.dataset.cid)" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-2 px-5 rounded-full shadow-xs inline-flex items-center justify-center gap-1.5 transition">
                 <span>Apply Now</span>
-                <span class="font-mono" aria-hidden="true">↗</span>
+                <span aria-hidden="true">↗</span>
               </a>
-              <button data-cid="${safeCardId}" onclick="verifyAndStartApply(this.dataset.cid)" class="bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/85 text-white dark:text-black font-semibold text-xs py-2.5 px-4 rounded-xl shadow-xs inline-flex items-center gap-1.5 transition">
+              <button data-cid="${safeCardId}" onclick="verifyAndStartApply(this.dataset.cid)" class="bg-white hover:bg-blue-50 dark:bg-black dark:hover:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-600 dark:border-blue-500 font-semibold text-sm py-2 px-4 rounded-full shadow-xs inline-flex items-center gap-1.5 transition">
                 <span>Auto-Fill Assistant</span>
               </button>
             </div>
@@ -4936,18 +4937,18 @@
           <!-- Resume Compatibility: Matching & Missing Skills -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="p-4 rounded-xl bg-blue-50/50 dark:bg-black border border-blue-200 dark:border-blue-900/70 space-y-2">
-              <h4 class="font-mono text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Matching Skills from Your Resume</h4>
+              <h4 class="text-sm font-semibold text-blue-700 dark:text-blue-300">Matching Skills from Your Resume</h4>
               <div class="flex flex-wrap gap-1.5">
                 ${matchingSkills.length > 0
-                  ? matchingSkills.map(s => `<span class="text-xs px-2 py-0.5 rounded-md bg-white dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 border border-blue-300 dark:border-blue-700 font-mono">✓ ${escHtml(s)}</span>`).join('')
+                  ? matchingSkills.map(s => `<span class="text-xs px-2.5 py-0.5 rounded-full bg-white dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 border border-blue-300 dark:border-blue-700 font-medium">✓ ${escHtml(s)}</span>`).join('')
                   : '<span class="text-xs text-black/60 dark:text-blue-300/70">Upload a resume to highlight matched skills.</span>'}
               </div>
             </div>
             <div class="p-4 rounded-xl bg-white dark:bg-black border border-blue-200 dark:border-blue-900/70 space-y-2">
-              <h4 class="font-mono text-[11px] font-bold uppercase tracking-wider text-black/75 dark:text-blue-200/80">Missing Mandatory Skills</h4>
+              <h4 class="text-sm font-semibold text-black/85 dark:text-blue-200">Missing Mandatory Skills</h4>
               <div class="flex flex-wrap gap-1.5">
                 ${missingMandatory.length > 0
-                  ? missingMandatory.map(s => `<span class="text-xs px-2 py-0.5 rounded-md bg-blue-50/50 dark:bg-[#0b1326] text-black/80 dark:text-blue-100 border border-blue-200 dark:border-blue-800 font-mono">${escHtml(s)}</span>`).join('')
+                  ? missingMandatory.map(s => `<span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-50/50 dark:bg-[#0b1326] text-black/80 dark:text-blue-100 border border-blue-200 dark:border-blue-800 font-medium">${escHtml(s)}</span>`).join('')
                   : '<span class="text-xs text-blue-700 dark:text-blue-300 font-medium">No critical skill gaps detected for listed skills.</span>'}
               </div>
             </div>
@@ -4955,8 +4956,8 @@
 
           ${(r.why_it_matches || (r.resume_evidence && r.resume_evidence.length > 0)) ? `
             <div class="p-4 rounded-xl border border-blue-200 dark:border-blue-800/70 bg-blue-50/60 dark:bg-blue-950/40 space-y-1.5">
-              <h4 class="font-mono text-[11px] font-bold uppercase tracking-wider text-blue-800 dark:text-blue-300">Why This Matches (${escHtml(r.matched_via_role || r.category || 'Profile Match')})</h4>
-              ${r.why_it_matches ? `<p class="text-xs sm:text-sm text-black/85 dark:text-blue-100 leading-relaxed">${escHtml(r.why_it_matches)}</p>` : ''}
+              <h4 class="text-sm font-semibold text-blue-800 dark:text-blue-300">Why This Matches (${escHtml(r.matched_via_role || r.category || 'Profile Match')})</h4>
+              ${r.why_it_matches ? `<p class="text-sm text-black/85 dark:text-blue-100 leading-relaxed">${escHtml(r.why_it_matches)}</p>` : ''}
               ${(r.resume_evidence && r.resume_evidence.length > 0) ? `<p class="text-xs text-blue-950/70 dark:text-blue-200/75 italic">Resume evidence: "${escHtml(r.resume_evidence[0])}"</p>` : ''}
             </div>
           ` : ''}
@@ -4964,14 +4965,14 @@
           <!-- Structured Highlights (About, Responsibilities, Qualifications, Preferred) -->
           ${sections.aboutCompany ? `
             <div class="space-y-1.5">
-              <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">About ${escHtml(r.company || 'the Company')}</h4>
+              <h4 class="text-base font-semibold text-black dark:text-white">About ${escHtml(r.company || 'the Company')}</h4>
               <p class="text-sm text-black/85 dark:text-blue-100/90 leading-relaxed">${escHtml(sections.aboutCompany)}</p>
             </div>
           ` : ''}
 
           ${sections.responsibilities.length > 0 ? `
             <div class="space-y-2">
-              <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Key Responsibilities</h4>
+              <h4 class="text-base font-semibold text-black dark:text-white">Key Responsibilities</h4>
               <ul class="list-disc pl-5 space-y-1.5 text-sm text-black/85 dark:text-blue-100/90 leading-relaxed">
                 ${sections.responsibilities.map(item => `<li>${escHtml(item)}</li>`).join('')}
               </ul>
@@ -4980,7 +4981,7 @@
 
           ${(sections.requirements.length > 0 || jobSkills.length > 0) ? `
             <div class="space-y-2">
-              <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Required Skills &amp; Qualifications</h4>
+              <h4 class="text-base font-semibold text-black dark:text-white">Required Skills &amp; Qualifications</h4>
               ${sections.requirements.length > 0 ? `
                 <ul class="list-disc pl-5 space-y-1.5 text-sm text-black/85 dark:text-blue-100/90 leading-relaxed">
                   ${sections.requirements.map(item => `<li>${escHtml(item)}</li>`).join('')}
@@ -4988,7 +4989,7 @@
               ` : ''}
               ${jobSkills.length > 0 ? `
                 <div class="flex flex-wrap gap-1.5 pt-1">
-                  ${jobSkills.slice(0, 12).map(s => `<span class="text-xs bg-blue-50/60 dark:bg-black text-black/85 dark:text-blue-100 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/70 font-mono">${escHtml(s)}</span>`).join('')}
+                  ${jobSkills.slice(0, 12).map(s => `<span class="text-xs bg-blue-50/60 dark:bg-black text-black/85 dark:text-blue-100 px-2.5 py-1 rounded-full border border-blue-200 dark:border-blue-900/70 font-medium">${escHtml(s)}</span>`).join('')}
                 </div>
               ` : ''}
             </div>
@@ -4996,7 +4997,7 @@
 
           ${sections.preferred.length > 0 ? `
             <div class="space-y-2">
-              <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Preferred Skills</h4>
+              <h4 class="text-base font-semibold text-black dark:text-white">Preferred Skills</h4>
               <ul class="list-disc pl-5 space-y-1.5 text-sm text-black/85 dark:text-blue-100/90 leading-relaxed">
                 ${sections.preferred.map(item => `<li>${escHtml(item)}</li>`).join('')}
               </ul>
@@ -5006,8 +5007,8 @@
           <!-- Complete Formatted Job Description -->
           <div class="pt-3 border-t border-blue-100 dark:border-blue-900/60 space-y-3">
             <div class="flex items-center justify-between">
-              <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Complete Job Description</h4>
-              <span class="text-[11px] font-mono text-gray-500 dark:text-blue-300/70">Source: ${escHtml(jobSource)}</span>
+              <h4 class="text-base font-semibold text-black dark:text-white">About the job</h4>
+              <span class="text-xs text-gray-500 dark:text-blue-300/75">Source: ${escHtml(jobSource)}</span>
             </div>
             ${isLoadingDetails ? `
               <div class="flex items-center gap-2.5 py-6 text-xs font-mono text-blue-700 dark:text-blue-300">
@@ -5204,27 +5205,27 @@
           >
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 text-[11px] font-mono text-blue-700 dark:text-blue-300 font-semibold truncate">
-                  <span class="truncate">${escHtml(r.company || 'Employer')}</span>
-                  <span class="opacity-50">•</span>
-                  <span class="shrink-0">${escHtml(jobSource)}</span>
-                </div>
-                <h3 class="font-serif-luxury font-bold text-sm sm:text-base text-black dark:text-white leading-snug mt-0.5 line-clamp-2">
+                <h3 class="text-[15px] sm:text-base font-semibold text-blue-700 dark:text-blue-300 leading-snug line-clamp-2 group-hover:underline">
                   ${escHtml(r.title)}
                 </h3>
+                <div class="flex items-center gap-1.5 text-sm text-black/85 dark:text-white font-normal mt-0.5 truncate">
+                  <span class="truncate">${escHtml(r.company || 'Employer')}</span>
+                  <span class="opacity-45">•</span>
+                  <span class="shrink-0 text-xs text-black/65 dark:text-blue-200/80">${escHtml(jobSource)}</span>
+                </div>
               </div>
               ${r.match_tier ? `
-                <span class="shrink-0 inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-black text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                <span class="shrink-0 inline-flex items-center text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white dark:bg-black text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                   ${escHtml(r.match_tier)}
                 </span>
               ` : ''}
             </div>
 
-            <div class="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-black/70 dark:text-blue-200/75">
-              <span class="truncate max-w-[190px]">📍 ${escHtml(jobLocation)}</span>
-              <span>💼 ${escHtml(r.work_mode || 'Full-time')}</span>
-              ${datePostedText ? `<span>🗓️ ${escHtml(datePostedText)}</span>` : ''}
-              ${rowStatus ? `<span class="font-mono font-semibold text-blue-700 dark:text-blue-300">• ${escHtml(rowStatus)}</span>` : ''}
+            <div class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-black/65 dark:text-blue-200/75">
+              <span class="truncate max-w-[200px]">${escHtml(jobLocation)}</span>
+              <span>• ${escHtml(r.work_mode || 'Full-time')}</span>
+              ${datePostedText ? `<span>• ${escHtml(datePostedText)}</span>` : ''}
+              ${rowStatus ? `<span class="font-medium text-blue-700 dark:text-blue-300">• ${escHtml(rowStatus)}</span>` : ''}
             </div>
           </button>
         `;
