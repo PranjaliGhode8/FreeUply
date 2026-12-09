@@ -487,7 +487,7 @@
           Verified Live Jobs Matched to Your Resume
         </h2>
 
-        <!-- Location & Posted Within Filter Controls -->
+        <!-- Location Filter Control -->
         <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
           <div class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs">
             <label for="location-select" class="text-xs text-black font-medium dark:text-blue-200/80">📍 Location:</label>
@@ -506,15 +506,6 @@
               <option value="Nagpur">Nagpur, Maharashtra</option>
               <option value="Remote">100% Remote (Eligible)</option>
               <option value="all" selected>All Locations (Global)</option>
-            </select>
-          </div>
-
-          <div class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs">
-            <label for="posted-within-select" class="text-xs text-black font-medium dark:text-blue-200/80">🕒 Posted:</label>
-            <select id="posted-within-select" aria-label="Filter by posting age" onchange="renderRoles(true)" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
-              <option value="24" selected>Last 24 Hours</option>
-              <option value="168">Last 7 Days</option>
-              <option value="all">All Dates</option>
             </select>
           </div>
         </div>
@@ -1813,11 +1804,13 @@
       ];
 
       await Promise.allSettled(tasks);
-      jobs.sort((a, b) => (a.hours_ago ?? 999999) - (b.hours_ago ?? 999999));
-      if (jobs.length > 0) {
-        publicAtsJobsCache = jobs;
+      const last24hJobs = jobs
+        .filter(j => j.hours_ago !== null && j.hours_ago !== undefined && j.hours_ago <= 24)
+        .sort((a, b) => a.hours_ago - b.hours_ago);
+      if (last24hJobs.length > 0) {
+        publicAtsJobsCache = last24hJobs;
       }
-      return jobs;
+      return last24hJobs;
     }
 
     async function loadVerifiedLiveJobs(track = 'all') {
@@ -5034,7 +5027,6 @@
       const catFilter = document.getElementById('category-filter') ? document.getElementById('category-filter').value : 'all';
       const sourceFilter = document.getElementById('source-filter') ? document.getElementById('source-filter').value : 'all';
       const location = document.getElementById('location-select').value;
-      const postedWithin = document.getElementById('posted-within-select') ? document.getElementById('posted-within-select').value : '24';
       const sortMode = document.getElementById('sort-select') ? document.getElementById('sort-select').value : 'relevance';
       const hideApplied = document.getElementById('hide-applied-toggle') ? document.getElementById('hide-applied-toggle').checked : false;
 
@@ -5048,10 +5040,7 @@
       const empTypePref = (editableApplicantProfile && editableApplicantProfile.employment_type_pref) || 'Any';
 
       let filtered = currentRoles.filter(r => {
-        if (postedWithin !== 'all') {
-          const maxH = Number(postedWithin);
-          if (r.hours_ago === null || r.hours_ago === undefined || Number(r.hours_ago) > maxH) return false;
-        }
+        if (!String(r.id || '').startsWith('import_') && (r.hours_ago === null || r.hours_ago === undefined || Number(r.hours_ago) > 24)) return false;
         if (catFilter !== 'all' && r.category !== catFilter) return false;
         const rSrc = (r.source || r.portal_type || '').toLowerCase();
         if (sourceFilter && sourceFilter !== 'all' && !rSrc.includes(sourceFilter.toLowerCase())) return false;

@@ -875,10 +875,9 @@ def match_live_jobs_to_resume(resume_text, extracted_skills, limit=120, verify_l
         if (j.get("direct_apply_url") or "").strip()
         and not job_verifier.is_search_or_listing_url(j.get("direct_apply_url", ""))[0]
     ]
-    # Prioritize fresh postings (especially <= 24h) so recent uploads are always surfaced first
-    fresh_jobs = [j for j in all_valid if (j.get("hours_ago") is None or j.get("hours_ago", 0) <= 24 * 60)]
-    jobs = fresh_jobs if len(fresh_jobs) >= 20 else all_valid
-    jobs.sort(key=lambda j: (0 if (j.get("hours_ago") is not None and j.get("hours_ago") <= 24) else 1, j.get("hours_ago") if j.get("hours_ago") is not None else 999999))
+    # Strict 24-hour filter: only include jobs uploaded within the last 24 hours
+    jobs = [j for j in all_valid if (j.get("hours_ago") is not None and j.get("hours_ago") <= 24)]
+    jobs.sort(key=lambda j: j.get("hours_ago"))
 
     if discovery is None:
         discovery = career_matcher.discover_related_roles(
@@ -916,8 +915,7 @@ def search_verified_live_jobs(query, location="", limit=24):
         j for j in fetch_all_live_jobs()
         if not job_verifier.is_untrusted_aggregator_url(j.get("direct_apply_url") or "")[0]
     ]
-    fresh_jobs = [j for j in raw_jobs if (j.get("hours_ago") is None or j.get("hours_ago", 0) <= 24 * 60)]
-    jobs = fresh_jobs if len(fresh_jobs) >= 20 else raw_jobs
+    jobs = [j for j in raw_jobs if (j.get("hours_ago") is not None and j.get("hours_ago") <= 24)]
     q_low = (query or "").strip().lower()
     loc_low = (location or "").strip().lower()
     q_terms = [t for t in re.findall(r"[a-z0-9]{2,}", q_low)]
