@@ -31,6 +31,14 @@
     }
   </script>
   <style>
+    html {
+      font-size: 17px;
+    }
+    @media (min-width: 768px) {
+      html {
+        font-size: 18px;
+      }
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
@@ -87,7 +95,7 @@
         <!-- History Button -->
         <button onclick="openHistoryModal()" aria-label="Open application history" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-black text-white border border-white/25 hover:border-blue-500 transition shadow-xs whitespace-nowrap">
           <span>History</span>
-          <span id="nav-app-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-blue-600 text-white">0</span>
+          <span id="nav-app-count" class="px-1.5 py-0.5 rounded-full text-xs font-mono bg-blue-600 text-white">0</span>
         </button>
 
         <!-- Candidate Vault Button -->
@@ -203,7 +211,7 @@
 
                 <!-- Resume Status Pill -->
                 <div class="text-right shrink-0">
-                  <div class="text-[10px] font-mono uppercase tracking-wider text-black dark:text-blue-300/80">Status</div>
+                  <div class="text-xs font-mono uppercase tracking-wider text-black dark:text-blue-300/80">Status</div>
                   <div id="uploaded-resume-status-badge" class="mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-bold bg-blue-50 dark:bg-[#0b1326] text-black dark:text-white border border-blue-200 dark:border-blue-800/80">
                     Waiting
                   </div>
@@ -243,7 +251,7 @@
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-mono uppercase tracking-wider font-bold text-blue-700 dark:text-blue-400">Step 2 · Review &amp; Edit Extracted Profile</span>
-              <span id="ep-detected-location-pill" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700"></span>
+              <span id="ep-detected-location-pill" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700"></span>
             </div>
             <h3 id="analysis-candidate-heading" class="font-serif-luxury font-bold text-xl sm:text-2xl text-black dark:text-white mt-0.5">
               Resume Analysis Summary
@@ -262,7 +270,7 @@
         <div class="p-4 sm:p-5 rounded-2xl bg-blue-50/40 dark:bg-black/60 border border-blue-200 dark:border-blue-900/70 space-y-4">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-800 dark:text-blue-300">1. Professional Identity &amp; Target Job Roles</h4>
-            <span class="text-[11px] font-mono text-blue-700/80 dark:text-blue-300/75">Pin (📌) priority roles for search</span>
+            <span class="text-xs font-mono text-blue-700/80 dark:text-blue-300/75">Pin (📌) priority roles for search</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -307,7 +315,7 @@
         <div class="p-4 sm:p-5 rounded-2xl bg-blue-50/40 dark:bg-black/60 border border-blue-200 dark:border-blue-900/70 space-y-4">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-800 dark:text-blue-300">2. Skills &amp; Technical Stack (Weighted by Importance)</h4>
-            <span class="text-[11px] font-mono text-blue-700/80 dark:text-blue-300/75">Core stack outweighs secondary tools</span>
+            <span class="text-xs font-mono text-blue-700/80 dark:text-blue-300/75">Core stack outweighs secondary tools</span>
           </div>
 
           <!-- Core Technical Skills -->
@@ -346,7 +354,7 @@
         <div class="p-4 sm:p-5 rounded-2xl bg-blue-50/40 dark:bg-black/60 border border-blue-200 dark:border-blue-900/70 space-y-4">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-800 dark:text-blue-300">3. Location, Experience &amp; Search Preferences</h4>
-            <span class="text-[11px] font-mono text-blue-700/80 dark:text-blue-300/75">Prioritizes eligible domestic &amp; remote roles</span>
+            <span class="text-xs font-mono text-blue-700/80 dark:text-blue-300/75">Prioritizes eligible domestic &amp; remote roles</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -531,7 +539,7 @@
               <input type="checkbox" id="ctrl-autosubmit-enabled" onchange="onAutomationControlToggle()" class="rounded text-blue-600">
               <span>Auto-Submit</span>
             </label>
-            <label id="ctrl-consent-wrap" class="hidden inline-flex items-center gap-1.5 text-[11px] font-medium text-blue-800 dark:text-blue-300 cursor-pointer">
+            <label id="ctrl-consent-wrap" class="hidden inline-flex items-center gap-1.5 text-xs font-medium text-blue-800 dark:text-blue-300 cursor-pointer">
               <input type="checkbox" id="ctrl-explicit-consent" onchange="onAutomationControlToggle()" class="rounded text-blue-600">
               <span>I consent to auto-submit complete forms</span>
             </label>
@@ -544,7 +552,7 @@
       <div id="query-expansion-banner" class="hidden p-3.5 rounded-2xl bg-blue-50/70 dark:bg-[#060b16] border border-blue-200 dark:border-blue-800/80 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span id="query-expansion-title" class="text-xs font-mono font-bold text-blue-800 dark:text-blue-300"></span>
-          <button type="button" onclick="renderQueryExpansionBanner(null);loadVerifiedLiveJobs('all');" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline">Clear Search</button>
+          <button type="button" onclick="renderQueryExpansionBanner(null);loadVerifiedLiveJobs('all');" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">Clear Search</button>
         </div>
         <div id="query-expansion-chips" class="flex flex-wrap gap-1.5"></div>
       </div>
@@ -555,7 +563,7 @@
           <span class="text-xs font-mono uppercase tracking-wider font-bold text-black dark:text-blue-100">
             Recommended Related Roles from Your Transferable Skills:
           </span>
-          <button onclick="loadVerifiedLiveJobs('all')" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline">Reset All Matches</button>
+          <button onclick="loadVerifiedLiveJobs('all')" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">Reset All Matches</button>
         </div>
         <div id="results-career-paths-chips" class="flex flex-wrap gap-2"></div>
       </div>
@@ -565,8 +573,8 @@
         <!-- Left Panel: Compact Scrollable Job Listings -->
         <div id="job-list-panel" class="lg:col-span-5 flex flex-col min-h-0 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl overflow-hidden shadow-sm">
           <div class="px-4 py-3 border-b border-blue-100 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/30 flex items-center justify-between shrink-0">
-            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Job Listings</span>
-            <span id="split-list-count" class="font-mono text-[11px] text-black dark:text-blue-300/70">Loading...</span>
+            <span class="font-mono text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Job Listings</span>
+            <span id="split-list-count" class="font-mono text-xs text-black dark:text-blue-300/70">Loading...</span>
           </div>
           <div id="roles-grid" role="listbox" aria-label="Matched job listings" class="flex-1 overflow-y-auto divide-y divide-blue-100 dark:divide-blue-900/50">
             <!-- Injected via JavaScript -->
@@ -582,7 +590,7 @@
             <button type="button" onclick="closeMobileJobDetail()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-black border border-blue-200 dark:border-blue-800 text-xs font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors">
               <span>← Back to Jobs</span>
             </button>
-            <span class="font-mono text-[10px] uppercase tracking-wider text-blue-600 dark:text-blue-400">Job Details</span>
+            <span class="font-mono text-xs uppercase tracking-wider text-blue-600 dark:text-blue-400">Job Details</span>
           </div>
           <div id="job-detail-content" class="flex-1 overflow-y-auto p-5 sm:p-6">
             <!-- Selected job details injected via JavaScript -->
@@ -839,19 +847,19 @@
               <div>
                 <div class="flex items-center justify-between mb-1">
                   <label class="text-xs font-semibold text-black dark:text-blue-100">Google Gemini API Key</label>
-                  <button type="button" onclick="testVaultAiKey('gemini')" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline">Test Gemini</button>
+                  <button type="button" onclick="testVaultAiKey('gemini')" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">Test Gemini</button>
                 </div>
                 <input type="password" id="vault-gemini-key" placeholder="AIza... (optional, free tier via AI Studio)" class="w-full bg-white dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
               </div>
               <div>
                 <div class="flex items-center justify-between mb-1">
                   <label class="text-xs font-semibold text-black dark:text-blue-100">OpenAI / ChatGPT API Key</label>
-                  <button type="button" onclick="testVaultAiKey('chatgpt')" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline">Test ChatGPT</button>
+                  <button type="button" onclick="testVaultAiKey('chatgpt')" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">Test ChatGPT</button>
                 </div>
                 <input type="password" id="vault-openai-key" placeholder="sk-... (optional, stored locally)" class="w-full bg-white dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
               </div>
             </div>
-            <p id="vault-ai-test-status" class="text-[11px] text-black dark:text-blue-200/75">Saved privately in your browser/local Vault for screening-question drafting. Without an API key, FreeUply uses its offline semantic resume engine + 1-click ChatGPT/Gemini Web prompt.</p>
+            <p id="vault-ai-test-status" class="text-xs text-black dark:text-blue-200/75">Saved privately in your browser/local Vault for screening-question drafting. Without an API key, FreeUply uses its offline semantic resume engine + 1-click ChatGPT/Gemini Web prompt.</p>
           </div>
         </div>
 
@@ -861,7 +869,7 @@
             <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-black dark:text-blue-200/75">
               <span data-vault-sec-num>5.</span> Role-Specific Target Resume Routing (On Disk)
             </h4>
-            <span class="text-[11px] text-blue-600 dark:text-blue-400 font-mono">Real Disk Uploading</span>
+            <span class="text-xs text-blue-600 dark:text-blue-400 font-mono">Real Disk Uploading</span>
           </div>
           <div class="space-y-2 text-xs">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 p-2.5 rounded-xl bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-900/70">
@@ -942,7 +950,7 @@
               <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs">in</div>
               <div>
                 <span class="font-bold text-black dark:text-white block">LinkedIn</span>
-                <span class="text-[11px] text-black font-mono dark:text-blue-200/80" id="status-text-linkedin">Checking status...</span>
+                <span class="text-xs text-black font-mono dark:text-blue-200/80" id="status-text-linkedin">Checking status...</span>
               </div>
             </div>
             <button onclick="connectPortal('linkedin')" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs py-1.5 px-3.5 rounded-lg transition">
@@ -955,7 +963,7 @@
               <div class="w-8 h-8 rounded-lg bg-blue-800 text-white flex items-center justify-center font-bold text-xs">N</div>
               <div>
                 <span class="font-bold text-black dark:text-white block">Naukri.com</span>
-                <span class="text-[11px] text-black font-mono dark:text-blue-200/80" id="status-text-naukri">Checking status...</span>
+                <span class="text-xs text-black font-mono dark:text-blue-200/80" id="status-text-naukri">Checking status...</span>
               </div>
             </div>
             <button onclick="connectPortal('naukri')" class="bg-blue-800 hover:bg-blue-900 text-white font-semibold text-xs py-1.5 px-3.5 rounded-lg transition">
@@ -968,7 +976,7 @@
               <div class="w-8 h-8 rounded-lg bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-bold text-xs">Ind</div>
               <div>
                 <span class="font-bold text-black dark:text-white block">Indeed</span>
-                <span class="text-[11px] text-black font-mono dark:text-blue-200/80" id="status-text-indeed">Checking status...</span>
+                <span class="text-xs text-black font-mono dark:text-blue-200/80" id="status-text-indeed">Checking status...</span>
               </div>
             </div>
             <button onclick="connectPortal('indeed')" class="bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/70 text-white dark:text-black font-semibold text-xs py-1.5 px-3.5 rounded-lg transition">
@@ -1038,7 +1046,7 @@
       <div id="receipts-container" class="hidden space-y-4 pt-2 border-t border-blue-100 dark:border-blue-900/70">
         <div class="flex items-center justify-between">
           <h5 class="text-xs font-mono uppercase tracking-wider text-black font-bold dark:text-blue-200/80">Real Verification Proofs:</h5>
-          <span class="text-[11px] font-mono text-blue-600 dark:text-blue-400">Full-Page Proof Screenshot Captured</span>
+          <span class="text-xs font-mono text-blue-600 dark:text-blue-400">Full-Page Proof Screenshot Captured</span>
         </div>
         <div id="receipts-list" class="space-y-3"></div>
       </div>
@@ -1137,7 +1145,7 @@
       <div class="space-y-3 text-xs sm:text-sm text-black dark:text-blue-100 leading-relaxed">
         <p>
           Works on <strong>ANY job hiring page on the internet</strong>:
-          <span class="font-mono text-[11px] text-blue-600 dark:text-blue-400 block pt-1">
+          <span class="font-mono text-xs text-blue-600 dark:text-blue-400 block pt-1">
             Greenhouse • Lever • Workday • Ashby • SmartRecruiters • Workable • Breezy HR • Keka • BambooHR • LinkedIn Easy Apply • Naukri • Indeed • Wellfound • Instahyre • Foundit • Cutshort • Custom Portals
           </span>
         </p>
@@ -1151,7 +1159,7 @@
           <div class="text-center py-2">
             <a id="bookmarklet-link" href="#" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm py-2.5 px-5 rounded-xl shadow-md cursor-grab active:cursor-grabbing border-2 border-blue-400/60">
               <span>⚡ Universal RJ AutoFill</span>
-              <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded font-mono">Drag to Bookmarks</span>
+              <span class="text-xs bg-white/20 px-2 py-0.5 rounded font-mono">Drag to Bookmarks</span>
             </a>
           </div>
 
@@ -1289,11 +1297,11 @@
         <div class="pt-1 border-t border-blue-200 dark:border-blue-900/70 space-y-1.5">
           <div class="flex flex-col sm:flex-row gap-1.5">
             <input type="text" id="agent-ai-hint" placeholder="Optional smart guidance (e.g. emphasize SLAs, APIs, or key metrics)..." class="flex-1 bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-lg px-2.5 py-1.5 text-xs text-black dark:text-white">
-            <button type="button" onclick="regenerateAgentDrafts()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold whitespace-nowrap">
+            <button type="button" onclick="regenerateAgentDrafts()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold whitespace-nowrap">
               ✨ Re-Draft with AI
             </button>
           </div>
-          <div class="flex flex-wrap items-center gap-2 text-[11px]">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
             <span class="text-black dark:text-blue-200/75">Or draft interactively without API keys:</span>
             <button type="button" onclick="copyAndOpenWebAI('gemini')" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">Copy Prompt &amp; Open Gemini ↗</button>
             <button type="button" onclick="copyAndOpenWebAI('chatgpt')" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">Copy Prompt &amp; Open ChatGPT ↗</button>
@@ -1432,7 +1440,7 @@
       }
       titleEl.innerText = `Searching "${expansion.query}" + ${vars.length} related job-title variations (${expansion.family || 'Role Family'}):`;
       chipsEl.innerHTML = vars.slice(0, 12).map(v => `
-        <button type="button" data-role="${escHtml(v)}" onclick="searchByRelatedRoleTitle(this.dataset.role)" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-white dark:bg-black text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800 hover:border-blue-600 transition">
+        <button type="button" data-role="${escHtml(v)}" onclick="searchByRelatedRoleTitle(this.dataset.role)" class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-white dark:bg-black text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800 hover:border-blue-600 transition">
           ${escHtml(v)}
         </button>
       `).join('');
@@ -3718,7 +3726,7 @@
           ? ep.secondary_skills.map((s, idx) => `
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono bg-white dark:bg-[#060b16] text-black dark:text-blue-200 border border-blue-200 dark:border-blue-800/80">
                 <span>${escHtml(s.toUpperCase())}</span>
-                <button type="button" onclick="promoteSecondaryToCoreSkill(${idx})" title="Promote to Core Technical Skills" class="text-[10px] font-sans font-semibold text-blue-600 dark:text-blue-400 hover:underline">↑Core</button>
+                <button type="button" onclick="promoteSecondaryToCoreSkill(${idx})" title="Promote to Core Technical Skills" class="text-xs font-sans font-semibold text-blue-600 dark:text-blue-400 hover:underline">↑Core</button>
                 <button type="button" onclick="removeEditableProfileChip('secondary_skills', ${idx})" aria-label="Remove ${escHtml(s)}" class="font-bold leading-none opacity-75 hover:opacity-100">&times;</button>
               </span>
             `).join('')
@@ -4491,10 +4499,10 @@
             <button type="button" data-role="${escHtml(cp.title || '')}" onclick="searchByRelatedRoleTitle(this.dataset.role)" class="text-left p-3 rounded-xl bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 hover:border-blue-600 transition space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold text-black dark:text-white">${escHtml(cp.title)}</span>
-                <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${badgeCls}">${escHtml(cp.tier)} · ${escHtml(cp.compatibility_score)}%</span>
+                <span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full border ${badgeCls}">${escHtml(cp.tier)} · ${escHtml(cp.compatibility_score)}%</span>
               </div>
-              <p class="text-[11px] text-black dark:text-blue-200/75 leading-snug">${escHtml(cp.why_relevant || '')}</p>
-              ${(cp.skills_to_learn && cp.skills_to_learn.length > 0) ? `<div class="text-[10px] text-black font-mono dark:text-blue-300/80">To learn: ${escHtml(cp.skills_to_learn.slice(0, 3).join(', '))}</div>` : ''}
+              <p class="text-xs text-black dark:text-blue-200/75 leading-snug">${escHtml(cp.why_relevant || '')}</p>
+              ${(cp.skills_to_learn && cp.skills_to_learn.length > 0) ? `<div class="text-xs text-black font-mono dark:text-blue-300/80">To learn: ${escHtml(cp.skills_to_learn.slice(0, 3).join(', '))}</div>` : ''}
             </button>
           `;
         }).join('');
@@ -4906,7 +4914,7 @@
               </div>
             </div>
 
-            <h3 class="text-xl sm:text-2xl font-semibold text-black dark:text-white leading-tight">${escHtml(r.title)}</h3>
+            <h3 class="text-2xl sm:text-3xl font-semibold text-black dark:text-white leading-tight">${escHtml(r.title)}</h3>
 
             <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-black dark:text-blue-200/80">
               <span>📍 ${escHtml(r.location || 'Not specified')}</span>
@@ -4965,14 +4973,14 @@
           <!-- Structured Highlights (About, Responsibilities, Qualifications, Preferred) -->
           ${sections.aboutCompany ? `
             <div class="space-y-1.5">
-              <h4 class="text-base font-semibold text-black dark:text-white">About ${escHtml(r.company || 'the Company')}</h4>
+              <h4 class="text-lg font-semibold text-black dark:text-white">About ${escHtml(r.company || 'the Company')}</h4>
               <p class="text-sm text-black dark:text-blue-100/90 leading-relaxed">${escHtml(sections.aboutCompany)}</p>
             </div>
           ` : ''}
 
           ${sections.responsibilities.length > 0 ? `
             <div class="space-y-2">
-              <h4 class="text-base font-semibold text-black dark:text-white">Key Responsibilities</h4>
+              <h4 class="text-lg font-semibold text-black dark:text-white">Key Responsibilities</h4>
               <ul class="list-disc pl-5 space-y-1.5 text-sm text-black dark:text-blue-100/90 leading-relaxed">
                 ${sections.responsibilities.map(item => `<li>${escHtml(item)}</li>`).join('')}
               </ul>
@@ -4981,7 +4989,7 @@
 
           ${(sections.requirements.length > 0 || jobSkills.length > 0) ? `
             <div class="space-y-2">
-              <h4 class="text-base font-semibold text-black dark:text-white">Required Skills &amp; Qualifications</h4>
+              <h4 class="text-lg font-semibold text-black dark:text-white">Required Skills &amp; Qualifications</h4>
               ${sections.requirements.length > 0 ? `
                 <ul class="list-disc pl-5 space-y-1.5 text-sm text-black dark:text-blue-100/90 leading-relaxed">
                   ${sections.requirements.map(item => `<li>${escHtml(item)}</li>`).join('')}
@@ -4997,7 +5005,7 @@
 
           ${sections.preferred.length > 0 ? `
             <div class="space-y-2">
-              <h4 class="text-base font-semibold text-black dark:text-white">Preferred Skills</h4>
+              <h4 class="text-lg font-semibold text-black dark:text-white">Preferred Skills</h4>
               <ul class="list-disc pl-5 space-y-1.5 text-sm text-black dark:text-blue-100/90 leading-relaxed">
                 ${sections.preferred.map(item => `<li>${escHtml(item)}</li>`).join('')}
               </ul>
@@ -5007,7 +5015,7 @@
           <!-- Complete Formatted Job Description -->
           <div class="pt-3 border-t border-blue-100 dark:border-blue-900/60 space-y-3">
             <div class="flex items-center justify-between">
-              <h4 class="text-base font-semibold text-black dark:text-white">About the job</h4>
+              <h4 class="text-lg font-semibold text-black dark:text-white">About the job</h4>
               <span class="text-xs text-black dark:text-blue-300/75">Source: ${escHtml(jobSource)}</span>
             </div>
             ${isLoadingDetails ? `
@@ -5205,7 +5213,7 @@
           >
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0 flex-1">
-                <h3 class="text-[15px] sm:text-base font-semibold text-blue-700 dark:text-blue-300 leading-snug line-clamp-2 group-hover:underline">
+                <h3 class="text-base sm:text-lg font-semibold text-blue-700 dark:text-blue-300 leading-snug line-clamp-2 group-hover:underline">
                   ${escHtml(r.title)}
                 </h3>
                 <div class="flex items-center gap-1.5 text-sm text-black dark:text-white font-normal mt-0.5 truncate">
@@ -5215,7 +5223,7 @@
                 </div>
               </div>
               ${r.match_tier ? `
-                <span class="shrink-0 inline-flex items-center text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white dark:bg-black text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                <span class="shrink-0 inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-full bg-white dark:bg-black text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                   ${escHtml(r.match_tier)}
                 </span>
               ` : ''}
@@ -5244,13 +5252,13 @@
           for (let p = 1; p <= totalPages; p++) {
             const isCurr = p === currentJobsPage;
             pageButtons.push(`
-              <button type="button" onclick="goToJobsPage(${p})" class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold transition ${isCurr ? 'bg-blue-600 text-white' : 'bg-white dark:bg-[#060b16] text-black dark:text-blue-200 border border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-950'}">${p}</button>
+              <button type="button" onclick="goToJobsPage(${p})" class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold transition ${isCurr ? 'bg-blue-600 text-white' : 'bg-white dark:bg-[#060b16] text-black dark:text-blue-200 border border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-950'}">${p}</button>
             `);
           }
           pagBar.innerHTML = `
-            <button type="button" onclick="goToJobsPage(${currentJobsPage - 1})" ${currentJobsPage <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg font-semibold text-[11px] border border-blue-200 dark:border-blue-800 bg-white dark:bg-[#060b16] text-black dark:text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-blue-50 dark:hover:bg-blue-950 transition">← Prev</button>
+            <button type="button" onclick="goToJobsPage(${currentJobsPage - 1})" ${currentJobsPage <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg font-semibold text-xs border border-blue-200 dark:border-blue-800 bg-white dark:bg-[#060b16] text-black dark:text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-blue-50 dark:hover:bg-blue-950 transition">← Prev</button>
             <div class="flex flex-wrap items-center justify-center gap-1">${pageButtons.join('')}</div>
-            <button type="button" onclick="goToJobsPage(${currentJobsPage + 1})" ${currentJobsPage >= totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg font-semibold text-[11px] border border-blue-200 dark:border-blue-800 bg-white dark:bg-[#060b16] text-black dark:text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-blue-50 dark:hover:bg-blue-950 transition">Next →</button>
+            <button type="button" onclick="goToJobsPage(${currentJobsPage + 1})" ${currentJobsPage >= totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg font-semibold text-xs border border-blue-200 dark:border-blue-800 bg-white dark:bg-[#060b16] text-black dark:text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-blue-50 dark:hover:bg-blue-950 transition">Next →</button>
           `;
           pagBar.classList.remove('hidden');
         }
@@ -5301,7 +5309,7 @@
       try {
         if (!HAS_LOCAL_BACKEND) throw new Error('Static hosting mode');
         const logLine = document.createElement('div');
-        logLine.className = 'text-blue-400 font-mono text-[11px]';
+        logLine.className = 'text-blue-400 font-mono text-xs';
         logLine.innerText = customUrl 
           ? `[>] Navigating Multi-Step Playwright Engine to: ${customUrl}...`
           : `[>] Launching Playwright browser worker with saved session cookies...`;
@@ -5332,7 +5340,7 @@
       } catch (e) {
         console.log("Static hosting / backend offline:", e);
         const staticLine = document.createElement('div');
-        staticLine.className = 'text-blue-300 font-mono text-[11px]';
+        staticLine.className = 'text-blue-300 font-mono text-xs';
         staticLine.innerText = '[!] Static Hosting Mode: Local Playwright server (server.py) not detected. Opening/logging direct ATS link(s) with Universal AutoFill ready.';
         consoleLog.appendChild(staticLine);
 
@@ -5369,7 +5377,7 @@
       // Append logs for each role
       newlyApplied.forEach(item => {
         const logLine = document.createElement('div');
-        logLine.className = item.proof_url ? 'text-blue-400 font-mono text-[11px]' : 'text-blue-100 font-mono text-[11px]';
+        logLine.className = item.proof_url ? 'text-blue-400 font-mono text-xs' : 'text-blue-100 font-mono text-xs';
         logLine.innerText = `[✓] ${item.role} @ ${item.company} • ${item.status} • Attached: ${item.resume_attached}`;
         consoleLog.appendChild(logLine);
       });
@@ -5386,25 +5394,25 @@
                 <span class="text-black dark:text-blue-300/80">•</span>
                 <span class="font-normal text-black dark:text-blue-100">${escHtml(rec.role)}</span>
               </div>
-              <div class="text-[11px] text-black font-mono mt-0.5 dark:text-blue-200/80">
+              <div class="text-xs text-black font-mono mt-0.5 dark:text-blue-200/80">
                 Resume: <strong>${escHtml(rec.resume_attached)}</strong> • Method: ${escHtml(rec.method)}
               </div>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-700 self-start sm:self-auto">
+            <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-700 self-start sm:self-auto">
               ${escHtml(rec.status)}
             </span>
           </div>
 
           ${rec.proof_url ? `
             <div class="pt-2 border-t border-blue-200 dark:border-blue-900/70 flex items-center justify-between">
-              <span class="text-[11px] font-mono text-black dark:text-blue-200/80">Full-Page Proof Screenshot:</span>
+              <span class="text-xs font-mono text-black dark:text-blue-200/80">Full-Page Proof Screenshot:</span>
               <button data-proof="${escHtml(rec.proof_url)}" data-title="${escHtml((rec.company || '') + ' - ' + (rec.role || ''))}" onclick="openProofModal(this.dataset.proof, this.dataset.title)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition flex items-center gap-1.5">
                 <span>🔍</span>
                 <span>View Full Proof Screenshot</span>
               </button>
             </div>
           ` : `
-            <div class="pt-1 text-[11px] text-black font-mono dark:text-blue-200/80">
+            <div class="pt-1 text-xs text-black font-mono dark:text-blue-200/80">
               Use <strong>⚡ Universal RJ AutoFill</strong> when opening any job board to fill in 1 millisecond.
             </div>
           `}
@@ -5529,14 +5537,14 @@
               <span class="font-bold text-sm text-black dark:text-white">${escHtml(item.company)}</span>
               <span class="text-black dark:text-blue-300/80">•</span>
               <span class="font-semibold text-black dark:text-blue-100">${escHtml(item.role)}</span>
-              ${item.category ? `<span class="text-[10px] bg-blue-100 dark:bg-[#0b1326] text-black dark:text-blue-200/75 px-2 py-0.5 rounded font-mono">${escHtml(item.category)}</span>` : ''}
+              ${item.category ? `<span class="text-xs bg-blue-100 dark:bg-[#0b1326] text-black dark:text-blue-200/75 px-2 py-0.5 rounded font-mono">${escHtml(item.category)}</span>` : ''}
             </div>
-            <div class="text-[11px] text-black font-mono flex flex-wrap items-center gap-3 dark:text-blue-200/80">
+            <div class="text-xs text-black font-mono flex flex-wrap items-center gap-3 dark:text-blue-200/80">
               <span>Date: <strong>${escHtml(item.applied_at || '-')}</strong></span>
               ${item.direct_apply_url && item.direct_apply_url !== '#' ? `<a href="${escHtml(item.direct_apply_url)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline truncate max-w-xs">Job URL ↗</a>` : ''}
             </div>
             ${item.confirmation ? `
-              <div class="text-[11px] text-blue-700 dark:text-blue-300 font-mono">
+              <div class="text-xs text-blue-700 dark:text-blue-300 font-mono">
                 ${escHtml(item.confirmation)}
               </div>
             ` : ''}
@@ -5544,7 +5552,7 @@
 
           <div class="shrink-0 flex items-center gap-2">
             ${item.proof_url ? `
-              <button data-proof="${escHtml(item.proof_url)}" data-title="${escHtml((item.company || '') + ' - ' + (item.role || ''))}" onclick="openProofModal(this.dataset.proof, this.dataset.title)" class="px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700 font-mono text-[11px] hover:bg-blue-100 transition">
+              <button data-proof="${escHtml(item.proof_url)}" data-title="${escHtml((item.company || '') + ' - ' + (item.role || ''))}" onclick="openProofModal(this.dataset.proof, this.dataset.title)" class="px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700 font-mono text-xs hover:bg-blue-100 transition">
                 🔍 View Screenshot
               </button>
             ` : ''}
@@ -5674,7 +5682,7 @@
         const engineLabel = run.draft_engine === 'gemini'
           ? 'Drafted via Google Gemini'
           : (run.draft_engine === 'chatgpt' ? 'Drafted via ChatGPT' : 'Grounded in your verified Resume & Saved Answers');
-        qFields.innerHTML = `<div class="text-[11px] font-mono text-blue-600 dark:text-blue-400">${escHtml(engineLabel)} — answers you save here are reused automatically for matching questions on future applications:</div>` + run.pending_questions.map(q => {
+        qFields.innerHTML = `<div class="text-xs font-mono text-blue-600 dark:text-blue-400">${escHtml(engineLabel)} — answers you save here are reused automatically for matching questions on future applications:</div>` + run.pending_questions.map(q => {
           const normK = String(q.label || q.key || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
           const savedMap = (candidateProfile && candidateProfile.saved_question_answers) || {};
           const val = (run.custom_answers && run.custom_answers[q.key])
