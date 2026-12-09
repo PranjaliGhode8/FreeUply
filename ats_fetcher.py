@@ -72,12 +72,14 @@ DEFAULT_ATS_SOURCES = {
 }
 
 KNOWN_SKILLS = [
-    "python", "sql", "aws", "kubernetes", "docker", "linux", "rancher",
+    "javascript", "typescript", "react", "next.js", "vue.js", "angular", "html", "css",
+    "tailwind css", "redux", "graphql", "node.js", "java", "spring boot", "golang",
+    "python", "sql", "postgresql", "mongodb", "aws", "kubernetes", "docker", "linux", "rancher",
     "grafana", "opsgenie", "bash", "incident management", "rca", "sla",
     "langchain", "rag", "faiss", "openai", "generative ai", "llm", "vector",
     "figma", "ui/ux", "prototyping", "wireframing", "ci/cd", "jenkins",
     "git", "jira", "servicenow", "rest api", "pandas", "machine learning",
-    "terraform", "ansible", "prometheus", "datadog", "troubleshooting",
+    "terraform", "ansible", "prometheus", "datadog", "troubleshooting", "cypress", "playwright",
 ]
 
 
@@ -172,11 +174,13 @@ def _classify_role(title, jd_text):
         return "Support & Technical Operations", "support"
     if any(k in title_low for k in ["sre", "site reliability", "devops", "infrastructure", "platform engineer", "cloud engineer", "release engineer"]):
         return "DevOps & Infrastructure", "support"
+    if any(k in title_low for k in ["ui developer", "ui engineer", "frontend", "front-end", "react", "angular", "vue", "web developer", "design systems engineer"]):
+        return "Frontend & UI Engineering", "uiux"
     if any(k in title_low for k in ["qa", "sdet", "test automation", "quality engineer"]):
         return "QA & Reliability", "support"
     if any(k in title_low for k in ["data analyst", "analytics", "business analyst"]):
         return "Data & Analytics", "support"
-    if any(k in title_low for k in ["backend", "api", "integration engineer", "software engineer", "python"]):
+    if any(k in title_low for k in ["full stack", "full-stack", "fullstack", "backend", "api", "integration engineer", "software engineer", "software developer", "python", "java", "golang", "node"]):
         return "Software & API Engineering", "support"
     if re.search(r"\b(figma|wireframe|prototyping|user research)\b", blob):
         return "UI/UX & Product Design", "uiux"
@@ -718,8 +722,45 @@ def fetch_jsonld_job(url):
     return None
 
 
+def _connect_db():
+    conn = sqlite3.connect(DB_PATH, timeout=30.0)
+    try:
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA synchronous=NORMAL;")
+        conn.execute("PRAGMA busy_timeout=15000;")
+    except Exception:
+        pass
+    return conn
+
+
+_LAST_DISCOVERY_META = {"duration_ms": 0, "sources": {}}
+
+
+def get_source_telemetry():
+    """Return real-time job counts by source and latest fetch latency metrics."""
+    _ensure_cache_table()
+    conn = _connect_db()
+    cur = conn.cursor()
+    cur.execute("SELECT data FROM live_jobs")
+    rows = cur.fetchall()
+    conn.close()
+    by_source = {}
+    for (raw,) in rows:
+        try:
+            src = json.loads(raw).get("source") or "Direct ATS"
+            by_source[src] = by_source.get(src, 0) + 1
+        except Exception:
+            continue
+    return {
+        "total_indexed_jobs": sum(by_source.values()),
+        "jobs_by_source": by_source,
+        "last_refresh_duration_ms": _LAST_DISCOVERY_META.get("duration_ms", 0),
+        "source_run_stats": _LAST_DISCOVERY_META.get("sources", {}),
+    }
+
+
 def _ensure_cache_table():
-    conn = sqlite3.connect(DB_PATH)
+    conn = _connect_db()
     cur = conn.cursor()
     cur.execute(
         """
@@ -740,7 +781,7 @@ def fetch_all_live_jobs(force_refresh=False, ttl_seconds=900):
     now_ts = int(datetime.datetime.now(datetime.timezone.utc).timestamp())
 
     if not force_refresh:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _connect_db()
         cur = conn.cursor()
         cur.execute("SELECT data, fetched_at FROM live_jobs")
         rows = cur.fetchall()
@@ -749,31 +790,52 @@ def fetch_all_live_jobs(force_refresh=False, ttl_seconds=900):
             return [json.loads(r[0]) for r in rows]
 
     tasks = []
+    source_stats = {}
+    t_start = datetime.datetime.now(datetime.timezone.utc)
     with concurrent.futures.ThreadPoolExecutor(max_workers=20) as pool:
+        def _run_labeled(label, fn, *args):
+            s0 = datetime.datetime.now(datetime.timezone.utc)
+            try:
+                res = fn(*args)
+                ms = round((datetime.datetime.now(datetime.timezone.utc) - s0).total_seconds() * 1000)
+                return label, res, ms, None
+            except Exception as exc:
+                ms = round((datetime.datetime.now(datetime.timezone.utc) - s0).total_seconds() * 1000)
+                return label, [], ms, str(exc)[:100]
+
         for slug, name in DEFAULT_ATS_SOURCES["greenhouse"]:
-            tasks.append(pool.submit(fetch_greenhouse, slug, name))
+            tasks.append(pool.submit(_run_labeled, "Greenhouse", fetch_greenhouse, slug, name))
         for slug, name in DEFAULT_ATS_SOURCES["lever"]:
-            tasks.append(pool.submit(fetch_lever, slug, name))
+            tasks.append(pool.submit(_run_labeled, "Lever", fetch_lever, slug, name))
         for slug, name in DEFAULT_ATS_SOURCES["ashby"]:
-            tasks.append(pool.submit(fetch_ashby, slug, name))
+            tasks.append(pool.submit(_run_labeled, "Ashby", fetch_ashby, slug, name))
         for tenant, wd, site, name in DEFAULT_ATS_SOURCES["workday"]:
-            tasks.append(pool.submit(fetch_workday, tenant, wd, site, name))
+            tasks.append(pool.submit(_run_labeled, "Workday", fetch_workday, tenant, wd, site, name))
         for slug, name in DEFAULT_ATS_SOURCES.get("smartrecruiters", []):
-            tasks.append(pool.submit(fetch_smartrecruiters, slug, name))
+            tasks.append(pool.submit(_run_labeled, "SmartRecruiters", fetch_smartrecruiters, slug, name))
         for slug, name in DEFAULT_ATS_SOURCES.get("breezy", []):
-            tasks.append(pool.submit(fetch_breezy, slug, name))
-        # Open public job feeds (legal, unauthenticated, verified direct links)
-        tasks.append(pool.submit(fetch_remotive, 50))
-        tasks.append(pool.submit(fetch_arbeitnow, 80))
-        tasks.append(pool.submit(fetch_jobicy, 50))
-        tasks.append(pool.submit(fetch_himalayas, 50))
+            tasks.append(pool.submit(_run_labeled, "Breezy HR", fetch_breezy, slug, name))
+        tasks.append(pool.submit(_run_labeled, "Remotive", fetch_remotive, 50))
+        tasks.append(pool.submit(_run_labeled, "Arbeitnow", fetch_arbeitnow, 80))
+        tasks.append(pool.submit(_run_labeled, "Jobicy", fetch_jobicy, 50))
+        tasks.append(pool.submit(_run_labeled, "Himalayas", fetch_himalayas, 50))
 
         all_jobs = []
         for fut in concurrent.futures.as_completed(tasks):
             try:
-                all_jobs.extend(fut.result())
+                lbl, res, ms, err = fut.result()
+                all_jobs.extend(res)
+                st = source_stats.setdefault(lbl, {"jobs": 0, "boards_ok": 0, "boards_err": 0, "max_ms": 0})
+                st["jobs"] += len(res)
+                if err:
+                    st["boards_err"] += 1
+                else:
+                    st["boards_ok"] += 1
+                st["max_ms"] = max(st["max_ms"], ms)
             except Exception:
                 pass
+    _LAST_DISCOVERY_META["duration_ms"] = round((datetime.datetime.now(datetime.timezone.utc) - t_start).total_seconds() * 1000)
+    _LAST_DISCOVERY_META["sources"] = source_stats
 
     # Deduplicate by normalized (source, company, title, location) so each platform keeps its own card
     dedup = {}
@@ -790,7 +852,7 @@ def fetch_all_live_jobs(force_refresh=False, ttl_seconds=900):
     unique_jobs = list(dedup.values())
 
     if unique_jobs:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _connect_db()
         cur = conn.cursor()
         cur.execute("DELETE FROM live_jobs")
         for job in unique_jobs:
@@ -829,11 +891,12 @@ def compute_job_ats_score(resume_profile, job):
 
 
 def _collapse_duplicate_jobs(jobs):
-    """Collapse multi-location regional clones sharing (company, normalized title) into clean entries."""
+    """Collapse multi-location regional clones sharing (source, company, normalized title) while preserving cross-platform listings."""
     grouped = {}
     order = []
     for job in jobs:
         key = (
+            (job.get("source") or job.get("portal_type") or "").strip().lower(),
             (job.get("company") or "").strip().lower(),
             re.sub(r"\s+", " ", (job.get("title") or "").strip().lower()),
         )
@@ -865,7 +928,7 @@ def _collapse_duplicate_jobs(jobs):
     return out
 
 
-def match_live_jobs_to_resume(resume_text, extracted_skills, limit=48, verify_live=True, return_meta=False, profile=None, discovery=None):
+def match_live_jobs_to_resume(resume_text, extracted_skills, limit=48, verify_live=True, return_meta=False, profile=None, discovery=None, confirmed_profile=None, location_filter=None):
     """Discover transferable roles and match, explain, and live-verify real ATS jobs."""
     all_valid = [
         j for j in fetch_all_live_jobs()
@@ -877,7 +940,9 @@ def match_live_jobs_to_resume(resume_text, extracted_skills, limit=48, verify_li
     jobs = fresh_jobs if len(fresh_jobs) >= 20 else all_valid
 
     if discovery is None:
-        discovery = career_matcher.discover_related_roles(resume_text, profile=profile, use_ai=bool(profile))
+        discovery = career_matcher.discover_related_roles(
+            resume_text, profile=profile, use_ai=bool(profile), confirmed_profile=confirmed_profile
+        )
 
     scored = career_matcher.score_and_explain_jobs(
         resume_text,
@@ -885,17 +950,20 @@ def match_live_jobs_to_resume(resume_text, extracted_skills, limit=48, verify_li
         profile=profile,
         discovery=discovery,
         limit=max(limit * 4, 80),
+        confirmed_profile=confirmed_profile,
+        location_filter=location_filter,
     )
-    ranked_candidates = _collapse_duplicate_jobs(scored["jobs"])[:max(limit * 2, 40)]
+    ranked_candidates = _collapse_duplicate_jobs(scored["jobs"])[:max(limit * 2, 32)]
 
     if not verify_live:
         out = ranked_candidates[:limit]
         if return_meta:
-            return out, {"filtered_out_count": 0, "reasons": [], "discovery": discovery}
+            return out, {"filtered_out_count": 0, "reasons": [], "discovery": discovery, "applied_location_filter": scored.get("applied_location_filter", "all")}
         return out
 
-    ver = job_verifier.verify_jobs_batch(ranked_candidates, max_needed=limit, max_workers=10, use_cache=True)
+    ver = job_verifier.verify_jobs_batch(ranked_candidates, max_needed=min(limit, 30), max_workers=16, use_cache=True)
     ver["discovery"] = discovery
+    ver["applied_location_filter"] = scored.get("applied_location_filter", "all")
     if return_meta:
         return ver["verified_jobs"], ver
     return ver["verified_jobs"]
@@ -932,6 +1000,14 @@ def search_verified_live_jobs(query, location="", limit=18):
         is_bad, _ = job_verifier.is_search_or_listing_url(url)
         if is_bad:
             continue
+
+        if loc_low and loc_low not in ("all", "global"):
+            inferred_country = "India" if (loc_low in ("india", "pune", "bengaluru", "mumbai", "nagpur", "hyderabad", "chennai", "delhi ncr", "remote") or loc_low.endswith("_smart")) else ""
+            geo_ok, geo_prio = ats_engine.is_job_geo_eligible(job, loc_low, applicant_country=inferred_country)
+            if not geo_ok:
+                continue
+        else:
+            geo_prio = 1
 
         title_low = (job.get("title") or "").lower()
         company_low = (job.get("company") or "").lower()

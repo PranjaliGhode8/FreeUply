@@ -40,8 +40,14 @@ os.makedirs(PROFILE_DIR, exist_ok=True)
 # SQLITE DATABASE MANAGEMENT & MIGRATION
 # ==========================================
 def get_db():
-    conn = sqlite3.connect(DB_FILE)
+    conn = sqlite3.connect(DB_FILE, timeout=30.0)
     conn.row_factory = sqlite3.Row
+    try:
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA synchronous=NORMAL;")
+        conn.execute("PRAGMA busy_timeout=15000;")
+    except Exception:
+        pass
     return conn
 
 def init_db():
@@ -72,6 +78,18 @@ def init_db():
         candidate_phone TEXT,
         expected_ctc TEXT,
         notice_period TEXT
+    )
+    ''')
+    cur.execute('''
+    CREATE TABLE IF NOT EXISTS job_feedback (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        job_id TEXT NOT NULL,
+        company TEXT,
+        title TEXT,
+        source TEXT,
+        verdict TEXT NOT NULL,
+        reason TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
     ''')
     conn.commit()
@@ -523,7 +541,7 @@ def extract_text_from_uploaded_file(file_bytes, filename=""):
             pass
     return extract_text_from_pdf(file_bytes)
 
-def analyze_resume_text(text, profile=None):
+def analyze_resume_text(text, profile=None, confirmed_profile=None, location_filter=None):
     lines = [l.strip() for l in (text or "").split("\n") if l.strip()]
     name = "Candidate"
     if lines:
@@ -531,14 +549,17 @@ def analyze_resume_text(text, profile=None):
         if len(first_line) < 40 and not any(w in first_line.lower() for w in ["resume", "curriculum", "page", "email"]):
             name = first_line
 
-    discovery = career_matcher.discover_related_roles(text, profile=profile, use_ai=True)
+    discovery = career_matcher.discover_related_roles(
+        text, profile=profile, use_ai=True, confirmed_profile=confirmed_profile
+    )
     cap = discovery["capabilities"]
-    extracted_skills = list(dict.fromkeys([s.lower() for s in cap.get("skills", []) + cap.get("tools", [])]))
+    extracted_skills = list(dict.fromkeys([s.lower() for s in cap.get("core_skills", []) + cap.get("secondary_skills", [])]))
 
     matched_roles = []
     curated_candidates = []
     filtered_out = 0
     filter_reasons = []
+    applied_loc_filter = location_filter
 
     for idx, role in enumerate(ROLE_DATABASE):
         url = (role.get("direct_apply_url") or "").strip()
@@ -568,7 +589,11 @@ def analyze_resume_text(text, profile=None):
         })
 
     if curated_candidates:
-        cur_scored = career_matcher.score_and_explain_jobs(text, curated_candidates, profile=profile, discovery=discovery, limit=len(curated_candidates))
+        cur_scored = career_matcher.score_and_explain_jobs(
+            text, curated_candidates, profile=profile, discovery=discovery,
+            limit=len(curated_candidates), confirmed_profile=confirmed_profile, location_filter=location_filter
+        )
+        applied_loc_filter = cur_scored.get("applied_location_filter") or applied_loc_filter
         if cur_scored["jobs"]:
             cver = job_verifier.verify_jobs_batch(cur_scored["jobs"], max_needed=len(cur_scored["jobs"]), max_workers=4)
             matched_roles.extend(cver["verified_jobs"])
@@ -578,8 +603,10 @@ def analyze_resume_text(text, profile=None):
     # Merge verified live exact ATS jobs across all discovered transferable roles
     try:
         live_matches, lver = ats_fetcher.match_live_jobs_to_resume(
-            text, extracted_skills, limit=24, verify_live=True, return_meta=True, profile=profile, discovery=discovery
+            text, extracted_skills, limit=30, verify_live=True, return_meta=True,
+            profile=profile, discovery=discovery, confirmed_profile=confirmed_profile, location_filter=location_filter
         )
+        applied_loc_filter = lver.get("applied_location_filter") or applied_loc_filter
         filtered_out += lver.get("filtered_out_count", 0)
         filter_reasons.extend(lver.get("reasons", []))
         seen = {(r["company"].lower(), r["title"].lower()) for r in matched_roles}
@@ -592,17 +619,33 @@ def analyze_resume_text(text, profile=None):
         pass
 
     tier_order = {"High Match": 0, "Transferable Match": 1, "Career Transition": 2, "Low Match": 3}
-    matched_roles.sort(key=lambda x: (tier_order.get(x.get("match_tier", "Low Match"), 3), -x.get("match_score", 0), x.get("hours_ago", 999)))
+    matched_roles.sort(key=lambda x: (
+        1 if x.get("insufficient_jd") else 0,
+        0 if x.get("pinned_role_match") else 1,
+        x.get("geo_priority", 2),
+        tier_order.get(x.get("match_tier", "Low Match"), 3),
+        -(x.get("match_score") or 0),
+        x.get("hours_ago", 999),
+    ))
 
     return {
         "candidate_name": name,
         "extracted_skills": extracted_skills,
+        "applied_location_filter": applied_loc_filter or "all",
         "resume_profile": {
+            "primary_title": cap.get("primary_title", ""),
+            "previous_titles": cap.get("previous_titles", []),
+            "primary_domain": cap.get("primary_domain", "general"),
+            "seniority_level": cap.get("seniority_level", "Mid-Level"),
+            "core_skills": cap.get("core_skills", []),
+            "secondary_skills": cap.get("secondary_skills", []),
+            "pinned_skills": cap.get("pinned_skills", []),
             "years_exp": cap.get("years_exp"),
             "qualifications": cap.get("qualifications", []),
             "education_details": cap.get("education_details", []),
             "responsibilities": cap.get("responsibilities", []),
             "projects": cap.get("projects", []),
+            "location": cap.get("location", {}),
         },
         "transferable_profile": {
             "engine": discovery["engine"],
@@ -636,6 +679,7 @@ _PUBLIC_CORS_PATHS = {
     "/api/job-details",
     "/api/jobs/verify",
     "/api/career/analyze",
+    "/api/match-profile",
     "/api/agent/draft-answers",
 }
 _SAFE_STATIC_FILES = {"/", "/index.html", "/about.html", "/CNAME"}
@@ -657,6 +701,14 @@ class RequestHandler(SimpleHTTPRequestHandler):
         if origin in allowed or origin.startswith("chrome-extension://"):
             return True
         return False
+
+    def _send_json_response(self, data, status_code=200):
+        body = json.dumps(data).encode('utf-8')
+        self.send_response(status_code)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.end_headers()
+        self.wfile.write(body)
 
     def send_header(self, keyword, value):
         # Never expose wildcard '*' CORS to arbitrary websites; reflect allowlisted origin cleanly
@@ -803,6 +855,36 @@ class RequestHandler(SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(json.dumps({"job": job}).encode('utf-8'))
             return
+        elif parsed.path == '/api/metrics':
+            disc_stats = ats_fetcher.get_source_telemetry()
+            runs = application_agent.load_agent_runs(200)
+            attempted = len(runs)
+            verified_submitted = sum(1 for r in runs if r.get("status") == application_agent.STATES["APPLIED"])
+            awaiting_approval = sum(1 for r in runs if r.get("status") == application_agent.STATES["AWAITING_APPROVAL"])
+            manual_req = sum(1 for r in runs if r.get("status") == application_agent.STATES["MANUAL"])
+            failed = sum(1 for r in runs if r.get("status") == application_agent.STATES["FAILED"])
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("SELECT verdict, COUNT(*) FROM job_feedback GROUP BY verdict")
+            fb_counts = {row[0]: row[1] for row in cur.fetchall()}
+            conn.close()
+            self._send_json_response({
+                "ok": True,
+                "discovery": disc_stats,
+                "matching_feedback": {
+                    "relevant": fb_counts.get("relevant", 0),
+                    "not_relevant": fb_counts.get("not_relevant", 0),
+                },
+                "applications": {
+                    "attempted": attempted,
+                    "verified_submitted": verified_submitted,
+                    "awaiting_approval": awaiting_approval,
+                    "manual_required": manual_req,
+                    "failed": failed,
+                    "verified_success_rate": round(verified_submitted / attempted, 3) if attempted > 0 else 0.0,
+                },
+            }, status_code=200)
+            return
         elif parsed.path == '/api/job-details':
             query_params = urllib.parse.parse_qs(parsed.query)
             target_url = query_params.get("url", [""])[0].strip()
@@ -935,6 +1017,7 @@ class RequestHandler(SimpleHTTPRequestHandler):
                     rtext,
                     profile=profile,
                     use_ai=bool(payload.get("use_ai", True)),
+                    confirmed_profile=payload.get("confirmed_profile"),
                 )
                 self.send_response(200)
                 self.send_header('Content-Type', 'application/json')
@@ -944,6 +1027,82 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 return
             except Exception as e:
                 self.send_error(400, str(e))
+                return
+
+        elif self.path == '/api/match-profile':
+            try:
+                payload = json.loads(post_data.decode('utf-8')) if post_data else {}
+                profile = db_load_profile()
+                rtext = (payload.get("resume_text") or profile.get("resume_text") or "").strip()
+                confirmed = payload.get("confirmed_profile") or {}
+                loc_filter = payload.get("location_filter")
+                if isinstance(confirmed, dict):
+                    if confirmed.get("primary_title"):
+                        profile["current_title"] = str(confirmed["primary_title"]).strip()
+                    if confirmed.get("years_exp") not in (None, ""):
+                        profile["experience"] = f"{confirmed['years_exp']} years"
+                    loc_obj = confirmed.get("location") or {}
+                    if isinstance(loc_obj, dict):
+                        if loc_obj.get("city"):
+                            profile["location"] = loc_obj["city"]
+                        if loc_obj.get("state"):
+                            profile["state"] = loc_obj["state"]
+                        if loc_obj.get("country"):
+                            profile["country"] = loc_obj["country"]
+                    profile["confirmed_applicant_profile"] = confirmed
+                    db_save_profile(profile)
+                result = analyze_resume_text(
+                    rtext,
+                    profile=profile,
+                    confirmed_profile=confirmed,
+                    location_filter=loc_filter,
+                )
+                self._send_json_response({"ok": True, **result}, status_code=200)
+                return
+            except Exception as e:
+                self.send_error(400, str(e))
+                return
+
+        elif self.path == '/api/feedback':
+            try:
+                payload = json.loads(post_data.decode('utf-8')) if post_data else {}
+                verdict = (payload.get("verdict") or "").strip()
+                if verdict not in ("relevant", "not_relevant"):
+                    self.send_error(400, "Invalid feedback verdict")
+                    return
+                conn = get_db()
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO job_feedback (job_id, company, title, source, verdict, reason) VALUES (?, ?, ?, ?, ?, ?)",
+                    (
+                        str(payload.get("job_id") or "")[:120],
+                        str(payload.get("company") or "")[:120],
+                        str(payload.get("title") or "")[:160],
+                        str(payload.get("source") or "")[:60],
+                        verdict,
+                        str(payload.get("reason") or "")[:300],
+                    ),
+                )
+                conn.commit()
+                conn.close()
+                self._send_json_response({"ok": True, "verdict": verdict}, status_code=200)
+                return
+            except Exception as e:
+                self.send_error(400, str(e))
+                return
+
+        elif self.path == '/api/profile/clear':
+            try:
+                conn = get_db()
+                cur = conn.cursor()
+                cur.execute("DELETE FROM profile WHERE id = 'default'")
+                cur.execute("DELETE FROM job_feedback")
+                conn.commit()
+                conn.close()
+                self._send_json_response({"ok": True, "cleared": True}, status_code=200)
+                return
+            except Exception as e:
+                self.send_error(500, str(e))
                 return
 
         elif self.path == '/api/jobs/verify':

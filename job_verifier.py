@@ -90,9 +90,20 @@ _ashby_lock = threading.Lock()
 _db_lock = threading.Lock()
 
 
+def _connect_db():
+    conn = sqlite3.connect(DB_PATH, timeout=30.0)
+    try:
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA synchronous=NORMAL;")
+        conn.execute("PRAGMA busy_timeout=15000;")
+    except Exception:
+        pass
+    return conn
+
+
 def ensure_verification_tables():
     with _db_lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _connect_db()
         cur = conn.cursor()
         cur.execute(
             """
@@ -203,7 +214,7 @@ def _row_to_cache_dict(row, now_ts):
 def _cache_get(url):
     now_ts = int(time.time())
     with _db_lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _connect_db()
         conn.row_factory = sqlite3.Row
         cur = conn.cursor()
         cur.execute("SELECT * FROM job_verification_cache WHERE url = ?", (url,))
@@ -220,7 +231,7 @@ def _cache_get_many(urls):
     now_ts = int(time.time())
     out = {}
     with _db_lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _connect_db()
         conn.row_factory = sqlite3.Row
         cur = conn.cursor()
         for i in range(0, len(clean), 200):
@@ -238,7 +249,7 @@ def _cache_get_many(urls):
 def _cache_set(result):
     now_ts = int(time.time())
     with _db_lock:
-        conn = sqlite3.connect(DB_PATH)
+        conn = _connect_db()
         cur = conn.cursor()
         cur.execute(
             """

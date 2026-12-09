@@ -66,11 +66,31 @@ CAPABILITY_CLUSTERS = {
             "docker", "kubernetes", "git", "python", "bash",
         },
     },
+    "frontend_and_ui_engineering": {
+        "label": "Frontend, Web UI & Component Engineering",
+        "signals": {
+            "html", "css", "sass", "scss", "tailwind css", "bootstrap",
+            "javascript", "typescript", "react", "next.js", "vue.js", "angular",
+            "svelte", "redux", "zustand", "responsive design", "web accessibility",
+            "wcag", "webpack", "vite", "storybook", "ui development",
+            "frontend development", "frontend_ui_development",
+        },
+    },
+    "fullstack_web_engineering": {
+        "label": "Full-Stack Web & Application Engineering",
+        "signals": {
+            "javascript", "typescript", "react", "next.js", "node.js",
+            "express.js", "nestjs", "graphql", "rest api", "postgresql",
+            "mongodb", "frontend_ui_development", "backend_api_development",
+        },
+    },
     "software_and_backend_engineering": {
         "label": "Software & API Engineering",
         "signals": {
-            "python", "java", "javascript", "typescript", "rest api", "microservices",
-            "sql", "postgresql", "mongodb", "redis", "git", "docker", "backend",
+            "python", "java", "golang", "rust", "c#", "node.js", "spring boot",
+            "django", "fastapi", "flask", "express.js", "nestjs", "rest api",
+            "microservices", "sql", "postgresql", "mongodb", "redis", "kafka",
+            "backend_api_development",
         },
     },
     "ai_ml_and_llm_systems": {
@@ -123,7 +143,71 @@ CAPABILITY_CLUSTERS = {
 # Used for capability-to-role synthesis AND combined dynamically when a resume spans multiple paths.
 ROLE_ARCHETYPES = [
     {
+        "title": "UI Developer",
+        "domain": "frontend_ui",
+        "search_terms": ["ui developer", "user interface developer", "web ui developer", "frontend ui"],
+        "clusters": ["frontend_and_ui_engineering", "product_and_ux_design"],
+        "core_skills": ["html", "css", "javascript", "responsive design", "ui development", "tailwind css"],
+        "min_years": 0.0,
+        "typical_seniority": "junior",
+    },
+    {
+        "title": "Frontend Developer",
+        "domain": "frontend_ui",
+        "search_terms": ["frontend developer", "front-end developer", "frontend engineer", "front-end engineer"],
+        "clusters": ["frontend_and_ui_engineering"],
+        "core_skills": ["javascript", "typescript", "react", "html", "css", "responsive design"],
+        "min_years": 0.5,
+        "typical_seniority": "mid",
+    },
+    {
+        "title": "React / Next.js Developer",
+        "domain": "frontend_ui",
+        "search_terms": ["react developer", "reactjs developer", "react engineer", "next.js developer", "frontend react"],
+        "clusters": ["frontend_and_ui_engineering", "fullstack_web_engineering"],
+        "core_skills": ["react", "javascript", "typescript", "next.js", "redux", "css"],
+        "min_years": 0.5,
+        "typical_seniority": "mid",
+    },
+    {
+        "title": "UI Engineer",
+        "domain": "frontend_ui",
+        "search_terms": ["ui engineer", "design systems engineer", "ux engineer", "frontend platform"],
+        "clusters": ["frontend_and_ui_engineering", "product_and_ux_design"],
+        "core_skills": ["javascript", "typescript", "css", "react", "design systems", "web accessibility"],
+        "min_years": 1.0,
+        "typical_seniority": "mid",
+    },
+    {
+        "title": "Angular / Vue Frontend Engineer",
+        "domain": "frontend_ui",
+        "search_terms": ["angular developer", "vue developer", "frontend software engineer", "web developer"],
+        "clusters": ["frontend_and_ui_engineering"],
+        "core_skills": ["javascript", "typescript", "angular", "vue.js", "html", "css"],
+        "min_years": 0.5,
+        "typical_seniority": "mid",
+    },
+    {
+        "title": "Full-Stack Software Engineer",
+        "domain": "fullstack",
+        "search_terms": ["full stack developer", "full-stack engineer", "fullstack engineer", "software engineer"],
+        "clusters": ["fullstack_web_engineering", "frontend_and_ui_engineering", "software_and_backend_engineering"],
+        "core_skills": ["javascript", "typescript", "react", "node.js", "rest api", "sql"],
+        "min_years": 1.0,
+        "typical_seniority": "mid",
+    },
+    {
+        "title": "Java / Spring Backend Developer",
+        "domain": "backend_software",
+        "search_terms": ["java developer", "spring boot", "backend developer", "software development engineer"],
+        "clusters": ["software_and_backend_engineering"],
+        "core_skills": ["java", "spring boot", "rest api", "sql", "microservices"],
+        "min_years": 1.0,
+        "typical_seniority": "mid",
+    },
+    {
         "title": "Product Support Engineer",
+        "domain": "support_ops",
         "search_terms": ["product support engineer", "product support", "customer support engineer"],
         "clusters": ["technical_and_api_troubleshooting", "customer_facing_enablement", "incident_and_production_ops"],
         "core_skills": ["troubleshooting", "rest api", "sql", "root cause analysis", "jira"],
@@ -436,7 +520,7 @@ def extract_candidate_capabilities(resume_text, profile=None):
         "clusters": clusters,
         "candidate_signals": sorted(candidate_signal_pool),
         "evidence_bullets": evidence_bullets,
-        "previous_titles": _extract_previous_titles(text),
+        "previous_titles": base.get("previous_titles") or _extract_previous_titles(text),
     }
 
 
@@ -565,16 +649,136 @@ def _llm_discover_roles(cap_profile, resume_text, profile=None):
     return None, "local_capability_engine"
 
 
-def discover_related_roles(resume_text, profile=None, use_ai=True):
+def _infer_archetype_domain(arch):
+    if arch.get("domain"):
+        return arch["domain"]
+    t = (arch.get("title") or "").lower()
+    if any(k in t for k in ("ui developer", "frontend", "react", "angular", "vue", "ui engineer")):
+        return "frontend_ui"
+    if "full-stack" in t or "fullstack" in t:
+        return "fullstack"
+    if any(k in t for k in ("support", "customer success", "implementation", "technical operations")):
+        return "support_ops"
+    if any(k in t for k in ("devops", "site reliability", "sre", "infrastructure", "cloud")):
+        return "devops_cloud"
+    if any(k in t for k in ("generative ai", "ai ", "llm", "ml")):
+        return "ai_ml"
+    if any(k in t for k in ("backend", "java", "python developer", "api integration")):
+        return "backend_software"
+    if any(k in t for k in ("qa ", "sdet")):
+        return "qa_testing"
+    if "data analyst" in t:
+        return "data_analytics"
+    if any(k in t for k in ("designer", "ux researcher")):
+        return "ui_ux_design"
+    return "general"
+
+
+def apply_confirmed_profile_overrides(cap, confirmed_profile):
+    """Merge user-edited and pinned profile overrides into extracted resume capabilities."""
+    if not confirmed_profile or not isinstance(confirmed_profile, dict):
+        return cap
+    updated = dict(cap)
+    if confirmed_profile.get("primary_title") is not None:
+        pt = str(confirmed_profile.get("primary_title") or "").strip()
+        if pt:
+            updated["primary_title"] = pt
+    if isinstance(confirmed_profile.get("previous_titles"), list):
+        updated["previous_titles"] = [str(x).strip() for x in confirmed_profile["previous_titles"] if str(x).strip()]
+    if confirmed_profile.get("years_exp") not in (None, ""):
+        try:
+            updated["years_exp"] = float(confirmed_profile["years_exp"])
+        except Exception:
+            pass
+    if confirmed_profile.get("seniority_level"):
+        updated["seniority_level"] = str(confirmed_profile["seniority_level"]).strip()
+
+    def _clean_lower_list(key):
+        val = confirmed_profile.get(key)
+        if not isinstance(val, list):
+            return None
+        return list(dict.fromkeys(str(x).strip().lower() for x in val if str(x).strip()))
+
+    core_ov = _clean_lower_list("core_skills")
+    sec_ov = _clean_lower_list("secondary_skills")
+    pin_skills = _clean_lower_list("pinned_skills")
+    trans_ov = _clean_lower_list("transferable_skills")
+
+    if core_ov is not None:
+        updated["core_skills"] = core_ov
+    if sec_ov is not None:
+        updated["secondary_skills"] = sec_ov
+    if pin_skills is not None:
+        updated["pinned_skills"] = pin_skills
+    if trans_ov is not None:
+        updated["transferable_skills_custom"] = trans_ov
+
+    if core_ov is not None or sec_ov is not None or pin_skills is not None:
+        combined = list(dict.fromkeys(
+            (updated.get("pinned_skills") or [])
+            + (updated.get("core_skills") or [])
+            + (updated.get("secondary_skills") or [])
+            + (trans_ov or [])
+        ))
+        updated["skills"] = [s for s in combined if s not in ats_engine.CANONICAL_TOOLS]
+        updated["tools"] = [t for t in combined if t in ats_engine.CANONICAL_TOOLS]
+        updated["professional_skills"] = list(dict.fromkeys((updated.get("pinned_skills") or []) + (updated.get("core_skills") or [])))
+        updated["candidate_signals"] = sorted(set(combined) | set(updated.get("responsibilities") or []))
+
+    updated["primary_domain"] = ats_engine.infer_primary_domain(
+        updated.get("primary_title", ""),
+        updated.get("previous_titles", []),
+        updated.get("skills", []),
+        updated.get("tools", []),
+        updated.get("responsibilities", []),
+    )
+
+    if isinstance(confirmed_profile.get("location"), dict):
+        loc = dict(updated.get("location") or {})
+        loc.update({k: v for k, v in confirmed_profile["location"].items() if v is not None})
+        updated["location"] = loc
+    elif isinstance(confirmed_profile.get("preferred_locations"), list):
+        loc = dict(updated.get("location") or {})
+        prefs = [str(x).strip() for x in confirmed_profile["preferred_locations"] if str(x).strip()]
+        loc["preferred_locations"] = prefs
+        updated["location"] = loc
+
+    if isinstance(confirmed_profile.get("target_roles"), list):
+        updated["confirmed_target_roles"] = [str(x).strip() for x in confirmed_profile["target_roles"] if str(x).strip()]
+    if isinstance(confirmed_profile.get("pinned_roles"), list):
+        updated["pinned_roles"] = [str(x).strip() for x in confirmed_profile["pinned_roles"] if str(x).strip()]
+    if confirmed_profile.get("career_transition"):
+        updated["career_transition"] = str(confirmed_profile["career_transition"]).strip()
+    if confirmed_profile.get("work_mode_pref"):
+        updated["work_mode_pref"] = str(confirmed_profile["work_mode_pref"]).strip()
+    if confirmed_profile.get("employment_type_pref"):
+        updated["employment_type_pref"] = str(confirmed_profile["employment_type_pref"]).strip()
+
+    return updated
+
+
+def discover_related_roles(resume_text, profile=None, use_ai=True, confirmed_profile=None):
     """
     Identify transferable skills & realistic related career roles dynamically.
-    Combines LLM career-path discovery (when key configured) with deterministic
-    capability-cluster evaluation + strict proficiency calibration.
+    Weights Primary Job Title & Core Technical Stack well above secondary supporting tools.
     """
     cap = extract_candidate_capabilities(resume_text, profile=profile)
+    cap = apply_confirmed_profile_overrides(cap, confirmed_profile)
+
     cand_pool = set(cap["skills"]) | set(cap["tools"])
-    prof_set = set(cap["professional_skills"])
-    found_set = set(cap["foundational_skills"])
+    core_set = set(cap.get("core_skills") or [])
+    pinned_skill_set = set(cap.get("pinned_skills") or [])
+    sec_set = set(cap.get("secondary_skills") or [])
+    prof_set = set(cap["professional_skills"]) | core_set | pinned_skill_set
+    found_set = set(cap["foundational_skills"]) - pinned_skill_set
+    primary_domain = cap.get("primary_domain") or "general"
+    primary_title_low = (cap.get("primary_title") or "").lower()
+    prev_titles_low = [t.lower() for t in (cap.get("previous_titles") or [])]
+    pinned_roles_low = {t.lower() for t in (cap.get("pinned_roles") or [])}
+    confirmed_targets = cap.get("confirmed_target_roles")
+    confirmed_targets_low = {t.lower() for t in confirmed_targets} if isinstance(confirmed_targets, list) and confirmed_targets else None
+    transition_low = (cap.get("career_transition") or "").lower()
+
     yrs = cap.get("years_exp")
     yrs_val = 0.0 if yrs is None else float(yrs)
 
@@ -583,39 +787,87 @@ def discover_related_roles(resume_text, profile=None, use_ai=True):
     if use_ai:
         ai_roles, engine = _llm_discover_roles(cap, resume_text, profile=profile)
 
+    support_domain_signals = {"production support", "application support", "technical support", "cloud support", "incident management", "sla management", "root cause analysis", "servicenow", "zendesk", "opsgenie", "pagerduty", "log analysis"}
+    devops_domain_signals = {"devops", "sre", "kubernetes", "docker", "terraform", "ansible", "jenkins", "github actions", "gitlab ci", "aws", "azure", "gcp", "prometheus", "grafana", "rancher"}
+    frontend_domain_signals = {"html", "css", "sass", "scss", "tailwind css", "bootstrap", "react", "next.js", "vue.js", "angular", "svelte", "redux", "zustand", "webpack", "vite", "storybook", "responsive design", "web accessibility", "ui development", "frontend development"}
+    backend_domain_signals = {"java", "spring boot", "golang", "rust", "c#", ".net", "django", "fastapi", "flask", "express.js", "nestjs", "microservices", "kafka", "redis", "mongodb"}
+    ai_domain_signals = {"generative ai", "rag", "langchain", "llamaindex", "faiss", "vector search", "prompt engineering", "machine learning", "openai", "scikit-learn"}
+    design_domain_signals = {"ui/ux design", "wireframing", "prototyping", "user research", "usability testing", "design systems", "visual design", "figma", "sketch", "adobe xd"}
+
+    active_domains = {primary_domain} if primary_domain != "general" else set()
+    if len(cand_pool & frontend_domain_signals) >= 2:
+        active_domains.add("frontend_ui")
+    if len(cand_pool & backend_domain_signals) >= 2:
+        active_domains.add("backend_software")
+    if len(cand_pool & support_domain_signals) >= 2:
+        active_domains.add("support_ops")
+    if len(cand_pool & devops_domain_signals) >= 2:
+        active_domains.add("devops_cloud")
+    if len(cand_pool & ai_domain_signals) >= 2:
+        active_domains.add("ai_ml")
+    if len(cand_pool & design_domain_signals) >= 2:
+        active_domains.add("ui_ux_design")
+
     synthesized = []
     for arch in ROLE_ARCHETYPES:
-        # Must hit at least one capability cluster OR 2 core skills
+        arch_title_low = arch["title"].lower()
+        arch_domain = _infer_archetype_domain(arch)
+        is_user_pinned_role = arch_title_low in pinned_roles_low or any(p in arch_title_low or arch_title_low in p for p in pinned_roles_low)
+        is_user_target_role = (confirmed_targets_low is not None and (arch_title_low in confirmed_targets_low or any(t in arch_title_low or arch_title_low in t for t in confirmed_targets_low)))
+        is_transition_interest = bool(transition_low and any(tok in arch_title_low for tok in re.findall(r"[a-z]{3,}", transition_low)))
+
+        # If applicant explicitly confirmed a target-role list and removed unrelated roles, respect their selection
+        if confirmed_targets_low is not None and not is_user_target_role and not is_user_pinned_role and not is_transition_interest:
+            if arch_domain not in active_domains and arch_domain != primary_domain:
+                continue
+
         cluster_hits = [cap["clusters"][c]["strength"] for c in arch["clusters"] if c in cap["clusters"]]
         cluster_avg = (sum(cluster_hits) / len(arch["clusters"])) if cluster_hits else 0
 
         matched_exact = []
         matched_transferable = []
         matched_foundational = []
+        domain_specific_matches = []
         missing_skills = []
 
         skill_pts = 0.0
+        total_skill_weight = 0.0
+        same_domain = (
+            (primary_domain == "general" and not active_domains)
+            or (arch_domain in active_domains)
+            or (primary_domain == "frontend_ui" and arch_domain in ("fullstack", "ui_ux_design"))
+            or (primary_domain == "fullstack" and arch_domain in ("frontend_ui", "backend_software"))
+        )
+
         for rs in arch["core_skills"]:
+            is_universal = rs in ats_engine.UNIVERSAL_SUPPORTING_ITEMS
+            w_item = 1.25 if rs in pinned_skill_set else (0.35 if (is_universal and not same_domain and rs in sec_set) else 1.0)
+            total_skill_weight += w_item
             ratio, lbl = ats_engine._best_match_ratio(rs, cand_pool)
             if ratio > 0:
-                if rs in prof_set or ratio == 1.0 and rs not in found_set:
-                    skill_pts += ratio
+                if not is_universal:
+                    domain_specific_matches.append(rs)
+                if rs in prof_set or (ratio == 1.0 and rs not in found_set):
+                    skill_pts += ratio * w_item
                     matched_exact.append(rs)
                 elif rs in found_set:
-                    # Foundational / coursework-only knowledge receives capped credit for mid/senior roles
                     cap_ratio = ratio if arch["typical_seniority"] == "junior" else round(ratio * 0.65, 2)
-                    skill_pts += cap_ratio
+                    skill_pts += cap_ratio * w_item
                     matched_foundational.append(f"{rs} (foundational)")
                 else:
-                    skill_pts += ratio
+                    skill_pts += ratio * w_item
                     matched_transferable.append(lbl or rs)
             else:
                 missing_skills.append(rs)
 
-        if not matched_exact and not matched_transferable and not matched_foundational and cluster_avg < 25:
+        # Anti-hijacking guard: never recommend an unrelated domain role based solely on secondary tools (SQL, Jira, REST API, Git)
+        if not same_domain and not domain_specific_matches and not is_user_pinned_role and not is_user_target_role and not is_transition_interest:
             continue
 
-        req_skill_pct = (skill_pts / max(1, len(arch["core_skills"]))) * 100
+        if not matched_exact and not matched_transferable and not matched_foundational and cluster_avg < 25 and not is_user_pinned_role:
+            continue
+
+        req_skill_pct = (skill_pts / max(0.5, total_skill_weight)) * 100
 
         # Experience calibration
         req_min = arch["min_years"]
@@ -623,7 +875,6 @@ def discover_related_roles(resume_text, profile=None, use_ai=True):
         if yrs is None:
             exp_score = 40
         elif yrs_val >= req_min:
-            # Even with years, if all matched skills are foundational only on a mid role -> transition gap
             if arch["typical_seniority"] != "junior" and not matched_exact and matched_foundational:
                 exp_score = 52
                 seniority_gap = True
@@ -637,27 +888,49 @@ def discover_related_roles(resume_text, profile=None, use_ai=True):
             exp_score = 88
 
         qual_bonus = 82 if cap.get("qualifications") else 45
-        raw_score = (req_skill_pct * 0.45) + (cluster_avg * 0.25) + (exp_score * 0.22) + (qual_bonus * 0.08)
+        raw_score = (req_skill_pct * 0.48) + (cluster_avg * 0.22) + (exp_score * 0.22) + (qual_bonus * 0.08)
 
-        # Penalize when missing most required skills
-        if len(missing_skills) >= len(arch["core_skills"]) - 1 and len(matched_exact) == 0:
+        # Primary title & domain alignment adjustment
+        if primary_title_low and primary_title_low == arch_title_low:
+            raw_score += 18
+        elif primary_title_low and (primary_title_low in arch_title_low or arch_title_low in primary_title_low):
+            raw_score += 12
+        elif any(pt in arch_title_low or arch_title_low in pt for pt in prev_titles_low):
+            raw_score += 7
+        elif arch_domain == primary_domain and primary_domain != "general":
+            raw_score += 5
+        elif not same_domain and not is_user_pinned_role and not is_transition_interest:
+            raw_score -= 12
+
+        # Framework-specific guard: don't rate Angular/Vue role High Match if neither Angular nor Vue is in candidate pool
+        if "angular / vue" in arch_title_low and "angular" not in cand_pool and "vue.js" not in cand_pool and not is_user_pinned_role:
+            raw_score = min(raw_score, 68)
+
+        if is_user_pinned_role:
+            raw_score += 10
+        elif is_transition_interest:
+            raw_score += 6
+
+        if len(missing_skills) >= len(arch["core_skills"]) - 1 and len(matched_exact) == 0 and not is_user_pinned_role:
             raw_score = min(raw_score, 44)
         score = max(12, min(97, round(raw_score)))
 
         tier = _classify_score_tier(score, exp_score, missing_skills, seniority_gap=seniority_gap)
-        if tier == "Low Match" and score < 32:
+        if tier == "Low Match" and score < 32 and not is_user_pinned_role:
             continue
 
         all_matched = matched_exact + matched_transferable + matched_foundational
         matched_cluster_labels = [cap["clusters"][c]["label"] for c in arch["clusters"] if c in cap["clusters"]]
         why = (
-            f"Aligns with {', '.join(matched_cluster_labels[:2]) or 'your core technical background'}"
+            f"Aligns with {', '.join(matched_cluster_labels[:2]) or 'your core technical stack'}"
             + (f" via {', '.join(all_matched[:3])}" if all_matched else "")
             + (f"; builds toward {', '.join(missing_skills[:2])}" if missing_skills else ".")
         )
 
         synthesized.append({
             "title": arch["title"],
+            "domain": arch_domain,
+            "pinned": is_user_pinned_role,
             "tier": tier,
             "compatibility_score": score,
             "matched_skills": all_matched[:6],
@@ -669,15 +942,37 @@ def discover_related_roles(resume_text, profile=None, use_ai=True):
             "why_relevant": why,
         })
 
-    # Merge LLM-discovered roles cleanly while validating against realistic score calibration
+    # Add any custom user-added/pinned target roles not already covered by ROLE_ARCHETYPES
     merged = {r["title"].lower(): r for r in synthesized}
+    for custom_list, is_pin in [((cap.get("pinned_roles") or []), True), ((confirmed_targets or []), False)]:
+        for ct in custom_list:
+            ct_clean = ct.strip()
+            key = ct_clean.lower()
+            if not ct_clean or key in merged:
+                if key in merged and is_pin:
+                    merged[key]["pinned"] = True
+                continue
+            merged[key] = {
+                "title": ct_clean,
+                "domain": primary_domain,
+                "pinned": is_pin,
+                "tier": "High Match" if is_pin else "Transferable Match",
+                "compatibility_score": 88 if is_pin else 74,
+                "matched_skills": list(core_set)[:5],
+                "professional_matched": list(core_set)[:4],
+                "foundational_matched": [],
+                "skills_to_learn": [],
+                "search_terms": [key],
+                "seniority": "mid",
+                "why_relevant": "Selected directly in your confirmed applicant profile.",
+            }
+
     if ai_roles:
         for ar in ai_roles:
             t = (ar.get("title") or "").strip()
             if not t:
                 continue
             key = t.lower()
-            # Keep deterministic score bounds if senior mismatch detected
             is_senior_title = bool(re.search(r"\b(senior|sr\.|staff|lead|principal|architect|director|manager)\b", key))
             score = int(ar.get("compatibility_score") or 65)
             if is_senior_title and yrs_val < 3.5:
@@ -688,6 +983,8 @@ def discover_related_roles(resume_text, profile=None, use_ai=True):
 
             merged[key] = {
                 "title": t,
+                "domain": primary_domain,
+                "pinned": key in pinned_roles_low,
                 "tier": tier if tier in ("High Match", "Transferable Match", "Career Transition", "Low Match") else "Transferable Match",
                 "compatibility_score": max(15, min(97, score)),
                 "matched_skills": ar.get("matched_skills") or [],
@@ -701,7 +998,7 @@ def discover_related_roles(resume_text, profile=None, use_ai=True):
 
     role_list = list(merged.values())
     tier_rank = {"High Match": 0, "Transferable Match": 1, "Career Transition": 2, "Low Match": 3}
-    role_list.sort(key=lambda r: (tier_rank.get(r["tier"], 3), -r["compatibility_score"]))
+    role_list.sort(key=lambda r: (0 if r.get("pinned") else 1, tier_rank.get(r["tier"], 3), -r["compatibility_score"]))
 
     return {
         "engine": engine,
@@ -731,7 +1028,7 @@ def _infer_job_search_alignment(job, recommended_roles, cap_profile):
     unrelated_title = bool(re.search(domain_trap_rx, title_low))
 
     generic_title_words = {
-        "engineer", "associate", "junior", "senior", "specialist", "analyst", "manager",
+        "engineer", "developer", "associate", "junior", "senior", "specialist", "analyst", "manager",
         "operations", "production", "product", "design", "management", "coordinator",
         "researcher", "systems", "software", "enterprise", "graduate", "intern", "trainee",
     }
@@ -756,8 +1053,8 @@ def _infer_job_search_alignment(job, recommended_roles, cap_profile):
                 if len(words) >= 2 and all(w in title_low for w in words):
                     title_hit = max(title_hit, 0.9)
                 elif len(words) == 1 and re.search(r"(?<![a-z0-9])" + re.escape(words[0]) + r"(?![a-z0-9])", title_low):
-                    if words[0] in ("devops", "sre", "rag", "llm", "qa", "sdet", "ux", "ui", "backend", "support", "cloud", "mlops"):
-                        title_hit = max(title_hit, 0.65)
+                    if words[0] in ("devops", "sre", "rag", "llm", "qa", "sdet", "ux", "ui", "frontend", "react", "angular", "vue", "fullstack", "backend", "java", "python", "support", "cloud", "mlops"):
+                        title_hit = max(title_hit, 0.7)
 
         if title_hit > 0:
             comb = title_hit * (rec.get("compatibility_score", 50) / 100.0)
@@ -775,50 +1072,111 @@ def _infer_job_search_alignment(job, recommended_roles, cap_profile):
     if "product management" in title_low and "product manager" not in rec_titles_joined:
         return None, -1.0
 
-    # Fallback: require >= 3 candidate technical signals present in JD if title didn't align cleanly
+    # Fallback: require >= 2 core domain technical signals (not just secondary Jira/Git/SQL) present in JD
     if not best_role and not unrelated_title:
+        sec_only = set(cap_profile.get("secondary_skills") or [])
         cand_sigs = set(cap_profile.get("candidate_signals", []))
         jd_hits = [s for s in cand_sigs if len(s) >= 3 and ats_engine._word_present(s, blob)]
-        if len(jd_hits) >= 3:
+        core_jd_hits = [s for s in jd_hits if s not in sec_only and s not in ats_engine.UNIVERSAL_SUPPORTING_ITEMS]
+        if len(jd_hits) >= 3 and (len(core_jd_hits) >= 2 or not sec_only):
             best_role = {
                 "title": job.get("title", ""),
                 "tier": "Transferable Match",
                 "compatibility_score": 58,
                 "matched_skills": jd_hits[:5],
-                "why_relevant": f"Shares overlapping hands-on responsibilities ({', '.join(jd_hits[:3])}) with your background.",
+                "why_relevant": f"Shares overlapping hands-on responsibilities ({', '.join((core_jd_hits or jd_hits)[:3])}) with your background.",
             }
             best_overlap = 0.55
 
     return best_role, round(best_overlap, 2)
 
 
-def score_and_explain_jobs(resume_text, jobs, profile=None, discovery=None, limit=24):
+def _build_individual_job_explanation(job, ats, best_role, seniority_gap=False):
+    """Generate a job-specific explanation tied to THIS job's requirements, skills, and gaps."""
+    title = (job.get("title") or "this role").strip()
+    company = (job.get("company") or "the employer").strip()
+    source = (job.get("source") or job.get("portal_type") or "portal").strip()
+
+    if ats.get("insufficient_jd"):
+        via = best_role["title"] if best_role else "your target role profile"
+        return (
+            f"{company} ({source}) provides a brief listing summary for {title} without a full technical breakdown; "
+            f"surfaced via alignment with {via}. Open the posting to verify detailed stack requirements."
+        )
+
+    strengths = [s for s in (ats.get("key_strengths") or []) if "yrs" not in s and "experience" not in s]
+    missing = ats.get("missing_mandatory_skills") or []
+    resps = [r.replace("_", " ") for r in (ats.get("matched_responsibilities") or [])]
+    exp_note = (ats.get("experience") or {}).get("note") or ""
+    req_total = len(ats.get("required_skills_detected") or []) + len(ats.get("required_tools_detected") or [])
+
+    parts = []
+    if strengths:
+        ratio_txt = f" ({len(strengths)}/{req_total} detected stack requirements)" if req_total > 0 else ""
+        parts.append(f"For {title} at {company}, your profile matches {', '.join(strengths[:4])}{ratio_txt}")
+    elif best_role:
+        parts.append(f"For {title} at {company}, role responsibilities align with {best_role['title']}")
+
+    if resps:
+        parts.append(f"covers {', '.join(resps[:2])} duties")
+    if exp_note and "unspecified" not in exp_note:
+        parts.append(f"experience check: {exp_note}")
+
+    sentence = "; ".join(parts) + "." if parts else f"Evaluated against {title} at {company}."
+
+    if best_role and best_role.get("title", "").lower() not in title.lower():
+        sentence += f" Matched via target path: {best_role['title']}."
+    if missing:
+        sentence += f" Missing from posting requirements: {', '.join(missing[:3])}."
+    if seniority_gap:
+        sentence += " Note: Posting asks for senior-level experience compared to your current timeline."
+    return sentence.strip()
+
+
+def score_and_explain_jobs(resume_text, jobs, profile=None, discovery=None, limit=48, confirmed_profile=None, location_filter=None):
     """
-    Score real ATS jobs dynamically across ALL discovered transferable roles (not locked to previous title),
-    filtering out irrelevant keyword traps and attaching match tier + clear 'Why this matches' reasoning.
+    Score real ATS jobs individually against the candidate's (optionally user-confirmed) profile,
+    applying geo-eligibility prioritization and per-job explanations.
     """
     if discovery is None:
-        discovery = discover_related_roles(resume_text, profile=profile, use_ai=True)
+        discovery = discover_related_roles(resume_text, profile=profile, use_ai=True, confirmed_profile=confirmed_profile)
+    elif confirmed_profile:
+        discovery = discover_related_roles(resume_text, profile=profile, use_ai=False, confirmed_profile=confirmed_profile)
 
     cap = discovery["capabilities"]
     recs = discovery["recommended_roles"]
     cand_yrs = cap.get("years_exp")
+    loc_info = cap.get("location") or {}
+    applicant_country = loc_info.get("country") or ""
+
+    # Determine smart default location filter when applicant location is known (e.g. Pune, India -> pune_smart)
+    eff_loc_filter = location_filter
+    if eff_loc_filter is None:
+        detected_val = (loc_info.get("filter_value") or "all").strip()
+        if applicant_country.lower() == "india" and detected_val.lower() not in ("all", ""):
+            eff_loc_filter = f"{detected_val.lower()}_smart" if detected_val.lower() != "india" else "india"
+        else:
+            eff_loc_filter = "all"
+
+    pinned_roles_low = {r.lower() for r in (cap.get("pinned_roles") or [])}
 
     enriched_list = []
     for job in jobs:
+        geo_ok, geo_prio = ats_engine.is_job_geo_eligible(job, eff_loc_filter, applicant_country=applicant_country)
+        if not geo_ok:
+            continue
+
         best_role, title_align = _infer_job_search_alignment(job, recs, cap)
         if title_align < 0 or best_role is None:
             continue
         ats = ats_engine.evaluate_ats_compatibility(cap, job)
 
-        # Require at least one matched skill or tool so blank/unmatched JDs never score High Match
         skill_strengths = [s for s in ats.get("key_strengths", []) if "yrs" not in s and "experience" not in s]
         if not skill_strengths and ats["overall"] >= 45:
-            ats["overall"] = 36
+            ats["overall"] = 34
 
         overall = ats["overall"]
 
-        # Seniority calibration: detect Senior, Staff, Lead, Principal, III, IV, V, L5-L7
         title_low = (job.get("title") or "").lower()
         is_senior_post = bool(
             re.search(r"\b(?:senior|sr(?=\s|\.|$)|staff|lead|principal|architect|director|vp|manager|iii|iv|v|l[5-7])\b", title_low)
@@ -827,44 +1185,48 @@ def score_and_explain_jobs(resume_text, jobs, profile=None, discovery=None, limi
         if seniority_gap and overall > 64:
             overall = 64
 
-        tier = _classify_score_tier(
-            overall,
-            ats["experience"]["score"],
-            ats.get("missing_mandatory_skills", []),
-            seniority_gap=seniority_gap,
-        )
-        if tier == "Low Match" and (title_align < 0.45 or overall < 35):
-            continue
+        if ats.get("insufficient_jd"):
+            tier = "Transferable Match" if title_align >= 1.1 else "Career Transition"
+        else:
+            tier = _classify_score_tier(
+                overall,
+                ats["experience"]["score"],
+                ats.get("missing_mandatory_skills", []),
+                seniority_gap=seniority_gap,
+            )
+            if tier == "Low Match" and (title_align < 0.45 or overall < 35):
+                continue
 
-        matched_skills_display = ats.get("key_strengths", [])[:4]
+        matched_skills_display = skill_strengths[:5]
         missing_display = ats.get("missing_mandatory_skills", [])[:5]
         matched_via = best_role["title"] if best_role else "Resume Skill Alignment"
+        is_pinned_match = bool(best_role and (best_role.get("pinned") or matched_via.lower() in pinned_roles_low))
 
         evidence = cap.get("evidence_bullets", [])[:2]
-        if best_role and best_role.get("title", "").lower() not in title_low:
-            why_msg = f"Related to {best_role['title']}: {best_role.get('why_relevant', '')}"
-        elif matched_skills_display:
-            why_msg = f"Matches your demonstrated capabilities in {', '.join(matched_skills_display[:3])}."
-        else:
-            why_msg = "Overlapping technical and operational workflow fit based on your resume."
-
-        if seniority_gap:
-            why_msg += " Note: Posting asks for senior-level experience compared to your current timeline."
+        why_msg = _build_individual_job_explanation(job, ats, best_role, seniority_gap=seniority_gap)
 
         item = dict(job)
         ats_copy = dict(ats)
-        ats_copy["overall"] = overall
-        item["match_score"] = overall
+        ats_copy["overall"] = None if ats.get("insufficient_jd") else overall
+        item["match_score"] = None if ats.get("insufficient_jd") else overall
+        item["insufficient_jd"] = bool(ats.get("insufficient_jd"))
+        item["assessment_status"] = ats.get("assessment_status", "Full JD Evaluated")
         item["ats_breakdown"] = ats_copy
         item["match_tier"] = tier
         item["matched_via_role"] = matched_via
-        item["why_it_matches"] = why_msg.strip()
+        item["pinned_role_match"] = is_pinned_match
+        item["geo_priority"] = geo_prio
+        item["why_it_matches"] = why_msg
         item["resume_evidence"] = evidence
         item["transferable_skills"] = matched_skills_display
         item["missing_mandatory_skills"] = missing_display
         item["_rank_tuple"] = (
+            1 if item["insufficient_jd"] else 0,
+            0 if is_pinned_match else 1,
+            0 if tier in ("High Match", "Transferable Match") else 1,
+            geo_prio,
             {"High Match": 0, "Transferable Match": 1, "Career Transition": 2, "Low Match": 3}.get(tier, 3),
-            -overall,
+            -(overall if not item["insufficient_jd"] else 0),
             item.get("hours_ago", 999),
         )
         enriched_list.append(item)
@@ -876,4 +1238,5 @@ def score_and_explain_jobs(resume_text, jobs, profile=None, discovery=None, limi
     return {
         "jobs": enriched_list[:limit],
         "discovery": discovery,
+        "applied_location_filter": eff_loc_filter,
     }

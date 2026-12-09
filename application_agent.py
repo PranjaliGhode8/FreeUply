@@ -36,6 +36,7 @@ STATES = {
     "FILLING": "Filling Application",
     "NEEDS_INFO": "Additional Information Required",
     "AWAITING_APPROVAL": "Awaiting Approval",
+    "READY_TO_SUBMIT": "Ready to Submit",
     "SUBMITTING": "Submitting Application",
     "APPLIED": "Successfully Applied",
     "ALREADY_APPLIED": "Already Applied",
@@ -67,8 +68,19 @@ CONFIRMATION_CUES = [
 ]
 
 
+def _connect_db():
+    conn = sqlite3.connect(DB_FILE, timeout=30.0)
+    try:
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA synchronous=NORMAL;")
+        conn.execute("PRAGMA busy_timeout=15000;")
+    except Exception:
+        pass
+    return conn
+
+
 def ensure_agent_tables():
-    conn = sqlite3.connect(DB_FILE)
+    conn = _connect_db()
     cur = conn.cursor()
     cur.execute(
         """
@@ -144,7 +156,7 @@ def canonical_job_key(url, company="", role=""):
 
 
 def check_already_applied(job_key, url):
-    conn = sqlite3.connect(DB_FILE)
+    conn = _connect_db()
     conn.row_factory = sqlite3.Row
     cur = conn.cursor()
     cur.execute(
@@ -168,7 +180,7 @@ def save_agent_run(run):
     ensure_agent_tables()
     now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     run["updated_at"] = now_str
-    conn = sqlite3.connect(DB_FILE)
+    conn = _connect_db()
     cur = conn.cursor()
     cur.execute(
         """
@@ -204,7 +216,7 @@ def save_agent_run(run):
 
 def load_agent_runs(limit=50):
     ensure_agent_tables()
-    conn = sqlite3.connect(DB_FILE)
+    conn = _connect_db()
     conn.row_factory = sqlite3.Row
     cur = conn.cursor()
     cur.execute("SELECT * FROM agent_runs ORDER BY updated_at DESC LIMIT ?", (limit,))

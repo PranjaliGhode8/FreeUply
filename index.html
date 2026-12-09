@@ -233,29 +233,180 @@
       </div>
 
       <!-- ==================================================== -->
-      <!-- STEP 2: RESUME ANALYSIS RESULTS PANEL (BEFORE JOBS)  -->
+      <!-- STEP 2: INTERACTIVE EDITABLE APPLICANT PROFILE       -->
       <!-- ==================================================== -->
       <div id="resume-analysis-panel" class="hidden scroll-mt-24 max-w-5xl mx-auto bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl p-6 sm:p-8 space-y-6 card-shadow">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-blue-100 dark:border-blue-900/70 pb-4">
           <div>
-            <span class="text-xs font-mono uppercase tracking-wider text-blue-700 dark:text-blue-400">Resume Extraction Complete</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-mono uppercase tracking-wider font-bold text-blue-700 dark:text-blue-400">Step 2 · Review &amp; Edit Extracted Profile</span>
+              <span id="ep-detected-location-pill" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700"></span>
+            </div>
             <h3 id="analysis-candidate-heading" class="font-serif-luxury font-bold text-xl sm:text-2xl text-black dark:text-white mt-0.5">
               Resume Analysis Summary
             </h3>
+            <p class="text-xs text-blue-950/70 dark:text-blue-200/75 mt-1">
+              Review, edit, or pin your primary role, target roles, core technical stack, and location preferences before generating job matches.
+            </p>
           </div>
-          <button onclick="goToResultsPage()" class="bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/70 text-white dark:text-black font-semibold text-sm sm:text-base py-3 px-6 rounded-xl shadow-sm flex items-center justify-center gap-2 transition shrink-0">
-            <span>Start Applying</span>
+          <button type="button" onclick="confirmEditableProfileAndMatch(true)" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm py-3 px-5 rounded-xl shadow-sm flex items-center justify-center gap-2 transition shrink-0">
+            <span>Confirm Profile &amp; Generate Matches</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
           </button>
         </div>
 
-        <!-- Extracted Skills -->
-        <div class="space-y-2">
-          <h4 class="text-xs font-mono uppercase tracking-wider text-blue-950/65 dark:text-blue-200/75">Extracted Skills &amp; Technical Competencies</h4>
-          <div id="analysis-skills-list" class="flex flex-wrap gap-2"></div>
+        <!-- 1. Professional Identity & Dynamic Target Roles -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-blue-50/40 dark:bg-black/60 border border-blue-200 dark:border-blue-900/70 space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-800 dark:text-blue-300">1. Professional Identity &amp; Target Job Roles</h4>
+            <span class="text-[11px] font-mono text-blue-700/80 dark:text-blue-300/75">Pin (📌) priority roles for search</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label for="ep-primary-title" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Primary Job Title / Professional Identity</label>
+              <input type="text" id="ep-primary-title" placeholder="e.g. UI Developer, Frontend Developer, Product Support Engineer" class="w-full bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none focus:border-blue-600">
+            </div>
+            <div>
+              <label for="ep-seniority" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Seniority Level</label>
+              <select id="ep-seniority" class="w-full bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+                <option value="Entry / Fresher">Entry / Fresher</option>
+                <option value="Junior">Junior</option>
+                <option value="Mid-Level">Mid-Level</option>
+                <option value="Senior">Senior</option>
+                <option value="Lead / Staff">Lead / Staff</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Previous Job Titles -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-semibold text-black/85 dark:text-blue-100">Previous Job Titles</label>
+            <div id="ep-prev-titles-chips" class="flex flex-wrap gap-1.5"></div>
+            <div class="flex items-center gap-2 pt-1 max-w-md">
+              <input type="text" id="ep-add-prev-title" onkeydown="if(event.key==='Enter'){event.preventDefault();addEditableProfileChip('previous_titles','ep-add-prev-title');}" placeholder="Add previous job title..." class="flex-1 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800 rounded-lg px-2.5 py-1.5 text-xs text-black dark:text-white focus:outline-none focus:border-blue-600">
+              <button type="button" onclick="addEditableProfileChip('previous_titles','ep-add-prev-title')" class="px-3 py-1.5 rounded-lg bg-black dark:bg-white text-white dark:text-black text-xs font-semibold hover:opacity-90 transition">+ Add</button>
+            </div>
+          </div>
+
+          <!-- Target Job Titles (with Pinning) -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-semibold text-black/85 dark:text-blue-100">Target Job Titles (Click 📌 to Pin Priority Roles, × to Remove)</label>
+            <div id="ep-target-roles-chips" class="flex flex-wrap gap-2"></div>
+            <div class="flex items-center gap-2 pt-1 max-w-md">
+              <input type="text" id="ep-add-target-role" onkeydown="if(event.key==='Enter'){event.preventDefault();addEditableProfileChip('target_roles','ep-add-target-role');}" placeholder="Add target role (e.g. React Developer, UI Engineer)..." class="flex-1 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800 rounded-lg px-2.5 py-1.5 text-xs text-black dark:text-white focus:outline-none focus:border-blue-600">
+              <button type="button" onclick="addEditableProfileChip('target_roles','ep-add-target-role')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">+ Add Role</button>
+            </div>
+          </div>
         </div>
 
-        <!-- Experience, Qualifications, Projects & Overall Analysis -->
+        <!-- 2. Core Technical Stack vs Secondary Tools & Transferable Skills -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-blue-50/40 dark:bg-black/60 border border-blue-200 dark:border-blue-900/70 space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-800 dark:text-blue-300">2. Skills &amp; Technical Stack (Weighted by Importance)</h4>
+            <span class="text-[11px] font-mono text-blue-700/80 dark:text-blue-300/75">Core stack outweighs secondary tools</span>
+          </div>
+
+          <!-- Core Technical Skills -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-semibold text-black/85 dark:text-blue-100">Core Technical Skills (Click 📌 to Pin Core Stack)</label>
+            <div id="ep-core-skills-chips" class="flex flex-wrap gap-1.5"></div>
+            <div id="analysis-skills-list" class="hidden"></div>
+            <div class="flex items-center gap-2 pt-1 max-w-md">
+              <input type="text" id="ep-add-core-skill" onkeydown="if(event.key==='Enter'){event.preventDefault();addEditableProfileChip('core_skills','ep-add-core-skill');}" placeholder="Add core technical skill (e.g. TypeScript, Tailwind CSS)..." class="flex-1 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800 rounded-lg px-2.5 py-1.5 text-xs text-black dark:text-white focus:outline-none focus:border-blue-600">
+              <button type="button" onclick="addEditableProfileChip('core_skills','ep-add-core-skill')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">+ Add Core Skill</button>
+            </div>
+          </div>
+
+          <!-- Secondary Skills & Supporting Tools -->
+          <div class="space-y-1.5 pt-2 border-t border-blue-100 dark:border-blue-900/60">
+            <label class="block text-xs font-semibold text-black/80 dark:text-blue-200">Secondary Skills &amp; Supporting Tools <span class="font-normal text-blue-950/60 dark:text-blue-300/70">(Lower weight — click ↑ to promote to Core)</span></label>
+            <div id="ep-secondary-skills-chips" class="flex flex-wrap gap-1.5"></div>
+            <div class="flex items-center gap-2 pt-1 max-w-md">
+              <input type="text" id="ep-add-sec-skill" onkeydown="if(event.key==='Enter'){event.preventDefault();addEditableProfileChip('secondary_skills','ep-add-sec-skill');}" placeholder="Add supporting tool (e.g. Jira, Git, Postman)..." class="flex-1 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800 rounded-lg px-2.5 py-1.5 text-xs text-black dark:text-white focus:outline-none focus:border-blue-600">
+              <button type="button" onclick="addEditableProfileChip('secondary_skills','ep-add-sec-skill')" class="px-3 py-1.5 rounded-lg bg-black dark:bg-white text-white dark:text-black text-xs font-semibold hover:opacity-90 transition">+ Add Tool</button>
+            </div>
+          </div>
+
+          <!-- Transferable Skills -->
+          <div class="space-y-1.5 pt-2 border-t border-blue-100 dark:border-blue-900/60">
+            <label class="block text-xs font-semibold text-black/80 dark:text-blue-200">Transferable Capabilities</label>
+            <div id="ep-transferable-chips" class="flex flex-wrap gap-1.5"></div>
+            <div class="flex items-center gap-2 pt-1 max-w-md">
+              <input type="text" id="ep-add-trans-skill" onkeydown="if(event.key==='Enter'){event.preventDefault();addEditableProfileChip('transferable_skills','ep-add-trans-skill');}" placeholder="Add transferable capability..." class="flex-1 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800 rounded-lg px-2.5 py-1.5 text-xs text-black dark:text-white focus:outline-none focus:border-blue-600">
+              <button type="button" onclick="addEditableProfileChip('transferable_skills','ep-add-trans-skill')" class="px-3 py-1.5 rounded-lg bg-black dark:bg-white text-white dark:text-black text-xs font-semibold hover:opacity-90 transition">+ Add</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Location & Job Search Preferences -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-blue-50/40 dark:bg-black/60 border border-blue-200 dark:border-blue-900/70 space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-800 dark:text-blue-300">3. Location, Experience &amp; Search Preferences</h4>
+            <span class="text-[11px] font-mono text-blue-700/80 dark:text-blue-300/75">Prioritizes eligible domestic &amp; remote roles</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label for="ep-current-location" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Current Location</label>
+              <input type="text" id="ep-current-location" placeholder="e.g. Pune, Maharashtra, India" class="w-full bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+            </div>
+            <div>
+              <label for="ep-pref-locations" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Preferred Job Locations</label>
+              <input type="text" id="ep-pref-locations" placeholder="Pune, Bengaluru, Remote (India)" class="w-full bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+            </div>
+            <div>
+              <label for="ep-work-mode" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Work Mode Preference</label>
+              <select id="ep-work-mode" class="w-full bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+                <option value="Any">Any (On-site / Hybrid / Remote)</option>
+                <option value="Remote">Remote Preferred</option>
+                <option value="Hybrid">Hybrid Preferred</option>
+                <option value="On-site">On-site Preferred</option>
+              </select>
+            </div>
+            <div>
+              <label for="ep-emp-type" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Employment Type</label>
+              <select id="ep-emp-type" class="w-full bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+                <option value="Full-time">Full-time</option>
+                <option value="Any">Any Employment Type</option>
+                <option value="Internship">Internship</option>
+                <option value="Contract">Contract / Freelance</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label for="ep-total-exp" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Total Experience (Years)</label>
+              <input type="text" id="ep-total-exp" placeholder="e.g. 3" class="w-full bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+            </div>
+            <div>
+              <label for="ep-rel-exp" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Relevant Role Experience (Yrs)</label>
+              <input type="text" id="ep-rel-exp" placeholder="e.g. 2.5" class="w-full bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+            </div>
+            <div>
+              <label for="ep-salary" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Salary Expectations (Optional)</label>
+              <input type="text" id="ep-salary" placeholder="e.g. ₹10–14 LPA" class="w-full bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+            </div>
+            <div>
+              <label for="ep-industries" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Target Industries (Optional)</label>
+              <input type="text" id="ep-industries" placeholder="SaaS, FinTech, AI, Cloud..." class="w-full bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="ep-responsibilities-input" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Key Previous Responsibilities</label>
+              <input type="text" id="ep-responsibilities-input" placeholder="e.g. Building responsive UI components, state management, accessibility..." class="w-full bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+            </div>
+            <div>
+              <label for="ep-career-transition" class="block text-xs font-semibold text-black/85 dark:text-blue-100 mb-1">Career Transition Interests (Optional)</label>
+              <input type="text" id="ep-career-transition" placeholder="e.g. Design Systems Engineer, Full-Stack Developer..." class="w-full bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-black dark:text-white focus:outline-none focus:border-blue-600">
+            </div>
+          </div>
+        </div>
+
+        <!-- Extracted Resume Summary Cards (Experience, Qualifications, Projects & Match Status) -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="p-4 rounded-xl bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 space-y-1.5">
             <h4 class="text-xs font-mono uppercase tracking-wider text-blue-950/65 dark:text-blue-200/75">Professional Experience</h4>
@@ -278,15 +429,23 @@
           </div>
         </div>
 
-        <!-- Separate Bottom Start Applying CTA -->
+        <!-- Bottom Action CTA -->
         <div class="pt-3 border-t border-blue-100 dark:border-blue-900/70 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p class="text-xs sm:text-sm text-blue-950/65 dark:text-blue-200/75">
-            Review your extracted profile above, then click <strong>Start Applying</strong> to open matching job listings.
-          </p>
-          <button onclick="goToResultsPage()" class="w-full sm:w-auto bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/70 text-white dark:text-black font-semibold text-sm sm:text-base py-3.5 px-8 rounded-xl shadow-sm flex items-center justify-center gap-2 transition shrink-0">
-            <span>Start Applying</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-          </button>
+          <div class="space-y-0.5">
+            <p class="text-xs sm:text-sm text-blue-950/75 dark:text-blue-200/80">
+              Your edits, pinned roles, pinned core skills, and location preferences drive personalized job discovery.
+            </p>
+            <span id="ep-save-feedback" class="hidden text-xs font-mono font-semibold text-blue-600 dark:text-blue-400">✓ Profile preferences saved!</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+            <button type="button" onclick="confirmEditableProfileAndMatch(false)" class="px-4 py-3 rounded-xl border border-blue-200 dark:border-blue-800 text-xs sm:text-sm font-semibold text-black dark:text-blue-100 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition">
+              Save Preferences
+            </button>
+            <button type="button" id="btn-confirm-generate-matches" onclick="confirmEditableProfileAndMatch(true)" class="flex-1 sm:flex-initial bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm sm:text-base py-3 px-7 rounded-xl shadow-sm flex items-center justify-center gap-2 transition shrink-0">
+              <span>Generate Personalized Job Matches</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -299,11 +458,16 @@
     <div id="view-results" class="hidden space-y-8 transition-all duration-300">
       
       <!-- Top Navigation & Return Link -->
-      <div class="flex items-center justify-between border-b border-blue-200 dark:border-blue-900/70 pb-4">
-        <button onclick="showUploadView()" class="inline-flex items-center gap-2 text-sm font-semibold text-black/75 hover:text-blue-700 dark:text-blue-200/75 dark:hover:text-white transition py-1.5 px-3 rounded-lg hover:bg-blue-100/70 dark:hover:bg-blue-950">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-          Upload a different resume
-        </button>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-200 dark:border-blue-900/70 pb-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="showUploadView()" class="inline-flex items-center gap-2 text-sm font-semibold text-black/75 hover:text-blue-700 dark:text-blue-200/75 dark:hover:text-white transition py-1.5 px-3 rounded-lg hover:bg-blue-100/70 dark:hover:bg-blue-950">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            Upload a different resume
+          </button>
+          <button type="button" onclick="editExtractedProfileFromResults()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 py-1.5 px-3 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/60 transition">
+            <span>✏️ Edit Extracted Profile &amp; Target Roles</span>
+          </button>
+        </div>
 
         <div class="flex items-center gap-2">
           <span id="results-sort-badge" class="text-xs font-mono text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-3 py-1 rounded-full border border-blue-300 dark:border-blue-700">
@@ -330,13 +494,20 @@
           <div class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs">
             <label for="location-select" class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">📍 Location:</label>
             <select id="location-select" aria-label="Filter by location" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
-              <option value="all" selected>All Locations</option>
-              <option value="Pune">Pune, Maharashtra</option>
-              <option value="India">All India</option>
-              <option value="Remote">100% Remote</option>
-              <option value="Bengaluru">Bengaluru, Karnataka</option>
+              <option value="Pune_smart">Pune + India &amp; Eligible Remote</option>
+              <option value="Pune">Pune, Maharashtra Only</option>
+              <option value="India">All India &amp; Eligible Remote</option>
+              <option value="Bengaluru_smart">Bengaluru + India &amp; Eligible Remote</option>
+              <option value="Bengaluru">Bengaluru, Karnataka Only</option>
+              <option value="Mumbai_smart">Mumbai + India &amp; Eligible Remote</option>
+              <option value="Mumbai">Mumbai, Maharashtra Only</option>
+              <option value="Hyderabad_smart">Hyderabad + India &amp; Eligible Remote</option>
+              <option value="Hyderabad">Hyderabad, Telangana Only</option>
+              <option value="Chennai_smart">Chennai + India &amp; Eligible Remote</option>
+              <option value="Delhi NCR_smart">Delhi NCR + India &amp; Eligible Remote</option>
               <option value="Nagpur">Nagpur, Maharashtra</option>
-              <option value="Mumbai">Mumbai, Maharashtra</option>
+              <option value="Remote">100% Remote (Eligible)</option>
+              <option value="all" selected>All Locations (Global)</option>
             </select>
           </div>
 
@@ -344,14 +515,32 @@
             <label for="category-filter" class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">🏷️ Domain:</label>
             <select id="category-filter" aria-label="Filter by domain" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
               <option value="all">All Domains</option>
+              <option value="Frontend & UI Engineering">Frontend &amp; UI Engineering</option>
+              <option value="Software & API Engineering">Software &amp; API Eng</option>
               <option value="Support & Technical Operations">Support &amp; Technical Ops</option>
               <option value="Solutions & Customer Engineering">Solutions &amp; Customer Eng</option>
               <option value="DevOps & Infrastructure">DevOps &amp; SRE</option>
               <option value="Generative AI & LLMs">Generative AI &amp; LLMs</option>
-              <option value="Software & API Engineering">Software &amp; API Eng</option>
               <option value="QA & Reliability">QA &amp; Reliability</option>
               <option value="Data & Analytics">Data &amp; Analytics</option>
               <option value="UI/UX & Product Design">UI/UX &amp; Product Design</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs">
+            <label for="source-filter" class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">🌐 Source:</label>
+            <select id="source-filter" aria-label="Filter by source platform" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
+              <option value="all" selected>All Sources</option>
+              <option value="Greenhouse">Greenhouse</option>
+              <option value="Ashby">Ashby</option>
+              <option value="Lever">Lever</option>
+              <option value="SmartRecruiters">SmartRecruiters</option>
+              <option value="Workday">Workday</option>
+              <option value="Breezy HR">Breezy HR</option>
+              <option value="Remotive">Remotive</option>
+              <option value="Arbeitnow">Arbeitnow</option>
+              <option value="Jobicy">Jobicy</option>
+              <option value="Himalayas">Himalayas</option>
             </select>
           </div>
 
@@ -487,7 +676,7 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-[#0b1326] flex items-center justify-center text-black/85 dark:text-blue-100 text-sm">⚙️</span>
-            <h3 class="font-serif-luxury font-bold text-xl sm:text-2xl text-black dark:text-white">Candidate Application Vault</h3>
+            <h3 id="vault-modal-heading" class="font-serif-luxury font-bold text-xl sm:text-2xl text-black dark:text-white">Candidate Application Vault</h3>
           </div>
           <p class="text-xs sm:text-sm text-blue-950/65 dark:text-blue-200/75 mt-1">
             Enter all standard job application details once. Playwright and the Universal AutoFill inject this directly across all job boards.
@@ -502,9 +691,9 @@
       <form id="vault-form" onsubmit="saveVaultProfile(event)" class="space-y-6">
 
         <!-- Section 1: Personal & Contact -->
-        <div class="space-y-3">
+        <div data-vault-section class="space-y-3">
           <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-950/65 dark:text-blue-200/75 flex items-center gap-1.5">
-            <span>1. Identity &amp; Contact Details</span>
+            <span data-vault-sec-num>1.</span><span>Identity &amp; Contact Details</span>
           </h4>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
@@ -579,9 +768,9 @@
         </div>
 
         <!-- Section 2: Compensation & Notice Period -->
-        <div class="space-y-3 pt-2 border-t border-blue-100 dark:border-blue-900/70">
+        <div data-vault-section class="space-y-3 pt-2 border-t border-blue-100 dark:border-blue-900/70">
           <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-950/65 dark:text-blue-200/75">
-            2. Compensation &amp; Availability
+            <span data-vault-sec-num>2.</span> Compensation &amp; Availability
           </h4>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div class="sm:col-span-2">
@@ -600,9 +789,9 @@
         </div>
 
         <!-- Section 3: Eligibility & Screening Answers -->
-        <div class="space-y-3 pt-2 border-t border-blue-100 dark:border-blue-900/70">
+        <div data-vault-section class="space-y-3 pt-2 border-t border-blue-100 dark:border-blue-900/70">
           <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-950/65 dark:text-blue-200/75">
-            3. ATS Screening &amp; Work Eligibility
+            <span data-vault-sec-num>3.</span> ATS Screening &amp; Work Eligibility
           </h4>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
@@ -630,9 +819,9 @@
         </div>
 
         <!-- Section 4: Web Profiles -->
-        <div class="space-y-3 pt-2 border-t border-blue-100 dark:border-blue-900/70">
+        <div data-vault-section class="space-y-3 pt-2 border-t border-blue-100 dark:border-blue-900/70">
           <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-950/65 dark:text-blue-200/75">
-            4. Web Profiles &amp; Repositories
+            <span data-vault-sec-num>4.</span> Web Profiles &amp; Repositories
           </h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -675,10 +864,10 @@
         </div>
 
         <!-- Section 5: Resume File Mappings on Disk -->
-        <div id="vault-disk-section" class="space-y-3 pt-2 border-t border-blue-100 dark:border-blue-900/70">
+        <div id="vault-disk-section" data-vault-section class="space-y-3 pt-2 border-t border-blue-100 dark:border-blue-900/70">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-mono uppercase tracking-wider font-bold text-blue-950/65 dark:text-blue-200/75">
-              5. Role-Specific Target Resume Routing (On Disk)
+              <span data-vault-sec-num>5.</span> Role-Specific Target Resume Routing (On Disk)
             </h4>
             <span class="text-[11px] text-blue-600 dark:text-blue-400 font-mono">Real Disk Uploading</span>
           </div>
@@ -699,17 +888,22 @@
         </div>
 
         <!-- Section 6: Default Cover Pitch -->
-        <div class="space-y-2 pt-2 border-t border-blue-100 dark:border-blue-900/70">
+        <div data-vault-section class="space-y-2 pt-2 border-t border-blue-100 dark:border-blue-900/70">
           <label for="vault-cover-note" class="block text-xs font-mono uppercase tracking-wider font-bold text-blue-950/65 dark:text-blue-200/75">
-            <span id="vault-pitch-sec-num">6.</span> Default Executive Elevator Pitch
+            <span id="vault-pitch-sec-num" data-vault-sec-num>6.</span> Default Executive Elevator Pitch
           </label>
           <textarea id="vault-cover-note" rows="3" class="w-full bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl p-3 text-xs sm:text-sm font-mono text-black dark:text-white placeholder-blue-900/45 dark:placeholder-blue-300/60 focus:outline-none focus:border-blue-600"></textarea>
         </div>
 
         <!-- Action Buttons -->
-        <div class="flex items-center justify-between pt-4 border-t border-blue-100 dark:border-blue-900/70">
-          <div id="vault-save-status" class="text-xs text-blue-600 dark:text-blue-400 font-mono hidden">
-            ✓ Vault saved &amp; synchronized to SQLite
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-blue-100 dark:border-blue-900/70">
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="clearAllCandidateData()" class="px-3 py-2 rounded-xl border border-blue-200 dark:border-blue-800/80 text-xs font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/60 transition" title="Delete stored resume, personal details, and API keys from browser and local database">
+              Clear My Data
+            </button>
+            <div id="vault-save-status" class="text-xs text-blue-600 dark:text-blue-400 font-mono hidden">
+              ✓ Vault saved &amp; synchronized to SQLite
+            </div>
           </div>
           <div class="flex items-center gap-2.5 ml-auto">
             <button type="button" onclick="closeVaultModal()" class="px-4 py-2.5 rounded-xl border border-blue-200 dark:border-blue-800/80 text-xs sm:text-sm font-semibold text-black/75 dark:text-blue-100 hover:bg-blue-50 dark:hover:bg-blue-950 transition">
@@ -1371,12 +1565,30 @@
 
     function classifyRoleClientSide(title) {
       const t = (title || '').toLowerCase();
-      if (/ui\/ux|ux|product designer|design/.test(t)) return ['UI/UX & Product Design', 'uiux'];
+      if (/ui\/ux|ux designer|product designer|ux researcher/.test(t)) return ['UI/UX & Product Design', 'uiux'];
+      if (/\b(ui developer|ui engineer|front[- ]?end|react|angular|vue|web developer|design systems)\b/.test(t)) return ['Frontend & UI Engineering', 'uiux'];
       if (/generative ai|genai|llm|ai engineer|ml engineer|machine learning/.test(t)) return ['Generative AI & LLMs', 'genai'];
       if (/support|incident|application support|production support|technical support/.test(t)) return ['Support & Technical Operations', 'support'];
       if (/sre|site reliability|devops|infrastructure|cloud|platform/.test(t)) return ['DevOps & Infrastructure', 'support'];
-      if (/\b(software|backend|frontend|full[- ]?stack|java|python|api|developer|engineer|qa|sdet|data)\b/.test(t)) return ['Software & API Engineering', 'support'];
+      if (/\b(qa|sdet|test automation|quality engineer)\b/.test(t)) return ['QA & Reliability', 'support'];
+      if (/\b(data analyst|analytics|business analyst)\b/.test(t)) return ['Data & Analytics', 'support'];
+      if (/\b(software|backend|full[- ]?stack|java|python|golang|node|api|developer|engineer)\b/.test(t)) return ['Software & API Engineering', 'support'];
       return ['General & Operations', 'support'];
+    }
+
+    function extractRealSkillsFromTextJS(blobText) {
+      const low = (blobText || '').toLowerCase();
+      if (!low) return [];
+      const out = [];
+      const allLex = [...(typeof ATS_SKILLS_LEXICON !== 'undefined' ? ATS_SKILLS_LEXICON : []), ...(typeof ATS_TOOLS_LEXICON !== 'undefined' ? ATS_TOOLS_LEXICON : [])];
+      for (const term of allLex) {
+        if (out.length >= 8) break;
+        const esc = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        if (new RegExp(`(?<![a-z0-9])${esc}(?![a-z0-9])`, 'i').test(low)) {
+          out.push(term);
+        }
+      }
+      return out;
     }
 
     function stripHtmlStructuredJS(rawHtml) {
@@ -1447,7 +1659,7 @@
               direct_apply_url: url,
               verified: true,
               verification_reason: 'Live Greenhouse public board API',
-              skills: (j.title || '').split(/[\s,\/-]+/).filter(w => w.length > 2).slice(0, 5),
+              skills: extractRealSkillsFromTextJS(`${j.title} ${jdFull}`),
               pitch: (jdFull || `${j.title} at ${co} (${loc})`).slice(0, 260),
               jd_full: jdFull
             });
@@ -1482,7 +1694,7 @@
               direct_apply_url: url,
               verified: true,
               verification_reason: 'Live Lever public board API',
-              skills: (j.text || '').split(/[\s,\/-]+/).filter(w => w.length > 2).slice(0, 5),
+              skills: extractRealSkillsFromTextJS(`${j.text} ${jdFull}`),
               pitch: (jdFull || `${j.text} at ${co}`).slice(0, 260),
               jd_full: jdFull
             });
@@ -1516,7 +1728,7 @@
               direct_apply_url: url,
               verified: true,
               verification_reason: 'Live Ashby public board API',
-              skills: (j.title || '').split(/[\s,\/-]+/).filter(w => w.length > 2).slice(0, 5),
+              skills: extractRealSkillsFromTextJS(`${j.title} ${jdFull}`),
               pitch: (jdFull || `${j.title} at ${co}`).slice(0, 260),
               jd_full: jdFull
             });
@@ -2233,28 +2445,43 @@
     };
 
     const ATS_SKILLS_LEXICON = [
-      "python", "java", "javascript", "typescript", "c++", "c#", "golang", "rust", "ruby", "react", "node.js", "sql", "linux", "bash",
+      "python", "java", "javascript", "typescript", "c++", "c#", "golang", "rust", "ruby", "php", "kotlin", "swift",
+      "html", "css", "sass", "scss", "tailwind css", "bootstrap",
+      "flutter", "react", "react native", "next.js", "vue.js", "angular", "svelte", "redux", "zustand", "jquery",
+      "graphql", "responsive design", "web accessibility", "wcag", "cross-browser compatibility",
+      "ui development", "frontend development", "web performance", "single page applications",
+      "node.js", "express.js", "nestjs", "sql", "linux", "bash",
       "incident management", "root cause analysis", "sla management",
       "production support", "application support", "cloud support", "technical support",
       "troubleshooting", "monitoring", "log analysis", "sre", "devops",
-      "ci/cd", "rest api", "microservices", "machine learning",
-      "generative ai", "rag", "prompt engineering", "vector search",
+      "ci/cd", "rest api", "microservices", "system design", "data structures", "algorithms",
+      "machine learning", "generative ai", "rag", "prompt engineering", "vector search",
       "ui/ux design", "wireframing", "prototyping", "user research",
-      "usability testing", "design systems", "ai agents", "json", "relational databases",
-      "cloud infrastructure", "container orchestration", "automation scripting"
+      "usability testing", "design systems", "visual design",
+      "ai agents", "json", "agile", "scrum", "relational databases",
+      "cloud infrastructure", "container orchestration", "automation scripting", "test automation"
     ];
 
     const ATS_TOOLS_LEXICON = [
       "aws", "azure", "gcp", "kubernetes", "docker", "rancher", "terraform",
       "ansible", "jenkins", "github actions", "gitlab ci", "grafana",
       "prometheus", "datadog", "opsgenie", "pagerduty", "servicenow", "zendesk", "jira",
-      "splunk", "elk", "postgresql", "mysql", "mongodb", "redis", "faiss",
-      "langchain", "llamaindex", "openai", "azure openai", "gemini", "chromadb", "pinecone", "streamlit", "pandas", "scikit-learn", "figma",
-      "sketch", "adobe xd", "git", "github", "postman", "django", "fastapi", "flask",
+      "splunk", "elk", "elasticsearch", "postgresql", "mysql", "mongodb", "redis", "kafka",
+      "snowflake", "bigquery", "spark", "airflow", "tableau", "power bi", "faiss",
+      "langchain", "llamaindex", "openai", "azure openai", "gemini", "chromadb", "pinecone", "streamlit", "pandas", "scikit-learn",
+      "figma", "sketch", "adobe xd", "storybook", "webpack", "vite", "material ui",
+      "jest", "cypress", "playwright", "selenium",
+      "git", "github", "postman", "django", "fastapi", "flask",
       "spring boot", ".net"
     ];
 
+    const UNIVERSAL_SUPPORTING_JS = new Set([
+      "jira", "git", "github", "postman", "json", "agile", "scrum", "rest api", "sql", "troubleshooting"
+    ]);
+
     const ATS_RESP_GROUPS = {
+      frontend_ui_development: ["responsive design", "responsive ui", "ui component", "reusable component", "cross-browser", "web accessibility", "wcag", "pixel-perfect", "design-to-code", "user interface", "frontend architecture", "single page application", "dom manipulation", "state management", "web performance"],
+      backend_api_development: ["restful api", "backend service", "api endpoint", "microservice architecture", "schema design", "high throughput", "low latency", "distributed system", "authentication"],
       incident_triage: ["incident management", "incident response", "triage", "p0", "p1", "on-call", "escalation", "sla"],
       root_cause_debugging: ["root cause", "rca", "debug", "troubleshoot", "diagnos", "log analysis", "correlating"],
       monitoring_reliability: ["monitoring", "alert", "telemetry", "observability", "uptime", "availability", "mttr", "runbook"],
@@ -2262,10 +2489,26 @@
       deployment_cicd: ["deploy", "ci/cd", "pipeline", "release", "autoscaling", "container lifecycle"],
       api_db_investigation: ["database", "query", "stored procedure", "api integration", "microservice"],
       ai_rag_building: ["rag", "retrieval", "vector", "embedding", "llm", "agentic", "prompt"],
-      ux_design_process: ["wireframe", "prototyping", "interactive prototype", "ui prototype", "ux prototype", "user research", "usability testing", "journey map", "component system", "case study"]
+      ux_design_process: ["wireframe", "prototyping", "interactive prototype", "ui prototype", "ux prototype", "user research", "usability testing", "journey map", "component system", "case study"],
+      qa_test_engineering: ["test automation", "unit testing", "end-to-end test", "e2e test", "regression testing"]
     };
 
     const ATS_SEMANTIC_EQUIV = {
+      "html": [["ui development", 0.75], ["frontend development", 0.70]],
+      "css": [["sass", 0.85], ["scss", 0.85], ["tailwind css", 0.80], ["bootstrap", 0.75], ["responsive design", 0.75]],
+      "tailwind css": [["css", 0.75], ["bootstrap", 0.70], ["sass", 0.70]],
+      "sass": [["scss", 0.95], ["css", 0.80]],
+      "react": [["next.js", 0.85], ["vue.js", 0.65], ["angular", 0.60], ["javascript", 0.65]],
+      "next.js": [["react", 0.80], ["typescript", 0.60]],
+      "vue.js": [["react", 0.65], ["angular", 0.60], ["javascript", 0.65]],
+      "angular": [["typescript", 0.70], ["react", 0.60], ["vue.js", 0.60]],
+      "typescript": [["javascript", 0.75]],
+      "javascript": [["typescript", 0.85]],
+      "redux": [["zustand", 0.80], ["react", 0.65]],
+      "webpack": [["vite", 0.85]],
+      "vite": [["webpack", 0.80]],
+      "cypress": [["playwright", 0.85], ["selenium", 0.75], ["jest", 0.65]],
+      "playwright": [["cypress", 0.85], ["selenium", 0.75]],
       "sql": [["postgresql", 0.75], ["mysql", 0.75], ["relational databases", 0.75]],
       "relational databases": [["sql", 0.75], ["postgresql", 0.75], ["mysql", 0.75]],
       "aws": [["cloud infrastructure", 0.65], ["azure", 0.55], ["gcp", 0.55]],
@@ -2344,18 +2587,309 @@
       return Math.round((totalMonths / 12) * 10) / 10;
     }
 
-    function parseResumeProfileJS(text) {
-      const low = (text || "").toLowerCase();
-      let skills = ATS_SKILLS_LEXICON.filter(s => wordPresentJS(s, low));
+    const ROLE_TITLE_RX_JS = /\b((?:senior|sr\.?|junior|jr\.?|lead|principal|staff|associate|assistant|intern)?\s*(?:ui(?:\/ux)?\s+(?:developer|engineer|designer)|ux(?:\/ui)?\s+(?:designer|researcher|engineer)|front[- ]?end\s+(?:developer|engineer|architect)|back[- ]?end\s+(?:developer|engineer|architect)|full[- ]?stack\s+(?:developer|engineer)|react(?:\.js)?\s+(?:developer|engineer)|angular\s+(?:developer|engineer)|vue(?:\.js)?\s+(?:developer|engineer)|web\s+(?:developer|engineer|designer)|software\s+(?:development\s+)?(?:engineer|developer)|python\s+(?:developer|engineer)|java\s+(?:developer|engineer)|golang\s+(?:developer|engineer)|node(?:\.js)?\s+(?:developer|engineer)|mobile\s+(?:app\s+)?(?:developer|engineer)|android\s+(?:developer|engineer)|ios\s+(?:developer|engineer)|product\s+support\s+(?:engineer|specialist|analyst)|technical\s+support\s+(?:engineer|specialist|analyst)|application\s+support\s+(?:engineer|analyst)|production\s+support\s+(?:engineer|analyst)|cloud\s+support\s+(?:engineer|associate)|l[123]\s+support\s+engineer|customer\s+success\s+(?:engineer|manager)|solutions?\s+(?:engineer|architect)|implementation\s+(?:support\s+)?(?:engineer|specialist)|technical\s+operations\s+engineer|devops\s+(?:engineer|specialist|architect)|site\s+reliability\s+engineer|sre|cloud\s+(?:infrastructure\s+)?(?:engineer|architect)|platform\s+engineer|systems?\s+engineer|qa\s+(?:automation\s+)?(?:engineer|analyst)|sdet|test\s+automation\s+engineer|quality\s+engineer|data\s+(?:analyst|engineer|scientist)|business\s+analyst|machine\s+learning\s+engineer|ml\s+engineer|ai\s+engineer|generative\s+ai\s+engineer|product\s+(?:designer|manager)|cybersecurity\s+(?:analyst|engineer)|security\s+engineer))\b/gi;
+
+    const INDIAN_CITY_MAP_JS = [
+      ['navi mumbai', 'Navi Mumbai', 'Maharashtra', 'Mumbai'],
+      ['new delhi', 'New Delhi', 'Delhi', 'Delhi NCR'],
+      ['bengaluru', 'Bengaluru', 'Karnataka', 'Bengaluru'],
+      ['bangalore', 'Bengaluru', 'Karnataka', 'Bengaluru'],
+      ['hyderabad', 'Hyderabad', 'Telangana', 'Hyderabad'],
+      ['gurugram', 'Gurugram', 'Haryana', 'Delhi NCR'],
+      ['gurgaon', 'Gurugram', 'Haryana', 'Delhi NCR'],
+      ['ahmedabad', 'Ahmedabad', 'Gujarat', 'India'],
+      ['coimbatore', 'Coimbatore', 'Tamil Nadu', 'India'],
+      ['chandigarh', 'Chandigarh', 'Chandigarh', 'India'],
+      ['pune', 'Pune', 'Maharashtra', 'Pune'],
+      ['mumbai', 'Mumbai', 'Maharashtra', 'Mumbai'],
+      ['thane', 'Thane', 'Maharashtra', 'Mumbai'],
+      ['nagpur', 'Nagpur', 'Maharashtra', 'Nagpur'],
+      ['nashik', 'Nashik', 'Maharashtra', 'India'],
+      ['chennai', 'Chennai', 'Tamil Nadu', 'Chennai'],
+      ['noida', 'Noida', 'Uttar Pradesh', 'Delhi NCR'],
+      ['delhi', 'Delhi', 'Delhi', 'Delhi NCR'],
+      ['kolkata', 'Kolkata', 'West Bengal', 'India'],
+      ['indore', 'Indore', 'Madhya Pradesh', 'India'],
+      ['jaipur', 'Jaipur', 'Rajasthan', 'India'],
+      ['kochi', 'Kochi', 'Kerala', 'India']
+    ];
+
+    const FOREIGN_RESTRICTION_RX_JS = /\b(united\s+states|u\.s\.a\.?|u\.s\.?\s+only|us[- ]only|usa\b|north\s+america|(?:us|u\.?s\.?)\s*[-–—,/]\s*remote|remote\s*[-–—,(/]\s*(?:us|u\.?s\.?)|(?:us|u\.?s\.?)\s+(?:based|remote)|canada\b|toronto|vancouver|montreal|united\s+kingdom|\buk\b|uk[- ]only|london|manchester|edinburgh|europe\b|eu[- ]only|emea\b|germany|berlin|munich|france|paris|netherlands|amsterdam|ireland|dublin|spain|madrid|barcelona|poland|warsaw|sweden|stockholm|switzerland|zurich|australia\b|sydney|melbourne|brisbane|new\s+zealand|latam\b|latin\s+america|brazil|mexico|argentina|colombia|japan\b|tokyo|south\s+korea|seoul|singapore\b|san\s+francisco|new\s+york|nyc\b|seattle|austin|boston|chicago|los\s+angeles|denver|atlanta|california|texas)\b|(?:,\s*(?:CA|NY|TX|WA|MA|IL|CO|GA|FL|VA|PA|OH|NC|MI|NJ|OR|AZ)\b)/i;
+
+    function normalizeCommonAliasesJS(skills, text, low) {
+      if ((wordPresentJS("html5", low) || wordPresentJS("html", low)) && !skills.includes("html")) skills.push("html");
+      if ((wordPresentJS("css3", low) || wordPresentJS("css", low)) && !skills.includes("css")) skills.push("css");
+      if ((wordPresentJS("reactjs", low) || wordPresentJS("react.js", low)) && !skills.includes("react")) skills.push("react");
+      if ((wordPresentJS("nextjs", low) || wordPresentJS("next js", low)) && !skills.includes("next.js")) skills.push("next.js");
+      if ((wordPresentJS("vuejs", low) || wordPresentJS("vue", low)) && !skills.includes("vue.js")) skills.push("vue.js");
+      if (wordPresentJS("angularjs", low) && !skills.includes("angular")) skills.push("angular");
+      if ((wordPresentJS("tailwindcss", low) || wordPresentJS("tailwind", low)) && !skills.includes("tailwind css")) skills.push("tailwind css");
+      if ((wordPresentJS("nodejs", low) || wordPresentJS("node js", low)) && !skills.includes("node.js")) skills.push("node.js");
+      if ((wordPresentJS("front-end", low) || wordPresentJS("frontend", low)) && !skills.includes("frontend development")) skills.push("frontend development");
+      if ((wordPresentJS("ui developer", low) || wordPresentJS("ui engineer", low) || wordPresentJS("ui development", low)) && !skills.includes("ui development")) skills.push("ui development");
+      if ((wordPresentJS("a11y", low) || wordPresentJS("accessibility", low)) && !skills.includes("web accessibility")) skills.push("web accessibility");
       if (wordPresentJS("rca", low) && !skills.includes("root cause analysis")) skills.push("root cause analysis");
       if ((wordPresentJS("sla", low) || wordPresentJS("slas", low)) && !skills.includes("sla management")) skills.push("sla management");
       if (wordPresentJS("rest apis", low) && !skills.includes("rest api")) skills.push("rest api");
       if ((wordPresentJS("ticket triage", low) || wordPresentJS("triage", low)) && !skills.includes("troubleshooting")) skills.push("troubleshooting");
       if ((wordPresentJS("escalations", low) || wordPresentJS("escalation", low)) && !skills.includes("incident management")) skills.push("incident management");
+      if ((wordPresentJS("ec2", low) || wordPresentJS("s3", low) || wordPresentJS("rds", low)) && !skills.includes("aws")) skills.push("aws");
       if (/(?:^|[,/(\s])Go(?=[,/)\s]|$)/.test(text || "") && !skills.includes("golang")) skills.push("golang");
+      return skills;
+    }
 
+    function extractJobTitlesJS(text) {
+      const lines = (text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const headerTitles = [];
+      const expTitles = [];
+      const otherTitles = [];
+      let inExp = false;
+      let inEduOrProj = false;
+
+      lines.forEach((line, idx) => {
+        const low = line.toLowerCase();
+        const wordCnt = line.split(/\s+/).length;
+        if (/^(?:work\s+experience|professional\s+experience|experience|employment(?:\s+history)?)\b/i.test(low) && wordCnt <= 5) {
+          inExp = true; inEduOrProj = false; return;
+        }
+        if ((EDU_HEADER_RX_JS.test(line) || PROJECT_HEADER_RX_JS.test(line)) && wordCnt <= 5) {
+          inExp = false; inEduOrProj = true; return;
+        }
+        if (inEduOrProj) return;
+
+        ROLE_TITLE_RX_JS.lastIndex = 0;
+        let m;
+        while ((m = ROLE_TITLE_RX_JS.exec(line)) !== null) {
+          const norm = m[1].trim().split(/\s+/).map(w => {
+            const up = w.toUpperCase().replace(/\.$/, '');
+            if (['UI', 'UX', 'UI/UX', 'UX/UI', 'QA', 'SRE', 'SDET', 'AI', 'ML', 'L1', 'L2', 'L3'].includes(up)) return up;
+            if (up === 'IOS') return 'iOS';
+            if (up === 'DEVOPS') return 'DevOps';
+            return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+          }).join(' ');
+          if (idx < 10) headerTitles.push(norm);
+          else if (inExp) expTitles.push(norm);
+          else otherTitles.push(norm);
+        }
+      });
+
+      const ordered = [...new Set([...headerTitles, ...expTitles, ...otherTitles])];
+      return { primaryTitle: ordered[0] || '', previousTitles: ordered.slice(0, 6) };
+    }
+
+    function inferPrimaryDomainJS(primaryTitle, previousTitles, skills, tools, responsibilities) {
+      const scores = {
+        frontend_ui: 0, backend_software: 0, fullstack: 0, support_ops: 0,
+        devops_cloud: 0, ai_ml: 0, data_analytics: 0, qa_testing: 0, ui_ux_design: 0
+      };
+      [primaryTitle, ...(previousTitles || [])].forEach((t, idx) => {
+        const tl = (t || '').toLowerCase();
+        if (!tl) return;
+        const w = idx === 0 ? 6.0 : 3.0;
+        if (/\b(ui\s+developer|ui\s+engineer|front[- ]?end|react|angular|vue|web\s+developer)\b/.test(tl)) scores.frontend_ui += w;
+        if (/\bfull[- ]?stack\b/.test(tl)) { scores.fullstack += w; scores.frontend_ui += w * 0.45; scores.backend_software += w * 0.45; }
+        if (/\b(back[- ]?end|python\s+developer|java\s+developer|golang|node|software\s+engineer|software\s+developer)\b/.test(tl)) scores.backend_software += w;
+        if (/\b(support|customer\s+success|implementation|escalation|technical\s+operations)\b/.test(tl)) scores.support_ops += w;
+        if (/\b(devops|site\s+reliability|sre|cloud\s+engineer|platform\s+engineer|infrastructure|systems?\s+engineer)\b/.test(tl)) scores.devops_cloud += w;
+        if (/\b(ai\s+engineer|machine\s+learning|ml\s+engineer|generative\s+ai|data\s+scientist)\b/.test(tl)) scores.ai_ml += w;
+        if (/\b(data\s+analyst|data\s+engineer|business\s+analyst)\b/.test(tl)) scores.data_analytics += w;
+        if (/\b(qa\b|sdet|test\s+automation|quality\s+engineer)\b/.test(tl)) scores.qa_testing += w;
+        if (/\b(ui\/ux\s+designer|ux\s+designer|product\s+designer|ux\s+researcher|web\s+designer)\b/.test(tl)) scores.ui_ux_design += w;
+      });
+
+      const pool = new Set([...(skills || []), ...(tools || [])]);
+      const countIn = arr => arr.filter(x => pool.has(x)).length;
+      scores.frontend_ui += countIn(["html", "css", "sass", "scss", "tailwind css", "bootstrap", "react", "next.js", "vue.js", "angular", "svelte", "redux", "zustand", "webpack", "vite", "storybook", "responsive design", "web accessibility", "wcag", "ui development", "frontend development"]) * 1.6 + ((pool.has("javascript") || pool.has("typescript")) ? 1.5 : 0);
+      scores.backend_software += countIn(["java", "spring boot", "golang", "rust", "c#", ".net", "django", "fastapi", "flask", "express.js", "nestjs", "microservices", "kafka", "redis", "mongodb"]) * 1.6 + ((pool.has("python") || pool.has("node.js")) ? 1.2 : 0);
+      scores.support_ops += countIn(["production support", "application support", "technical support", "cloud support", "incident management", "sla management", "root cause analysis", "servicenow", "zendesk", "opsgenie", "pagerduty", "log analysis"]) * 1.6;
+      scores.devops_cloud += countIn(["devops", "sre", "kubernetes", "docker", "terraform", "ansible", "jenkins", "github actions", "gitlab ci", "aws", "azure", "gcp", "prometheus", "grafana", "rancher"]) * 1.5;
+      scores.ai_ml += countIn(["generative ai", "rag", "langchain", "llamaindex", "faiss", "vector search", "prompt engineering", "machine learning", "openai", "scikit-learn"]) * 1.6;
+      scores.ui_ux_design += countIn(["ui/ux design", "wireframing", "prototyping", "user research", "usability testing", "design systems", "visual design", "figma", "sketch", "adobe xd"]) * 1.6;
+      scores.qa_testing += countIn(["test automation", "selenium", "cypress", "playwright", "jest"]) * 1.6;
+      scores.data_analytics += countIn(["snowflake", "bigquery", "spark", "airflow", "tableau", "power bi", "pandas"]) * 1.6 + (pool.has("sql") ? 0.8 : 0);
+
+      if ((responsibilities || []).includes("frontend_ui_development")) scores.frontend_ui += 2.2;
+      if ((responsibilities || []).includes("backend_api_development")) scores.backend_software += 2.0;
+      if ((responsibilities || []).includes("incident_triage")) scores.support_ops += 2.0;
+
+      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      return sorted[0][1] > 0 ? sorted[0][0] : 'general';
+    }
+
+    function classifyCoreVsSecondaryJS(skills, tools, primaryDomain) {
+      const allItems = [...new Set([...(skills || []), ...(tools || [])])];
+      const domainIntrinsic = {
+        support_ops: new Set(["sql", "rest api", "troubleshooting", "linux", "monitoring"]),
+        backend_software: new Set(["sql", "rest api"]),
+        fullstack: new Set(["sql", "rest api"]),
+        data_analytics: new Set(["sql"]),
+        devops_cloud: new Set(["linux", "monitoring", "git", "github"]),
+        qa_testing: new Set(["rest api", "postman", "jira"])
+      };
+      const keepCore = domainIntrinsic[primaryDomain] || new Set();
+      const coreSkills = [];
+      const secondarySkills = [];
+      for (const item of allItems) {
+        if (UNIVERSAL_SUPPORTING_JS.has(item) && !keepCore.has(item)) secondarySkills.push(item);
+        else coreSkills.push(item);
+      }
+      if (coreSkills.length === 0 && secondarySkills.length > 0) {
+        return { coreSkills: [...secondarySkills], secondarySkills: [] };
+      }
+      return { coreSkills, secondarySkills };
+    }
+
+    function extractApplicantLocationJS(text) {
+      const lines = (text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const preferredLocs = [];
+      let openToRemote = null;
+      let openToRelocation = null;
+
+      for (const line of lines) {
+        const mPref = line.match(/(?:preferred\s+locations?|location\s+preference|looking\s+for\s+roles?\s+in)\s*[:\-–]\s*([^\n|]+)/i);
+        if (mPref) {
+          mPref[1].split(/[,;/]+/).map(s => s.trim()).filter(s => s.length >= 2 && s.length <= 35).forEach(s => preferredLocs.push(s));
+        }
+        if (/\b(open\s+to\s+remote|remote\s+preferred|seeking\s+remote)\b/i.test(line)) openToRemote = true;
+        if (/\b(open\s+to\s+relocat|willing\s+to\s+relocat)\b/i.test(line)) openToRelocation = true;
+        else if (/\b(not\s+open\s+to\s+relocat|cannot\s+relocat)\b/i.test(line)) openToRelocation = false;
+      }
+
+      const candLines = [];
+      lines.forEach((line, idx) => {
+        if (/\b(location|address|based\s+in|residing\s+in|city)\s*[:\-–]/i.test(line)) candLines.unshift(line);
+        else if (idx < 12 && !/\b(university|college|institute|school|b\.?tech|b\.?e|bachelor|master)\b/i.test(line)) candLines.push(line);
+      });
+
+      for (const line of candLines) {
+        const ll = line.toLowerCase();
+        for (const [key, cityDisp, stateDisp, filterVal] of INDIAN_CITY_MAP_JS) {
+          if (wordPresentJS(key, ll)) {
+            return {
+              city: cityDisp, state: stateDisp, country: 'India',
+              display: `${cityDisp}, ${stateDisp}, India`,
+              filter_value: filterVal,
+              smart_filter: filterVal === 'India' ? 'India' : `${filterVal}_smart`,
+              preferred_locations: preferredLocs.length ? preferredLocs : [cityDisp, 'India', 'Remote (India)'],
+              open_to_remote: openToRemote, open_to_relocation: openToRelocation
+            };
+          }
+        }
+        if (wordPresentJS('india', ll)) {
+          return {
+            city: '', state: '', country: 'India', display: 'India',
+            filter_value: 'India', smart_filter: 'India',
+            preferred_locations: preferredLocs.length ? preferredLocs : ['India', 'Remote (India)'],
+            open_to_remote: openToRemote, open_to_relocation: openToRelocation
+          };
+        }
+      }
+
+      const hasIndiaCue = /(?:\+91[\s-]?\d{5}|\b(?:india|maharashtra|karnataka|telangana|tamil\s+nadu)\b)/i.test(text || '');
+      if (hasIndiaCue) {
+        let inEdu = false;
+        for (const line of lines) {
+          if (EDU_HEADER_RX_JS.test(line) && line.split(/\s+/).length <= 5) { inEdu = true; continue; }
+          if (inEdu && SECTION_BREAK_RX_JS.test(line) && line.split(/\s+/).length <= 6) inEdu = false;
+          if (inEdu) continue;
+          const ll = line.toLowerCase();
+          for (const [key, cityDisp, stateDisp, filterVal] of INDIAN_CITY_MAP_JS) {
+            if (wordPresentJS(key, ll)) {
+              return {
+                city: cityDisp, state: stateDisp, country: 'India',
+                display: `${cityDisp}, ${stateDisp}, India`,
+                filter_value: filterVal,
+                smart_filter: filterVal === 'India' ? 'India' : `${filterVal}_smart`,
+                preferred_locations: preferredLocs.length ? preferredLocs : [cityDisp, 'India', 'Remote (India)'],
+                open_to_remote: openToRemote, open_to_relocation: openToRelocation
+              };
+            }
+          }
+        }
+        return {
+          city: '', state: '', country: 'India', display: 'India',
+          filter_value: 'India', smart_filter: 'India',
+          preferred_locations: preferredLocs.length ? preferredLocs : ['India', 'Remote (India)'],
+          open_to_remote: openToRemote, open_to_relocation: openToRelocation
+        };
+      }
+
+      return {
+        city: '', state: '', country: '', display: '',
+        filter_value: 'all', smart_filter: 'all',
+        preferred_locations: preferredLocs,
+        open_to_remote: openToRemote, open_to_relocation: openToRelocation
+      };
+    }
+
+    function isJobGeoEligibleJS(job, locationFilter = 'all', applicantCountry = '') {
+      const locRaw = `${job.location || ''} ${(job.alternate_locations || []).join(' ')}`.trim();
+      const workRaw = `${job.work_mode || ''}`.trim();
+      const jdHead = `${job.jd_snippet || job.pitch || ''}`.slice(0, 300);
+      const locLow = locRaw.toLowerCase();
+      const combLow = `${locRaw} ${workRaw}`.toLowerCase();
+
+      const indiaTokens = ['india', 'pune', 'bengaluru', 'bangalore', 'mumbai', 'navi mumbai', 'thane', 'nagpur', 'hyderabad', 'delhi', 'ncr', 'chennai', 'noida', 'gurugram', 'gurgaon', 'kolkata', 'ahmedabad', 'kochi', 'indore', 'jaipur', 'coimbatore', 'chandigarh', 'maharashtra', 'karnataka'];
+      const hasIndiaLoc = indiaTokens.some(tok => locLow.includes(tok));
+      const hasGlobalCue = /\b(worldwide|global|anywhere|apac|asia)\b/i.test(locLow);
+      let hasForeignRestriction = FOREIGN_RESTRICTION_RX_JS.test(locRaw) && !hasIndiaLoc && !hasGlobalCue;
+      if (!hasForeignRestriction && !hasIndiaLoc && /\b(must\s+reside\s+in\s+the\s+u\.?s\.?|us\s+citizens?\s+only|authorized\s+to\s+work\s+in\s+the\s+united\s+states)\b/i.test(jdHead)) {
+        hasForeignRestriction = true;
+      }
+      const isRemote = ['remote', 'anywhere', 'distributed', 'work from home'].some(k => combLow.includes(k));
+      const filt = (locationFilter || 'all').trim().toLowerCase();
+
+      if (!filt || filt === 'all' || filt === 'global') {
+        if ((applicantCountry || '').toLowerCase() === 'india') {
+          if (hasIndiaLoc) return [true, 0];
+          if (isRemote && !hasForeignRestriction) return [true, 1];
+          return [true, 3];
+        }
+        return [true, 1];
+      }
+      if (filt === 'remote') {
+        if (!isRemote) return [false, 9];
+        if ((applicantCountry || '').toLowerCase() === 'india' && hasForeignRestriction) return [false, 9];
+        return [true, hasIndiaLoc ? 0 : 1];
+      }
+      if (filt === 'india') {
+        if (hasIndiaLoc) return [true, 0];
+        if (isRemote && !hasForeignRestriction) return [true, 1];
+        return [false, 9];
+      }
+      const cityAliases = {
+        'bengaluru': ['bengaluru', 'bangalore'],
+        'delhi ncr': ['delhi', 'noida', 'gurugram', 'gurgaon', 'ncr'],
+        'mumbai': ['mumbai', 'navi mumbai', 'thane']
+      };
+      if (filt.endsWith('_smart')) {
+        const baseCity = filt.slice(0, -6);
+        const toks = cityAliases[baseCity] || [baseCity];
+        if (toks.some(t => locLow.includes(t))) return [true, 0];
+        if (hasIndiaLoc) return [true, 1];
+        if (isRemote && !hasForeignRestriction) return [true, 2];
+        return [false, 9];
+      }
+      const targetToks = cityAliases[filt] || [filt];
+      if (targetToks.some(t => locLow.includes(t))) return [true, 0];
+      return [false, 9];
+    }
+
+    function inferSeniorityLevelJS(yearsExp, primaryTitle = '') {
+      const tl = (primaryTitle || '').toLowerCase();
+      if (/\b(principal|staff|lead|architect|manager)\b/.test(tl) || (yearsExp !== null && yearsExp >= 7)) return 'Lead / Staff';
+      if (/\b(senior|sr\.?)\b/.test(tl) || (yearsExp !== null && yearsExp >= 4.5)) return 'Senior';
+      if (yearsExp !== null && yearsExp >= 1.5) return 'Mid-Level';
+      if (/\b(fresher|intern|trainee)\b/.test(tl) || yearsExp === 0) return 'Entry / Fresher';
+      if (yearsExp !== null && yearsExp < 1.5) return 'Junior';
+      return 'Mid-Level';
+    }
+
+    function parseResumeProfileJS(text) {
+      const low = (text || "").toLowerCase();
+      let skills = normalizeCommonAliasesJS(ATS_SKILLS_LEXICON.filter(s => wordPresentJS(s, low)), text, low);
       const tools = ATS_TOOLS_LEXICON.filter(t => wordPresentJS(t, low));
-      skills = skills.filter(s => !tools.includes(s));
+      skills = [...new Set(skills)].filter(s => !tools.includes(s));
 
       const nonHobbyBlob = low
         .replace(/\([^)]*(?:hobby|academic|college|course|personal|self[- ]taught)[^)]*\)/g, " ")
@@ -2382,14 +2916,28 @@
         ATS_RESP_GROUPS[k].some(cue => low.includes(cue))
       );
 
+      const { primaryTitle, previousTitles } = extractJobTitlesJS(text);
+      const primaryDomain = inferPrimaryDomainJS(primaryTitle, previousTitles, skills, tools, responsibilities);
+      const { coreSkills, secondarySkills } = classifyCoreVsSecondaryJS(skills, tools, primaryDomain);
+      const location = extractApplicantLocationJS(text);
+      const seniorityLevel = inferSeniorityLevelJS(yearsExp, primaryTitle);
+
       return {
         rawLength: (text || "").trim().length,
+        primaryTitle,
+        previousTitles,
+        primaryDomain,
+        seniorityLevel,
         skills,
         tools,
+        coreSkills,
+        secondarySkills,
+        pinnedSkills: [],
         yearsExp,
         qualifications,
         certifications,
-        responsibilities
+        responsibilities,
+        location
       };
     }
 
@@ -2400,6 +2948,8 @@
       const linkedinMatch = text.match(/https?:\/\/(?:www\.)?linkedin\.com\/in\/[A-Za-z0-9_-]+/i);
       const githubMatch = text.match(/https?:\/\/(?:www\.)?github\.com\/[A-Za-z0-9_-]+/i);
       const firstLine = (text.split(/\r?\n/).map(l => l.trim()).find(Boolean) || "");
+      const locInfo = extractApplicantLocationJS(text);
+      const { primaryTitle } = extractJobTitlesJS(text);
 
       let changed = false;
       if (firstLine && firstLine.length < 40 && !/@|\d{5}|resume|curriculum/i.test(firstLine)) {
@@ -2410,6 +2960,14 @@
       if (phoneMatch) { candidateProfile.phone = phoneMatch[0].trim(); changed = true; }
       if (linkedinMatch) { candidateProfile.linkedin_url = linkedinMatch[0]; changed = true; }
       if (githubMatch) { candidateProfile.github_url = githubMatch[0]; changed = true; }
+      if (primaryTitle) { candidateProfile.current_title = primaryTitle; changed = true; }
+      if (locInfo.city) { candidateProfile.location = locInfo.city; changed = true; }
+      if (locInfo.state) { candidateProfile.state = locInfo.state; changed = true; }
+      if (locInfo.country) { candidateProfile.country = locInfo.country; changed = true; }
+      if (locInfo.preferred_locations && locInfo.preferred_locations.length) {
+        candidateProfile.preferred_locations = locInfo.preferred_locations.join(', ');
+        changed = true;
+      }
 
       if (changed) {
         localStorage.setItem('rj_candidate_profile', JSON.stringify(candidateProfile));
@@ -2421,7 +2979,7 @@
     function bestMatchRatioJS(target, candPool) {
       if (candPool.includes(target)) return [1.0, `${target} (exact)`];
       for (const c of candPool) {
-        if (target.includes(c) || c.includes(target)) return [0.85, `${target} (~${c})`];
+        if (c.length >= 3 && target.length >= 3 && (target.includes(c) || c.includes(target))) return [0.85, `${target} (~${c})`];
       }
       const eqs = ATS_SEMANTIC_EQUIV[target] || [];
       for (const [eq, ratio] of eqs) {
@@ -2430,42 +2988,75 @@
       return [0, null];
     }
 
+    const GENERIC_EXPLICIT_NOISE_JS = new Set([
+      "senior", "junior", "lead", "staff", "principal", "manager", "director",
+      "engineer", "developer", "specialist", "analyst", "associate", "intern",
+      "remote", "hybrid", "india", "full", "time", "software", "team", "head"
+    ]);
+
     function computeJobAtsScoreJS(resumeProfile, job) {
-      const jdFull = `${job.title || ''} ${job.jd_full || job.jd_snippet || job.pitch || ''}`.toLowerCase();
-      const explicitSkills = (job.skills || job.core_skills || []).map(s => s.toLowerCase());
+      const jdBody = `${job.jd_full || job.jd_snippet || job.pitch || ''}`.trim();
+      const jdFull = `${job.title || ''}\n${jdBody}`.toLowerCase();
+      const explicitSkills = (job.skills || job.core_skills || [])
+        .map(s => String(s).toLowerCase().trim())
+        .filter(s => s.length > 1 && !GENERIC_EXPLICIT_NOISE_JS.has(s));
+
+      const normalizedJdSkills = normalizeCommonAliasesJS(
+        ATS_SKILLS_LEXICON.filter(s => wordPresentJS(s, jdFull)),
+        jdFull,
+        jdFull
+      );
       const reqSkills = [...new Set([
-        ...ATS_SKILLS_LEXICON.filter(s => wordPresentJS(s, jdFull)),
-        ...explicitSkills.filter(es => !ATS_TOOLS_LEXICON.includes(es))
-      ])];
+        ...normalizedJdSkills,
+        ...explicitSkills.filter(es => !ATS_TOOLS_LEXICON.includes(es) && (ATS_SKILLS_LEXICON.includes(es) || wordPresentJS(es, jdFull)))
+      ])].filter(s => !ATS_TOOLS_LEXICON.includes(s));
+
       const reqTools = [...new Set([
         ...ATS_TOOLS_LEXICON.filter(t => wordPresentJS(t, jdFull)),
         ...explicitSkills.filter(es => ATS_TOOLS_LEXICON.includes(es))
       ])];
 
-      const candCombined = [...new Set([...(resumeProfile.skills || []), ...(resumeProfile.tools || [])])];
+      const candCore = new Set((resumeProfile.coreSkills || []).map(s => s.toLowerCase()));
+      const candSec = new Set((resumeProfile.secondarySkills || []).map(s => s.toLowerCase()));
+      const candPinned = new Set((resumeProfile.pinnedSkills || []).map(s => s.toLowerCase()));
+      const candCombined = [...new Set([
+        ...(resumeProfile.skills || []).map(s => s.toLowerCase()),
+        ...(resumeProfile.tools || []).map(s => s.toLowerCase()),
+        ...candCore,
+        ...candPinned
+      ])];
 
-      // 1. Required Skills (30%)
-      let reqSkillsScore = candCombined.length > 0 ? 45 : 0;
+      // 1. Required Skills (30%) weighted by pinned/core vs secondary
+      let reqSkillsScore = candCombined.length > 0 ? 20 : 0;
       const matchedReq = [];
+      const matchedDomainItems = [];
       const missingMandatory = [];
       if (reqSkills.length > 0) {
         let pts = 0;
+        let totalW = 0;
         reqSkills.forEach(rs => {
+          const itemW = candPinned.has(rs) ? 1.35 : ((candSec.has(rs) && !candCore.has(rs)) ? 0.55 : 1.0);
+          totalW += itemW;
           const [ratio, label] = bestMatchRatioJS(rs, candCombined);
-          if (ratio > 0) { pts += ratio; matchedReq.push(label); }
-          else { missingMandatory.push(rs); }
+          if (ratio > 0) {
+            pts += ratio * itemW;
+            matchedReq.push(label);
+            if (!["jira", "git", "github", "postman", "json", "agile", "scrum"].includes(rs)) matchedDomainItems.push(rs);
+          } else {
+            missingMandatory.push(rs);
+          }
         });
-        reqSkillsScore = Math.round((pts / reqSkills.length) * 100);
+        reqSkillsScore = Math.round((pts / Math.max(0.01, totalW)) * 100);
       }
 
       // 2. Experience (25%)
       let expScore = 20;
       let expNote = "Years not found in resume";
-      const reqMatch = (job.recommended_exp || '').match(/(\d+(?:\.\d+)?)/);
+      const reqMatch = (job.recommended_exp || '').match(/(\d+(?:\.\d+)?)/) || jdBody.match(/(\d+(?:\.\d+)?)\s*\+?\s*(?:[-–to]+\s*\d+\s*)?(?:years?|yrs?)/i);
       const reqMin = reqMatch ? parseFloat(reqMatch[1]) : null;
       if (resumeProfile.yearsExp !== null && resumeProfile.yearsExp !== undefined) {
         if (reqMin === null) {
-          expScore = 65;
+          expScore = 60;
           expNote = `${resumeProfile.yearsExp} yrs in resume`;
         } else if (resumeProfile.yearsExp >= reqMin) {
           expScore = resumeProfile.yearsExp <= reqMin + 5 ? 95 : 85;
@@ -2483,24 +3074,30 @@
       const jdResps = Object.keys(ATS_RESP_GROUPS).filter(k =>
         ATS_RESP_GROUPS[k].some(cue => jdFull.includes(cue))
       );
-      let respScore = (resumeProfile.responsibilities || []).length > 0 ? 35 : 15;
+      let matchedResp = [];
+      let respScore = (resumeProfile.responsibilities || []).length > 0 ? 25 : 10;
       let respNote = "Limited responsibility detail";
       if (jdResps.length > 0) {
-        const matchedResp = jdResps.filter(r => (resumeProfile.responsibilities || []).includes(r));
+        matchedResp = jdResps.filter(r => (resumeProfile.responsibilities || []).includes(r));
         respScore = Math.round((matchedResp.length / jdResps.length) * 100);
         respNote = `${matchedResp.length}/${jdResps.length} duty areas`;
       }
 
       // 4. Tools (10%)
-      let toolsScore = (resumeProfile.tools || []).length > 0 ? 55 : 25;
+      let toolsScore = (resumeProfile.tools || []).length > 0 ? 40 : 20;
       const matchedTools = [];
       const missingTools = [];
       if (reqTools.length > 0) {
         let tPts = 0;
         reqTools.forEach(rt => {
           const [ratio, label] = bestMatchRatioJS(rt, candCombined);
-          if (ratio > 0) { tPts += ratio; matchedTools.push(label); }
-          else { missingTools.push(rt); }
+          if (ratio > 0) {
+            tPts += ratio;
+            matchedTools.push(label);
+            if (!["jira", "git", "github", "postman", "json", "agile", "scrum"].includes(rt)) matchedDomainItems.push(rt);
+          } else {
+            missingTools.push(rt);
+          }
         });
         toolsScore = Math.round((tPts / reqTools.length) * 100);
       }
@@ -2518,13 +3115,13 @@
           qualNote = matchingQuals.length > 0 ? `Matches ${matchingQuals.slice(0, 2).join(', ')}` : `Lists ${candQuals[0]}`;
         } else {
           matchingQuals = candQuals.slice(0, 2);
-          qualScore = 80;
+          qualScore = 75;
           qualNote = `Lists ${candQuals[0]}`;
         }
       }
 
       // 6. Preferred & Certs (5%)
-      const prefScore = (resumeProfile.certifications || []).length > 0 ? 75 : 50;
+      const prefScore = (resumeProfile.certifications || []).length > 0 ? 65 : 40;
 
       let rawOverall = (
         reqSkillsScore * ATS_WEIGHTS.required_skills +
@@ -2535,18 +3132,28 @@
         prefScore * ATS_WEIGHTS.preferred_and_certs
       );
 
+      const hasSufficientJd = jdBody.length >= 45 && (reqSkills.length + reqTools.length + jdResps.length) >= 2;
       const criticalMissing = [...missingMandatory, ...missingTools];
       const totalCritical = reqSkills.length + reqTools.length;
-      if (reqSkills.length >= 2 && missingMandatory.length === reqSkills.length) {
+
+      if (!hasSufficientJd) {
+        rawOverall = Math.min(rawOverall, 30);
+      } else if (reqSkills.length >= 2 && missingMandatory.length === reqSkills.length && matchedTools.length === 0) {
         rawOverall = Math.min(rawOverall, 35);
+      } else if (totalCritical > 0 && matchedReq.length === 0 && matchedTools.length === 0) {
+        rawOverall = Math.min(rawOverall, 32);
+      } else if (totalCritical >= 2 && matchedDomainItems.length === 0 && criticalMissing.length >= 1) {
+        rawOverall = Math.min(rawOverall, 34);
+      } else if (totalCritical === 0 && matchedResp.length === 0) {
+        rawOverall = Math.min(rawOverall, 34);
       } else if (totalCritical > 0 && (criticalMissing.length / totalCritical) > 0.5) {
         rawOverall = Math.max(10, rawOverall - Math.min(8, criticalMissing.length));
       }
 
-      const overall = Math.max(0, Math.min(99, Math.round(rawOverall)));
+      const overall = hasSufficientJd ? Math.max(0, Math.min(99, Math.round(rawOverall))) : null;
       const combinedSkillsPct = Math.round(reqSkillsScore * 0.75 + toolsScore * 0.25);
 
-      const keyStrengths = [...matchedReq, ...matchedTools].slice(0, 4);
+      const keyStrengths = [...matchedReq, ...matchedTools].slice(0, 5);
       if (expScore >= 85 && resumeProfile.yearsExp !== null) keyStrengths.push(expNote);
 
       const gapAreas = [];
@@ -2555,32 +3162,35 @@
       if (expScore < 60) gapAreas.push(expNote);
       if (candQuals.length === 0) gapAreas.push("Qualification not found in resume");
 
-      const hasSufficientJd = (reqSkills.length + reqTools.length + jdResps.length) >= 2;
       const insufficientWarning = (!hasSufficientJd || (resumeProfile.rawLength || 0) < 30 || (candCombined.length === 0 && resumeProfile.yearsExp === null))
         ? "Insufficient data in resume or job description for a high-confidence estimate."
         : "";
 
       return {
         overall,
+        insufficient_jd: !hasSufficientJd,
+        assessment_status: hasSufficientJd ? "Full JD Evaluated" : "Limited Assessment",
+        required_skills_detected: reqSkills,
+        required_tools_detected: reqTools,
+        matched_responsibilities: matchedResp,
         skills: { score: combinedSkillsPct, note: `Req ${reqSkillsScore}%, Tools ${toolsScore}%` },
         experience: { score: expScore, note: expNote },
         responsibility: { score: respScore, note: respNote },
         qualification: { score: qualScore, note: qualNote },
         missing_mandatory_skills: criticalMissing.slice(0, 6),
         matching_qualifications: matchingQuals,
-        key_strengths: keyStrengths.slice(0, 4),
+        key_strengths: keyStrengths.slice(0, 5),
         gap_areas: gapAreas.slice(0, 4),
         insufficient_data_warning: insufficientWarning,
         disclaimer: "Estimated ATS compatibility based on your resume vs. this job posting — not an official employer ATS score."
       };
     }
 
-    function applyPerJobAtsScoring(roles, resumeText) {
-      const profile = parseResumeProfileJS(resumeText);
+    function applyPerJobAtsScoring(roles, resumeText, resumeProfileOverride = null) {
+      const profile = resumeProfileOverride || parseResumeProfileJS(resumeText);
       return roles.map(r => {
-        if (r.ats_breakdown) return r;
         const ats = computeJobAtsScoreJS(profile, r);
-        return { ...r, match_score: ats.overall, ats_breakdown: ats };
+        return { ...r, match_score: ats.overall, insufficient_jd: ats.insufficient_jd, assessment_status: ats.assessment_status, ats_breakdown: ats };
       });
     }
 
@@ -2685,6 +3295,455 @@
       return DISPLAY_DEGREE_TERMS_JS.filter(q => wordPresentJS(q, low)).map(q => q.toUpperCase());
     }
 
+    let editableApplicantProfile = {
+      primary_title: '',
+      seniority_level: 'Mid-Level',
+      previous_titles: [],
+      target_roles: [],
+      pinned_roles: [],
+      core_skills: [],
+      pinned_skills: [],
+      secondary_skills: [],
+      transferable_skills: [],
+      years_exp: null,
+      relevant_exp: '',
+      responsibilities_text: '',
+      location: {},
+      preferred_locations_text: '',
+      work_mode_pref: 'Any',
+      employment_type_pref: 'Full-time',
+      industries: '',
+      salary_expectation: '',
+      career_transition: '',
+      last_resume_text: ''
+    };
+
+    const RESP_READABLE_LABELS_JS = {
+      frontend_ui_development: 'Responsive UI & Component Architecture',
+      backend_api_development: 'Backend API & Microservice Engineering',
+      incident_triage: 'Incident Triage & SLA Management',
+      root_cause_debugging: 'Root Cause Analysis & Debugging',
+      monitoring_reliability: 'System Monitoring & Observability',
+      automation_scripting: 'Workflow & Process Automation',
+      deployment_cicd: 'CI/CD Pipeline & Release Engineering',
+      api_db_investigation: 'API & Database Troubleshooting',
+      ai_rag_building: 'RAG, LLM & Prompt Engineering',
+      ux_design_process: 'UX Prototyping & User Research',
+      qa_test_engineering: 'Automated Testing & QA Verification'
+    };
+
+    function applyDetectedLocationToDropdown(locObj, explicitFilter = '') {
+      const sel = document.getElementById('location-select');
+      if (!sel) return;
+      let targetVal = explicitFilter || '';
+      if (!targetVal && locObj && typeof locObj === 'object') {
+        if ((locObj.country || '').toLowerCase() === 'india') {
+          const fv = (locObj.filter_value || '').trim();
+          if (fv && fv.toLowerCase() !== 'all' && fv.toLowerCase() !== 'india') {
+            targetVal = `${fv}_smart`;
+          } else {
+            targetVal = 'India';
+          }
+        }
+      }
+      if (!targetVal) return;
+
+      // Match case-insensitively against existing <option> values, or dynamically add a custom city option
+      const existingOpt = Array.from(sel.options).find(o => o.value.toLowerCase() === targetVal.toLowerCase());
+      if (existingOpt) {
+        sel.value = existingOpt.value;
+      } else if (targetVal !== 'all') {
+        const cleanCity = targetVal.replace(/_smart$/i, '');
+        const opt = document.createElement('option');
+        opt.value = `${cleanCity}_smart`;
+        opt.textContent = `${cleanCity} + India & Eligible Remote`;
+        sel.insertBefore(opt, sel.firstChild);
+        sel.value = opt.value;
+      }
+    }
+
+    function hydrateEditableApplicantProfile(profile, careerPaths, rawResumeText = '') {
+      const loc = profile.location || {};
+      const respLabels = (profile.responsibilities || []).map(r => RESP_READABLE_LABELS_JS[r] || String(r).replace(/_/g, ' '));
+      const coreList = (Array.isArray(profile.coreSkills) && profile.coreSkills.length > 0)
+        ? profile.coreSkills.map(s => String(s).toLowerCase())
+        : (Array.isArray(profile.core_skills) && profile.core_skills.length > 0
+          ? profile.core_skills.map(s => String(s).toLowerCase())
+          : (profile.skills || []).map(s => String(s).toLowerCase()));
+      const secList = (Array.isArray(profile.secondarySkills) ? profile.secondarySkills : (profile.secondary_skills || []))
+        .map(s => String(s).toLowerCase());
+
+      const targetTitles = [...new Set([
+        ...(profile.primaryTitle || profile.primary_title ? [profile.primaryTitle || profile.primary_title] : []),
+        ...((careerPaths || []).slice(0, 7).map(c => c.title).filter(Boolean))
+      ])].slice(0, 8);
+
+      const primaryTitleVal = profile.primaryTitle || profile.primary_title || targetTitles[0] || '';
+      const prevTitles = (profile.previousTitles || profile.previous_titles || []).filter(Boolean);
+
+      editableApplicantProfile = {
+        primary_title: primaryTitleVal,
+        seniority_level: profile.seniorityLevel || profile.seniority_level || inferSeniorityLevelJS(profile.yearsExp, primaryTitleVal),
+        previous_titles: [...new Set(prevTitles)],
+        target_roles: targetTitles,
+        pinned_roles: primaryTitleVal ? [primaryTitleVal] : (targetTitles[0] ? [targetTitles[0]] : []),
+        core_skills: [...new Set(coreList)],
+        pinned_skills: [...new Set(coreList.slice(0, 4))],
+        secondary_skills: [...new Set(secList)],
+        transferable_skills: [...new Set(respLabels)],
+        years_exp: (profile.yearsExp !== undefined && profile.yearsExp !== null) ? profile.yearsExp : null,
+        relevant_exp: (profile.yearsExp !== undefined && profile.yearsExp !== null) ? String(profile.yearsExp) : '',
+        responsibilities_text: respLabels.join(', '),
+        location: loc,
+        preferred_locations_text: Array.isArray(loc.preferred_locations) && loc.preferred_locations.length
+          ? loc.preferred_locations.join(', ')
+          : (loc.display || ''),
+        work_mode_pref: loc.open_to_remote ? 'Remote' : 'Any',
+        employment_type_pref: 'Full-time',
+        industries: '',
+        salary_expectation: candidateProfile.expected_ctc || '',
+        career_transition: '',
+        last_resume_text: rawResumeText || editableApplicantProfile.last_resume_text || ''
+      };
+
+      renderEditableProfileControls();
+    }
+
+    function renderEditableProfileControls() {
+      const ep = editableApplicantProfile;
+      const setValIf = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+      setValIf('ep-primary-title', ep.primary_title);
+      setValIf('ep-seniority', ep.seniority_level || 'Mid-Level');
+      setValIf('ep-current-location', (ep.location && ep.location.display) || '');
+      setValIf('ep-pref-locations', ep.preferred_locations_text || '');
+      setValIf('ep-work-mode', ep.work_mode_pref || 'Any');
+      setValIf('ep-emp-type', ep.employment_type_pref || 'Full-time');
+      setValIf('ep-total-exp', ep.years_exp !== null && ep.years_exp !== undefined ? String(ep.years_exp) : '');
+      setValIf('ep-rel-exp', ep.relevant_exp || '');
+      setValIf('ep-salary', ep.salary_expectation || '');
+      setValIf('ep-industries', ep.industries || '');
+      setValIf('ep-responsibilities-input', ep.responsibilities_text || '');
+      setValIf('ep-career-transition', ep.career_transition || '');
+
+      const locPill = document.getElementById('ep-detected-location-pill');
+      if (locPill) {
+        const disp = (ep.location && ep.location.display) || '';
+        if (disp) {
+          locPill.innerText = `📍 Detected: ${disp}`;
+          locPill.classList.remove('hidden');
+        } else {
+          locPill.classList.add('hidden');
+        }
+      }
+
+      // Previous Titles Chips
+      const prevEl = document.getElementById('ep-prev-titles-chips');
+      if (prevEl) {
+        prevEl.innerHTML = ep.previous_titles.length
+          ? ep.previous_titles.map((t, idx) => `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-[#060b16] text-black dark:text-blue-100 border border-blue-200 dark:border-blue-800">
+                <span>${escHtml(t)}</span>
+                <button type="button" onclick="removeEditableProfileChip('previous_titles', ${idx})" aria-label="Remove ${escHtml(t)}" class="text-blue-700 dark:text-blue-300 hover:text-black dark:hover:text-white font-bold leading-none">&times;</button>
+              </span>
+            `).join('')
+          : '<span class="text-xs text-blue-950/55 dark:text-blue-300/70">No previous titles extracted — add one below if needed.</span>';
+      }
+
+      // Target Roles Chips (with Pinning)
+      const targetEl = document.getElementById('ep-target-roles-chips');
+      if (targetEl) {
+        const pinnedSet = new Set((ep.pinned_roles || []).map(r => r.toLowerCase()));
+        targetEl.innerHTML = ep.target_roles.length
+          ? ep.target_roles.map((t, idx) => {
+              const isPin = pinnedSet.has(t.toLowerCase());
+              return `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold border transition ${isPin ? 'bg-blue-600 text-white border-blue-700 shadow-xs' : 'bg-white dark:bg-[#060b16] text-black dark:text-blue-100 border-blue-200 dark:border-blue-800'}">
+                  <button type="button" onclick="togglePinEditableProfileItem('target_roles', ${idx})" title="${isPin ? 'Unpin target role' : 'Pin priority target role'}" class="leading-none ${isPin ? 'opacity-100' : 'opacity-55 hover:opacity-100'}">📌</button>
+                  <span>${escHtml(t)}</span>
+                  <button type="button" onclick="removeEditableProfileChip('target_roles', ${idx})" aria-label="Remove ${escHtml(t)}" class="ml-0.5 font-bold leading-none opacity-80 hover:opacity-100">&times;</button>
+                </span>
+              `;
+            }).join('')
+          : '<span class="text-xs text-blue-950/55 dark:text-blue-300/70">Add at least one target job role to guide search.</span>';
+      }
+
+      // Core Skills Chips (with Pinning)
+      const coreEl = document.getElementById('ep-core-skills-chips');
+      if (coreEl) {
+        const pinnedSkillSet = new Set((ep.pinned_skills || []).map(s => s.toLowerCase()));
+        coreEl.innerHTML = ep.core_skills.length
+          ? ep.core_skills.map((s, idx) => {
+              const isPin = pinnedSkillSet.has(s.toLowerCase());
+              return `
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border transition ${isPin ? 'bg-blue-600 text-white border-blue-700' : 'bg-white dark:bg-[#0b1326] text-black dark:text-white border-blue-300 dark:border-blue-700'}">
+                  <button type="button" onclick="togglePinEditableProfileItem('core_skills', ${idx})" title="${isPin ? 'Unpin core skill' : 'Pin core skill'}" class="leading-none ${isPin ? 'opacity-100' : 'opacity-50 hover:opacity-100'}">📌</button>
+                  <span>${escHtml(s.toUpperCase())}</span>
+                  <button type="button" onclick="removeEditableProfileChip('core_skills', ${idx})" aria-label="Remove ${escHtml(s)}" class="ml-0.5 font-bold leading-none opacity-80 hover:opacity-100">&times;</button>
+                </span>
+              `;
+            }).join('')
+          : '<span class="text-xs text-blue-950/55 dark:text-blue-300/70">No core technical skills listed — add your primary stack below.</span>';
+      }
+
+      // Secondary Skills & Supporting Tools Chips
+      const secEl = document.getElementById('ep-secondary-skills-chips');
+      if (secEl) {
+        secEl.innerHTML = ep.secondary_skills.length
+          ? ep.secondary_skills.map((s, idx) => `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono bg-white dark:bg-[#060b16] text-black/80 dark:text-blue-200 border border-blue-200 dark:border-blue-800/80">
+                <span>${escHtml(s.toUpperCase())}</span>
+                <button type="button" onclick="promoteSecondaryToCoreSkill(${idx})" title="Promote to Core Technical Skills" class="text-[10px] font-sans font-semibold text-blue-600 dark:text-blue-400 hover:underline">↑Core</button>
+                <button type="button" onclick="removeEditableProfileChip('secondary_skills', ${idx})" aria-label="Remove ${escHtml(s)}" class="font-bold leading-none opacity-75 hover:opacity-100">&times;</button>
+              </span>
+            `).join('')
+          : '<span class="text-xs text-blue-950/55 dark:text-blue-300/70">None separated.</span>';
+      }
+
+      // Transferable Skills Chips
+      const transEl = document.getElementById('ep-transferable-chips');
+      if (transEl) {
+        transEl.innerHTML = ep.transferable_skills.length
+          ? ep.transferable_skills.map((s, idx) => `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-[#060b16] text-blue-900 dark:text-blue-200 border border-blue-200 dark:border-blue-800">
+                <span>${escHtml(s)}</span>
+                <button type="button" onclick="removeEditableProfileChip('transferable_skills', ${idx})" aria-label="Remove ${escHtml(s)}" class="font-bold leading-none opacity-75 hover:opacity-100">&times;</button>
+              </span>
+            `).join('')
+          : '<span class="text-xs text-blue-950/55 dark:text-blue-300/70">Add transferable strengths across domains.</span>';
+      }
+    }
+
+    function syncInputsIntoEditableProfile() {
+      const val = id => (document.getElementById(id)?.value || '').trim();
+      editableApplicantProfile.primary_title = val('ep-primary-title');
+      editableApplicantProfile.seniority_level = val('ep-seniority') || 'Mid-Level';
+      const curLocTxt = val('ep-current-location');
+      editableApplicantProfile.preferred_locations_text = val('ep-pref-locations');
+      editableApplicantProfile.work_mode_pref = val('ep-work-mode') || 'Any';
+      editableApplicantProfile.employment_type_pref = val('ep-emp-type') || 'Full-time';
+      const expTxt = val('ep-total-exp');
+      editableApplicantProfile.years_exp = expTxt !== '' && !isNaN(parseFloat(expTxt)) ? parseFloat(expTxt) : null;
+      editableApplicantProfile.relevant_exp = val('ep-rel-exp');
+      editableApplicantProfile.salary_expectation = val('ep-salary');
+      editableApplicantProfile.industries = val('ep-industries');
+      editableApplicantProfile.responsibilities_text = val('ep-responsibilities-input');
+      editableApplicantProfile.career_transition = val('ep-career-transition');
+
+      // Re-parse location string if user edited Current Location or Preferred Locations
+      const locProbe = extractApplicantLocationJS(`Location: ${curLocTxt}\nPreferred Location: ${editableApplicantProfile.preferred_locations_text}`);
+      editableApplicantProfile.location = {
+        ...locProbe,
+        display: curLocTxt || locProbe.display || '',
+        preferred_locations: editableApplicantProfile.preferred_locations_text
+          ? editableApplicantProfile.preferred_locations_text.split(/[,;]+/).map(s => s.trim()).filter(Boolean)
+          : (locProbe.preferred_locations || [])
+      };
+    }
+
+    function addEditableProfileChip(field, inputId) {
+      syncInputsIntoEditableProfile();
+      const input = document.getElementById(inputId);
+      const raw = (input?.value || '').trim();
+      if (!raw) return;
+      const items = raw.split(',').map(s => s.trim()).filter(Boolean);
+      items.forEach(item => {
+        const norm = (field === 'core_skills' || field === 'secondary_skills') ? item.toLowerCase() : item;
+        const arr = editableApplicantProfile[field] || [];
+        if (!arr.some(x => x.toLowerCase() === norm.toLowerCase())) {
+          arr.push(norm);
+        }
+        editableApplicantProfile[field] = arr;
+      });
+      if (input) input.value = '';
+      renderEditableProfileControls();
+    }
+
+    function removeEditableProfileChip(field, idx) {
+      syncInputsIntoEditableProfile();
+      const arr = editableApplicantProfile[field] || [];
+      const removed = arr[idx];
+      arr.splice(idx, 1);
+      if (field === 'target_roles' && removed) {
+        editableApplicantProfile.pinned_roles = (editableApplicantProfile.pinned_roles || []).filter(r => r.toLowerCase() !== removed.toLowerCase());
+      }
+      if (field === 'core_skills' && removed) {
+        editableApplicantProfile.pinned_skills = (editableApplicantProfile.pinned_skills || []).filter(s => s.toLowerCase() !== removed.toLowerCase());
+      }
+      renderEditableProfileControls();
+    }
+
+    function togglePinEditableProfileItem(field, idx) {
+      syncInputsIntoEditableProfile();
+      const arr = editableApplicantProfile[field] || [];
+      const item = arr[idx];
+      if (!item) return;
+      const pinKey = field === 'target_roles' ? 'pinned_roles' : 'pinned_skills';
+      const pins = editableApplicantProfile[pinKey] || [];
+      const existsIdx = pins.findIndex(x => x.toLowerCase() === item.toLowerCase());
+      if (existsIdx >= 0) pins.splice(existsIdx, 1);
+      else pins.push(item);
+      editableApplicantProfile[pinKey] = pins;
+      renderEditableProfileControls();
+    }
+
+    function promoteSecondaryToCoreSkill(idx) {
+      syncInputsIntoEditableProfile();
+      const item = (editableApplicantProfile.secondary_skills || [])[idx];
+      if (!item) return;
+      editableApplicantProfile.secondary_skills.splice(idx, 1);
+      if (!editableApplicantProfile.core_skills.some(s => s.toLowerCase() === item.toLowerCase())) {
+        editableApplicantProfile.core_skills.push(item.toLowerCase());
+      }
+      renderEditableProfileControls();
+    }
+
+    function editExtractedProfileFromResults() {
+      showUploadView();
+      const panel = document.getElementById('resume-analysis-panel');
+      if (panel) {
+        panel.classList.remove('hidden');
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    async function confirmEditableProfileAndMatch(navigateToResults = true) {
+      syncInputsIntoEditableProfile();
+      const ep = editableApplicantProfile;
+
+      // Ensure Primary Title is included in Target Roles if user typed a new Primary Title
+      if (ep.primary_title && !ep.target_roles.some(r => r.toLowerCase() === ep.primary_title.toLowerCase())) {
+        ep.target_roles.unshift(ep.primary_title);
+        if (!ep.pinned_roles.some(r => r.toLowerCase() === ep.primary_title.toLowerCase())) {
+          ep.pinned_roles.unshift(ep.primary_title);
+        }
+      }
+      // Include explicit Career Transition roles in Target Roles
+      if (ep.career_transition) {
+        ep.career_transition.split(/[,;]+/).map(s => s.trim()).filter(Boolean).forEach(tr => {
+          if (!ep.target_roles.some(r => r.toLowerCase() === tr.toLowerCase())) ep.target_roles.push(tr);
+        });
+      }
+      renderEditableProfileControls();
+
+      // Persist to localStorage & sync Candidate Vault
+      localStorage.setItem('rj_confirmed_applicant_profile', JSON.stringify(ep));
+      if (ep.primary_title) candidateProfile.current_title = ep.primary_title;
+      if (ep.years_exp !== null) candidateProfile.experience = `${ep.years_exp}`;
+      if (ep.salary_expectation) candidateProfile.expected_ctc = ep.salary_expectation;
+      if (ep.location && ep.location.city) candidateProfile.location = ep.location.city;
+      if (ep.location && ep.location.state) candidateProfile.state = ep.location.state;
+      if (ep.location && ep.location.country) candidateProfile.country = ep.location.country;
+      if (ep.preferred_locations_text) candidateProfile.preferred_locations = ep.preferred_locations_text;
+      localStorage.setItem('rj_candidate_profile', JSON.stringify(candidateProfile));
+      populateVaultFormFields();
+
+      // Determine location filter from confirmed Preferred Locations / Current Location
+      const prefProbe = extractApplicantLocationJS(`Location: ${ep.preferred_locations_text || (ep.location && ep.location.display) || ''}`);
+      const locFilterVal = ep.work_mode_pref === 'Remote'
+        ? 'Remote'
+        : (prefProbe.smart_filter && prefProbe.smart_filter !== 'all'
+          ? prefProbe.smart_filter
+          : ((ep.location && ep.location.smart_filter) || 'all'));
+      applyDetectedLocationToDropdown(prefProbe.country ? prefProbe : ep.location, locFilterVal);
+
+      detectedSkills = [...new Set([...(ep.core_skills || []), ...(ep.secondary_skills || [])])].map(s => s.toUpperCase());
+
+      const btn = document.getElementById('btn-confirm-generate-matches');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>Generating Personalized Matches...</span>';
+      }
+
+      try {
+        const resumeText = ep.last_resume_text || activeExtractedPdfText || document.getElementById('resume-text-input')?.value || '';
+        let matchedViaBackend = false;
+
+        if (HAS_LOCAL_BACKEND) {
+          try {
+            const res = await fetch('/api/match-profile', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                resume_text: resumeText,
+                confirmed_profile: ep,
+                location_filter: document.getElementById('location-select')?.value || locFilterVal
+              })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              currentRoles = data.roles || [];
+              discoveredCareerPaths = data.career_paths || [];
+              lastFilteredOutCount = Number(data.filtered_out_count || 0);
+              renderCareerPathsUI();
+              matchedViaBackend = true;
+            }
+          } catch (err) {
+            console.log('Fallback to browser profile matcher:', err);
+          }
+        }
+
+        if (!matchedViaBackend) {
+          const baseParsed = parseResumeProfileJS(resumeText);
+          const customProfile = {
+            ...baseParsed,
+            primaryTitle: ep.primary_title,
+            previousTitles: ep.previous_titles,
+            primaryDomain: inferPrimaryDomainJS(ep.primary_title, ep.previous_titles, ep.core_skills, ep.secondary_skills, baseParsed.responsibilities),
+            seniorityLevel: ep.seniority_level,
+            coreSkills: ep.core_skills,
+            secondarySkills: ep.secondary_skills,
+            pinnedSkills: ep.pinned_skills,
+            skills: ep.core_skills.filter(s => !ATS_TOOLS_LEXICON.includes(s)),
+            tools: [...ep.core_skills, ...ep.secondary_skills].filter(t => ATS_TOOLS_LEXICON.includes(t)),
+            yearsExp: ep.years_exp,
+            location: ep.location,
+            targetRoles: ep.target_roles,
+            pinnedRoles: ep.pinned_roles,
+            careerTransition: ep.career_transition
+          };
+          discoveredCareerPaths = discoverCareerPathsJS(resumeText, customProfile);
+          renderCareerPathsUI();
+          const pubAts = await fetchPublicAtsJobsClientSide();
+          const basePool = [...filterRolesForResumeText(`${ep.primary_title} ${ep.core_skills.join(' ')}`), ...(pubAts || [])];
+          currentRoles = scoreAndExplainJobsJS(basePool, resumeText, customProfile, discoveredCareerPaths, document.getElementById('location-select')?.value || locFilterVal).slice(0, 48);
+        }
+
+        const fb = document.getElementById('ep-save-feedback');
+        if (fb) {
+          fb.classList.remove('hidden');
+          setTimeout(() => fb.classList.add('hidden'), 3500);
+        }
+
+        updateSummaryMetricsAfterMatch();
+        if (navigateToResults) {
+          goToResultsPage();
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      }
+    }
+
+    function updateSummaryMetricsAfterMatch() {
+      const scoredRoles = (currentRoles || []).filter(r => !r.insufficient_jd && typeof (r.ats_breakdown ? r.ats_breakdown.overall : r.match_score) === 'number');
+      const avgAts = scoredRoles.length > 0
+        ? Math.round(scoredRoles.reduce((acc, r) => acc + (r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0)), 0) / scoredRoles.length)
+        : 0;
+      const overallEl = document.getElementById('analysis-overall-text');
+      if (overallEl) {
+        overallEl.innerText = currentRoles.length > 0
+          ? `Found ${currentRoles.length} personalized job match(es)${scoredRoles.length > 0 ? ` with an average estimated ATS score of ${avgAts}%` : ''}. Primary identity: ${editableApplicantProfile.primary_title || 'General'}.`
+          : 'No matching open roles found for the current filters — try broadening target roles or location.';
+      }
+      const badge = document.getElementById('uploaded-resume-ats-badge');
+      if (badge) badge.innerText = scoredRoles.length > 0 ? `${avgAts}%` : '—';
+      const meta = document.getElementById('uploaded-resume-meta');
+      if (meta) meta.innerText = `${currentRoles.length} matching role(s) evaluated`;
+    }
+
     function renderResumeAnalysisPanel(candidateTitle, profile, roles, options = {}) {
       const panel = document.getElementById('resume-analysis-panel');
       if (!panel) return;
@@ -2692,19 +3751,20 @@
 
       document.getElementById('analysis-candidate-heading').innerText = candidateTitle || "Resume Analysis Summary";
 
-      // 1. Skills
-      const skillsEl = document.getElementById('analysis-skills-list');
-      if (detectedSkills.length > 0) {
-        skillsEl.innerHTML = detectedSkills.map(s => `
-          <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-blue-50 dark:bg-[#0b1326] text-black dark:text-white border border-blue-200 dark:border-blue-800/80">
-            ${escHtml(s)}
-          </span>
-        `).join('');
-      } else {
-        skillsEl.innerHTML = `<span class="text-sm text-blue-950/65 dark:text-blue-200/80">No specific technical skills detected in the provided resume text.</span>`;
+      if (options.hydrateEditable !== false) {
+        hydrateEditableApplicantProfile(profile, discoveredCareerPaths, options.rawResumeText || '');
+        if (profile.location) {
+          applyDetectedLocationToDropdown(profile.location, options.appliedLocationFilter || '');
+        }
       }
 
-      // 2. Professional Experience (Years Only)
+      // 1. Skills mirror (for backward compatibility)
+      const skillsEl = document.getElementById('analysis-skills-list');
+      if (skillsEl) {
+        skillsEl.innerHTML = detectedSkills.map(s => `<span>${escHtml(s)}</span>`).join('');
+      }
+
+      // 2. Professional Experience
       const expEl = document.getElementById('analysis-experience-text');
       if (profile.yearsExp !== null && profile.yearsExp !== undefined) {
         expEl.innerText = profile.yearsExp === 0
@@ -2714,31 +3774,26 @@
         expEl.innerText = "Years of experience not found in resume.";
       }
 
-      // 3. Educational Qualifications (Qualifications Only)
+      // 3. Educational Qualifications
       const eduEl = document.getElementById('analysis-education-text');
       const eduDetails = Array.isArray(profile.educationDetails) && profile.educationDetails.length > 0
         ? profile.educationDetails
         : (profile.qualifications || [])
             .filter(q => !['degree', 'graduate', 'engineering'].includes(String(q).toLowerCase()))
             .map(q => String(q).toUpperCase());
-      if (eduDetails.length > 0) {
-        eduEl.innerText = eduDetails.join(', ');
-      } else {
-        eduEl.innerText = "Educational qualifications not found in resume.";
-      }
+      eduEl.innerText = eduDetails.length > 0 ? eduDetails.join(', ') : "Educational qualifications not found in resume.";
 
-      // 4. Projects (Projects Only)
+      // 4. Projects
       const projEl = document.getElementById('analysis-projects-text');
-      if (profile.projects && profile.projects.length > 0) {
-        projEl.innerText = profile.projects.join(' • ');
-      } else {
-        projEl.innerText = "No projects found in resume.";
-      }
+      projEl.innerText = (profile.projects && profile.projects.length > 0)
+        ? profile.projects.join(' • ')
+        : "No projects found in resume.";
 
       // 5. Overall Resume Analysis
       const overallEl = document.getElementById('analysis-overall-text');
-      const avgAts = roles.length > 0
-        ? Math.round(roles.reduce((acc, r) => acc + (r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0)), 0) / roles.length)
+      const scoredRoles = (roles || []).filter(r => !r.insufficient_jd && typeof (r.ats_breakdown ? r.ats_breakdown.overall : r.match_score) === 'number');
+      const avgAts = scoredRoles.length > 0
+        ? Math.round(scoredRoles.reduce((acc, r) => acc + (r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0)), 0) / scoredRoles.length)
         : 0;
       const missingParts = [];
       if (detectedSkills.length === 0) missingParts.push("technical skills");
@@ -2748,15 +3803,12 @@
         ? ` Missing or unclear in resume: ${missingParts.join(', ')}.`
         : " Core sections (skills, experience, and qualifications) are present.";
       overallEl.innerText = isMatching
-        ? `Extracted ${detectedSkills.length} skill(s) and ${(profile.projects || []).length} project(s). Matching verified live jobs...`
-        : `Found ${roles.length} matching role(s) with an average estimated ATS score of ${avgAts}%.${gapNote}`;
+        ? `Extracted ${detectedSkills.length} skill(s) and ${(profile.projects || []).length} project(s). Review your profile above while live jobs are evaluated...`
+        : `Found ${roles.length} matching role(s)${scoredRoles.length > 0 ? ` with an average estimated ATS score of ${avgAts}%` : ''}.${gapNote}`;
 
-      // Update Uploaded Resume Card (single source of truth)
       hasExtractedResume = true;
       const fileInput = document.getElementById('resume-file-input');
-      const docName = (fileInput && fileInput.files.length > 0)
-        ? fileInput.files[0].name
-        : "Pasted Resume Text";
+      const docName = (fileInput && fileInput.files.length > 0) ? fileInput.files[0].name : "Pasted Resume Text";
       document.getElementById('uploaded-resume-filename').innerText = docName;
       document.getElementById('uploaded-resume-meta').innerText = isMatching
         ? "Resume extracted • Matching verified live jobs..."
@@ -2765,13 +3817,13 @@
       document.getElementById('btn-start-apply').disabled = false;
 
       const badge = document.getElementById('uploaded-resume-ats-badge');
-      badge.innerText = isMatching ? '...' : `${avgAts}%`;
+      badge.innerText = isMatching ? '...' : (scoredRoles.length > 0 ? `${avgAts}%` : '—');
       badge.className = avgAts >= 75
         ? "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-700"
         : "mt-0.5 inline-flex items-center px-3 py-1 rounded-full text-sm font-mono font-bold bg-white dark:bg-black text-black dark:text-white border border-black/25 dark:border-blue-700";
       document.getElementById('uploaded-resume-ats-desc').innerText = isMatching
         ? "Calculating job-specific ATS compatibility across verified live postings..."
-        : `Average estimated ATS score (${avgAts}%) across ${roles.length} matching job(s) based on your uploaded resume's skills, experience, responsibilities, and qualifications (not an official employer ATS score).`;
+        : `Evaluated ${roles.length} matching job(s) individually against your core stack, experience, responsibilities, and location preferences.`;
 
       panel.classList.remove('hidden');
       if (options.scroll !== false) {
@@ -2791,14 +3843,15 @@
       }
 
       const btn = document.getElementById('btn-extract-skills');
-      const origBtnHtml = btn ? btn.innerHTML : '';
+      if (btn && !btn.dataset.origHtml) {
+        btn.dataset.origHtml = btn.innerHTML;
+      }
       if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '<span>Extracting Resume &amp; Matching Jobs...</span>';
+        btn.innerHTML = '<span>Extracting Profile &amp; Matching Jobs...</span>';
       }
 
       try {
-        // Phase A: Instant client-side extraction so Skills, Experience, Qualifications & Projects appear immediately
         const effectiveText = activeExtractedPdfText || textInput.trim() || "";
         let renderedPhaseA = false;
         if (effectiveText.length > 0) {
@@ -2809,17 +3862,16 @@
           const quickProfile = parseResumeProfileJS(combinedText);
           quickProfile.projects = extractProjectLinesJS(effectiveText);
           quickProfile.educationDetails = extractEducationLinesJS(effectiveText);
-          detectedSkills = [...quickProfile.skills, ...quickProfile.tools].map(s => s.toUpperCase());
+          detectedSkills = [...(quickProfile.coreSkills || []), ...(quickProfile.secondarySkills || [])].map(s => s.toUpperCase());
           discoveredCareerPaths = discoverCareerPathsJS(combinedText, quickProfile);
           renderCareerPathsUI();
-          const quickTitle = `${candidateProfile.name || 'Candidate'} — Resume Analysis Summary`;
+          const quickTitle = `${candidateProfile.name || 'Candidate'} — Extracted Applicant Profile`;
           const nameElem = document.getElementById('display-candidate-name');
           if (nameElem) nameElem.innerText = quickTitle;
-          renderResumeAnalysisPanel(quickTitle, quickProfile, [], { matchingInProgress: true, scroll: opts.autoScroll !== false });
+          renderResumeAnalysisPanel(quickTitle, quickProfile, [], { matchingInProgress: true, scroll: opts.autoScroll !== false, rawResumeText: effectiveText });
           renderedPhaseA = true;
         }
 
-        // Phase B: Local backend parse + live job matching (if available) or static public ATS matching
         if (HAS_LOCAL_BACKEND && (fileInput.files.length > 0 || textInput.trim().length > 0)) {
           try {
             const formData = new FormData();
@@ -2844,17 +3896,28 @@
               renderCareerPathsUI();
               const rp = data.resume_profile || {};
               renderResumeAnalysisPanel(
-                parsedTitle || "Resume Analysis Summary",
+                parsedTitle ? `${parsedTitle} — Extracted Applicant Profile` : "Extracted Applicant Profile",
                 {
-                  skills: detectedSkills,
+                  primaryTitle: rp.primary_title || '',
+                  previousTitles: rp.previous_titles || [],
+                  primaryDomain: rp.primary_domain || 'general',
+                  seniorityLevel: rp.seniority_level || 'Mid-Level',
+                  coreSkills: rp.core_skills || [],
+                  secondarySkills: rp.secondary_skills || [],
+                  skills: detectedSkills.map(s => s.toLowerCase()),
                   yearsExp: rp.years_exp !== undefined ? rp.years_exp : null,
                   qualifications: rp.qualifications || [],
                   educationDetails: rp.education_details || [],
                   responsibilities: rp.responsibilities || [],
-                  projects: rp.projects || []
+                  projects: rp.projects || [],
+                  location: rp.location || {}
                 },
                 currentRoles,
-                { scroll: !renderedPhaseA && opts.autoScroll !== false }
+                {
+                  scroll: !renderedPhaseA && opts.autoScroll !== false,
+                  rawResumeText: effectiveText,
+                  appliedLocationFilter: data.applied_location_filter || ''
+                }
               );
               return;
             }
@@ -2869,25 +3932,26 @@
         const resumeProfile = parseResumeProfileJS(combinedText);
         resumeProfile.projects = extractProjectLinesJS(effectiveText);
         resumeProfile.educationDetails = extractEducationLinesJS(effectiveText);
-        detectedSkills = [...resumeProfile.skills, ...resumeProfile.tools].map(s => s.toUpperCase());
+        detectedSkills = [...(resumeProfile.coreSkills || []), ...(resumeProfile.secondarySkills || [])].map(s => s.toUpperCase());
         discoveredCareerPaths = discoverCareerPathsJS(combinedText, resumeProfile);
         transferableProfile = { engine: 'browser_capability_matcher' };
         renderCareerPathsUI();
 
         const pubAts = await fetchPublicAtsJobsClientSide();
         if (runSeq !== activeAnalyzeRunSeq) return;
-        const basePool = [...filterRolesForResumeText(combinedText), ...(pubAts || []).slice(0, 80)];
-        currentRoles = scoreAndExplainJobsJS(basePool, combinedText, resumeProfile, discoveredCareerPaths).slice(0, 24);
+        const basePool = [...filterRolesForResumeText(combinedText), ...(pubAts || [])];
+        const smartLoc = (resumeProfile.location && resumeProfile.location.smart_filter) || 'all';
+        currentRoles = scoreAndExplainJobsJS(basePool, combinedText, resumeProfile, discoveredCareerPaths, smartLoc).slice(0, 48);
         renderResumeAnalysisPanel(
-          `${candidateProfile.name || 'Candidate'} — Resume Analysis Summary`,
+          `${candidateProfile.name || 'Candidate'} — Extracted Applicant Profile`,
           resumeProfile,
           currentRoles,
-          { scroll: !renderedPhaseA && opts.autoScroll !== false }
+          { scroll: !renderedPhaseA && opts.autoScroll !== false, rawResumeText: effectiveText, appliedLocationFilter: smartLoc }
         );
       } finally {
         if (btn && runSeq === activeAnalyzeRunSeq) {
           btn.disabled = false;
-          btn.innerHTML = origBtnHtml;
+          btn.innerHTML = btn.dataset.origHtml || '<span>Extract Skills</span>';
         }
       }
     }
@@ -2895,68 +3959,277 @@
     let discoveredCareerPaths = [];
     let transferableProfile = null;
 
+    const ROLE_ARCHETYPES_JS = [
+      { title: 'UI Developer', domain: 'frontend_ui', searchTerms: ['ui developer', 'user interface developer', 'web ui developer'], skills: ['html', 'css', 'javascript', 'responsive design', 'ui development', 'tailwind css'], minYrs: 0 },
+      { title: 'Frontend Developer', domain: 'frontend_ui', searchTerms: ['frontend developer', 'front-end developer', 'frontend engineer', 'front-end engineer'], skills: ['javascript', 'typescript', 'react', 'html', 'css', 'responsive design'], minYrs: 0.5 },
+      { title: 'React / Next.js Developer', domain: 'frontend_ui', searchTerms: ['react developer', 'reactjs developer', 'react engineer', 'next.js developer'], skills: ['react', 'javascript', 'typescript', 'next.js', 'redux', 'css'], minYrs: 0.5 },
+      { title: 'UI Engineer', domain: 'frontend_ui', searchTerms: ['ui engineer', 'design systems engineer', 'ux engineer', 'frontend platform'], skills: ['javascript', 'typescript', 'css', 'react', 'design systems', 'web accessibility'], minYrs: 1 },
+      { title: 'Angular / Vue Frontend Engineer', domain: 'frontend_ui', searchTerms: ['angular developer', 'vue developer', 'web developer'], skills: ['javascript', 'typescript', 'angular', 'vue.js', 'html', 'css'], minYrs: 0.5 },
+      { title: 'Full-Stack Software Engineer', domain: 'fullstack', searchTerms: ['full stack developer', 'full-stack engineer', 'fullstack engineer', 'software engineer'], skills: ['javascript', 'typescript', 'react', 'node.js', 'rest api', 'sql'], minYrs: 1 },
+      { title: 'Backend / Software Engineer', domain: 'backend_software', searchTerms: ['backend engineer', 'backend developer', 'java developer', 'python developer', 'software engineer'], skills: ['java', 'spring boot', 'python', 'node.js', 'rest api', 'sql', 'postgresql', 'microservices'], minYrs: 1 },
+      { title: 'Product Support Engineer', domain: 'support_ops', searchTerms: ['product support engineer', 'product support', 'customer support engineer'], skills: ['troubleshooting', 'rest api', 'sql', 'root cause analysis', 'jira'], minYrs: 1 },
+      { title: 'Technical Support Engineer', domain: 'support_ops', searchTerms: ['technical support engineer', 'technical support', 'support engineer'], skills: ['troubleshooting', 'linux', 'sql', 'rest api', 'log analysis'], minYrs: 0.5 },
+      { title: 'Application Support Engineer', domain: 'support_ops', searchTerms: ['application support engineer', 'application support analyst'], skills: ['application support', 'sql', 'linux', 'incident management', 'log analysis'], minYrs: 1 },
+      { title: 'Production Support Engineer', domain: 'support_ops', searchTerms: ['production support engineer', 'production support'], skills: ['production support', 'incident management', 'sla management', 'sql', 'linux'], minYrs: 1 },
+      { title: 'L2 Support Engineer', domain: 'support_ops', searchTerms: ['l2 support', 'tier 2 support', 'escalation engineer'], skills: ['troubleshooting', 'root cause analysis', 'sql', 'rest api', 'monitoring'], minYrs: 1 },
+      { title: 'Customer Success Engineer (Technical)', domain: 'support_ops', searchTerms: ['customer success engineer', 'solutions engineer', 'implementation engineer'], skills: ['rest api', 'troubleshooting', 'sql', 'python'], minYrs: 1 },
+      { title: 'Technical Operations Engineer', domain: 'support_ops', searchTerms: ['technical operations', 'techops', 'application operations'], skills: ['monitoring', 'linux', 'sql', 'incident management', 'python'], minYrs: 1 },
+      { title: 'Cloud Support Engineer', domain: 'devops_cloud', searchTerms: ['cloud support engineer', 'cloud support associate', 'cloud operations'], skills: ['aws', 'linux', 'monitoring', 'troubleshooting'], minYrs: 0.5 },
+      { title: 'Junior DevOps Engineer', domain: 'devops_cloud', searchTerms: ['junior devops', 'devops associate', 'devops engineer'], skills: ['linux', 'git', 'docker', 'ci/cd', 'aws'], minYrs: 0.5 },
+      { title: 'DevOps Engineer', domain: 'devops_cloud', searchTerms: ['devops engineer', 'platform engineer', 'build and release engineer'], skills: ['kubernetes', 'docker', 'ci/cd', 'terraform', 'aws', 'linux'], minYrs: 2 },
+      { title: 'Site Reliability Engineer (SRE)', domain: 'devops_cloud', searchTerms: ['site reliability engineer', 'sre'], skills: ['linux', 'kubernetes', 'monitoring', 'incident management', 'python'], minYrs: 2 },
+      { title: 'Junior Generative AI / LLM Engineer', domain: 'ai_ml', searchTerms: ['generative ai', 'ai engineer', 'llm engineer', 'ml engineer'], skills: ['python', 'generative ai', 'rag', 'langchain', 'vector search'], minYrs: 0 },
+      { title: 'QA Automation / SDET Engineer', domain: 'qa_testing', searchTerms: ['qa engineer', 'sdet', 'test automation', 'quality engineer'], skills: ['test automation', 'cypress', 'playwright', 'selenium', 'rest api', 'javascript'], minYrs: 0.5 },
+      { title: 'Data / Business Analyst', domain: 'data_analytics', searchTerms: ['data analyst', 'business analyst', 'product analyst'], skills: ['sql', 'python', 'pandas', 'tableau', 'power bi'], minYrs: 0.5 },
+      { title: 'UI/UX & Product Designer', domain: 'ui_ux_design', searchTerms: ['product designer', 'ui/ux', 'ux designer', 'ui designer'], skills: ['figma', 'ui/ux design', 'wireframing', 'prototyping', 'user research'], minYrs: 0 }
+    ];
+
     function discoverCareerPathsJS(text, resumeProfile) {
-      const pool = new Set([...(resumeProfile.skills || []), ...(resumeProfile.tools || [])]);
+      const coreSet = new Set((resumeProfile.coreSkills || []).map(s => s.toLowerCase()));
+      const secSet = new Set((resumeProfile.secondarySkills || []).map(s => s.toLowerCase()));
+      const pinnedSkillSet = new Set((resumeProfile.pinnedSkills || []).map(s => s.toLowerCase()));
+      const pool = new Set([...(resumeProfile.skills || []), ...(resumeProfile.tools || []), ...coreSet, ...secSet, ...pinnedSkillSet]);
       const yrs = resumeProfile.yearsExp || 0;
-      const archetypes = [
-        { title: 'Product Support Engineer', skills: ['troubleshooting', 'rest api', 'sql', 'root cause analysis', 'jira'], minYrs: 1 },
-        { title: 'Technical Support Engineer', skills: ['troubleshooting', 'linux', 'sql', 'rest api', 'log analysis'], minYrs: 0.5 },
-        { title: 'Application Support Engineer', skills: ['application support', 'sql', 'linux', 'incident management', 'log analysis'], minYrs: 1 },
-        { title: 'Production Support Engineer', skills: ['production support', 'incident management', 'sla management', 'sql', 'linux'], minYrs: 1 },
-        { title: 'L2 Support Engineer', skills: ['troubleshooting', 'root cause analysis', 'sql', 'rest api', 'monitoring'], minYrs: 1 },
-        { title: 'SaaS Support Engineer', skills: ['troubleshooting', 'rest api', 'sql', 'sla management', 'aws'], minYrs: 1 },
-        { title: 'Customer Success Engineer (Technical)', skills: ['rest api', 'troubleshooting', 'sql', 'python'], minYrs: 1 },
-        { title: 'Implementation Support Engineer', skills: ['rest api', 'sql', 'troubleshooting', 'postman'], minYrs: 1 },
-        { title: 'Technical Operations Engineer', skills: ['monitoring', 'linux', 'sql', 'incident management', 'python'], minYrs: 1 },
-        { title: 'Cloud Support Engineer', skills: ['aws', 'linux', 'monitoring', 'troubleshooting'], minYrs: 0.5 },
-        { title: 'Junior DevOps Engineer', skills: ['linux', 'git', 'docker', 'ci/cd', 'aws'], minYrs: 0.5 },
-        { title: 'DevOps Engineer', skills: ['kubernetes', 'docker', 'ci/cd', 'terraform', 'aws', 'linux'], minYrs: 2 },
-        { title: 'Site Reliability Engineer (SRE)', skills: ['linux', 'kubernetes', 'monitoring', 'incident management', 'python'], minYrs: 2 },
-        { title: 'Junior Generative AI / LLM Engineer', skills: ['python', 'generative ai', 'rag', 'langchain', 'vector search'], minYrs: 0 },
-        { title: 'QA Automation / SDET Engineer', skills: ['python', 'rest api', 'postman', 'ci/cd', 'troubleshooting'], minYrs: 0.5 },
-        { title: 'Backend / Software Engineer', skills: ['java', 'spring boot', 'python', 'rest api', 'sql', 'mysql', 'postgresql', 'microservices'], minYrs: 1 },
-        { title: 'Full-Stack Software Engineer', skills: ['javascript', 'typescript', 'react', 'node.js', 'rest api', 'sql'], minYrs: 1 },
-        { title: 'UI/UX & Product Designer', skills: ['figma', 'ui/ux design', 'wireframing', 'prototyping', 'user research'], minYrs: 0 }
-      ];
-      return archetypes.map(a => {
-        const matched = a.skills.filter(s => pool.has(s) || [...pool].some(p => p.includes(s) || s.includes(p)));
-        const missing = a.skills.filter(s => !matched.includes(s));
-        if (matched.length === 0) return null;
-        let score = Math.round((matched.length / a.skills.length) * 78 + (yrs >= a.minYrs ? 18 : 6));
-        if (a.minYrs >= 2 && yrs < 1.5) score = Math.min(score, 62);
-        score = Math.max(25, Math.min(96, score));
+      const primaryDomain = resumeProfile.primaryDomain || 'general';
+      const primaryTitleLow = (resumeProfile.primaryTitle || '').toLowerCase();
+      const prevTitlesLow = (resumeProfile.previousTitles || []).map(t => t.toLowerCase());
+      const pinnedRolesLow = new Set((resumeProfile.pinnedRoles || []).map(r => r.toLowerCase()));
+      const targetRolesLow = Array.isArray(resumeProfile.targetRoles) && resumeProfile.targetRoles.length > 0
+        ? new Set(resumeProfile.targetRoles.map(r => r.toLowerCase()))
+        : null;
+      const transitionLow = (resumeProfile.careerTransition || '').toLowerCase();
+
+      const activeDomains = new Set(primaryDomain !== 'general' ? [primaryDomain] : []);
+      const countDom = arr => arr.filter(x => pool.has(x)).length;
+      if (countDom(["html", "css", "sass", "scss", "tailwind css", "bootstrap", "react", "next.js", "vue.js", "angular", "redux", "responsive design", "ui development", "frontend development"]) >= 2) activeDomains.add('frontend_ui');
+      if (countDom(["java", "spring boot", "golang", "rust", "django", "fastapi", "flask", "express.js", "nestjs", "microservices", "postgresql", "mongodb"]) >= 2) activeDomains.add('backend_software');
+      if (countDom(["production support", "application support", "technical support", "cloud support", "incident management", "sla management", "root cause analysis", "servicenow", "opsgenie", "log analysis"]) >= 2) activeDomains.add('support_ops');
+      if (countDom(["devops", "sre", "kubernetes", "docker", "terraform", "ansible", "jenkins", "aws", "prometheus", "grafana"]) >= 2) activeDomains.add('devops_cloud');
+      if (countDom(["generative ai", "rag", "langchain", "faiss", "vector search", "machine learning"]) >= 2) activeDomains.add('ai_ml');
+      if (countDom(["ui/ux design", "wireframing", "prototyping", "user research", "design systems", "figma"]) >= 2) activeDomains.add('ui_ux_design');
+
+      const results = [];
+      for (const a of ROLE_ARCHETYPES_JS) {
+        const aTitleLow = a.title.toLowerCase();
+        const isPinned = pinnedRolesLow.has(aTitleLow);
+        const isTarget = targetRolesLow ? targetRolesLow.has(aTitleLow) : false;
+        const isTransition = Boolean(transitionLow && transitionLow.split(/\W+/).filter(w => w.length >= 3).some(w => aTitleLow.includes(w)));
+        const sameDomain = (primaryDomain === 'general' && activeDomains.size === 0)
+          || activeDomains.has(a.domain)
+          || (primaryDomain === 'frontend_ui' && ['fullstack', 'ui_ux_design'].includes(a.domain))
+          || (primaryDomain === 'fullstack' && ['frontend_ui', 'backend_software'].includes(a.domain));
+
+        if (targetRolesLow && !isTarget && !isPinned && !isTransition && !sameDomain) continue;
+
+        const matched = [];
+        const domainSpecificMatches = [];
+        const missing = [];
+        let weightedPts = 0;
+        let totalW = 0;
+
+        for (const s of a.skills) {
+          const isUniv = UNIVERSAL_SUPPORTING_JS.has(s);
+          const w = pinnedSkillSet.has(s) ? 1.25 : ((isUniv && !sameDomain && secSet.has(s)) ? 0.35 : 1.0);
+          totalW += w;
+          const [ratio] = bestMatchRatioJS(s, [...pool]);
+          if (ratio > 0) {
+            matched.push(s);
+            weightedPts += ratio * w;
+            if (!isUniv) domainSpecificMatches.push(s);
+          } else {
+            missing.push(s);
+          }
+        }
+
+        // Anti-hijacking rule: never recommend unrelated domain roles solely from secondary tools (SQL, Jira, REST API)
+        if (!sameDomain && domainSpecificMatches.length === 0 && !isPinned && !isTarget && !isTransition) continue;
+        if (matched.length === 0 && !isPinned) continue;
+
+        let score = Math.round((weightedPts / Math.max(0.5, totalW)) * 76 + (yrs >= a.minYrs ? 16 : 6));
+        if (primaryTitleLow && primaryTitleLow === aTitleLow) score += 18;
+        else if (primaryTitleLow && (primaryTitleLow.includes(aTitleLow) || aTitleLow.includes(primaryTitleLow))) score += 12;
+        else if (prevTitlesLow.some(pt => pt.includes(aTitleLow) || aTitleLow.includes(pt))) score += 7;
+        else if (a.domain === primaryDomain && primaryDomain !== 'general') score += 5;
+        else if (!sameDomain && !isPinned && !isTransition) score -= 12;
+
+        if (aTitleLow.includes('angular / vue') && !pool.has('angular') && !pool.has('vue.js') && !isPinned) {
+          score = Math.min(score, 68);
+        }
+
+        if (isPinned) score += 10;
+        if (a.minYrs >= 2 && yrs < 1.5 && !isPinned) score = Math.min(score, 62);
+        score = Math.max(20, Math.min(97, score));
         const tier = score >= 75 ? 'High Match' : (score >= 55 ? 'Transferable Match' : 'Career Transition');
-        return {
+
+        results.push({
           title: a.title,
+          domain: a.domain,
+          pinned: isPinned,
+          search_terms: a.searchTerms,
           tier,
           compatibility_score: score,
           matched_skills: matched,
           skills_to_learn: missing,
           why_relevant: `Matches ${matched.join(', ')}${missing.length ? `; builds toward ${missing.slice(0, 2).join(', ')}` : ''}.`
-        };
-      }).filter(Boolean).sort((a, b) => b.compatibility_score - a.compatibility_score).slice(0, 12);
+        });
+      }
+
+      // Include custom user-added target/pinned roles
+      const seen = new Set(results.map(r => r.title.toLowerCase()));
+      for (const customRole of [...(resumeProfile.pinnedRoles || []), ...(resumeProfile.targetRoles || [])]) {
+        const clean = (customRole || '').trim();
+        if (!clean || seen.has(clean.toLowerCase())) continue;
+        seen.add(clean.toLowerCase());
+        const isPin = pinnedRolesLow.has(clean.toLowerCase());
+        results.push({
+          title: clean,
+          domain: primaryDomain,
+          pinned: isPin,
+          search_terms: [clean.toLowerCase()],
+          tier: isPin ? 'High Match' : 'Transferable Match',
+          compatibility_score: isPin ? 88 : 74,
+          matched_skills: [...coreSet].slice(0, 4),
+          skills_to_learn: [],
+          why_relevant: 'Selected directly in your confirmed applicant profile.'
+        });
+      }
+
+      return results
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.compatibility_score - a.compatibility_score)
+        .slice(0, 14);
     }
 
-    function scoreAndExplainJobsJS(jobs, resumeText, resumeProfile, careerPaths) {
-      const scored = applyPerJobAtsScoring(jobs, resumeText);
-      const lowRes = (resumeText || '').toLowerCase();
-      return scored.map(j => {
+    const GENERIC_ROLE_WORDS_JS = new Set([
+      "engineer", "developer", "associate", "junior", "senior", "specialist", "analyst", "manager",
+      "operations", "production", "product", "design", "management", "coordinator",
+      "researcher", "systems", "software", "enterprise", "graduate", "intern", "trainee"
+    ]);
+
+    function matchJobToCareerPathJS(jobTitle, careerPaths) {
+      const tLow = (jobTitle || '').toLowerCase();
+      if (!tLow) return null;
+      let best = null;
+      let bestScore = 0;
+      for (const p of (careerPaths || [])) {
+        const pLow = (p.title || '').toLowerCase();
+        const terms = [pLow, ...(p.search_terms || [])];
+        let hit = 0;
+        for (const st of terms) {
+          if (!st) continue;
+          if (tLow.includes(st)) {
+            hit = Math.max(hit, st === pLow ? 1.4 : 1.15);
+          } else {
+            const domainWords = st.split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !GENERIC_ROLE_WORDS_JS.has(w));
+            if (domainWords.length >= 2 && domainWords.every(w => tLow.includes(w))) {
+              hit = Math.max(hit, 0.9);
+            } else if (domainWords.length === 1 && ["devops", "sre", "rag", "llm", "qa", "sdet", "ux", "ui", "frontend", "react", "angular", "vue", "fullstack", "backend", "java", "python", "support", "cloud"].includes(domainWords[0])) {
+              if (wordPresentJS(domainWords[0], tLow)) hit = Math.max(hit, 0.7);
+            }
+          }
+        }
+        if (hit > 0) {
+          const weighted = hit * ((p.compatibility_score || 50) / 100) * (p.pinned ? 1.15 : 1.0);
+          if (weighted > bestScore) {
+            bestScore = weighted;
+            best = p;
+          }
+        }
+      }
+      return best;
+    }
+
+    function buildIndividualJobExplanationJS(job, ats, matchPath, seniorityGap) {
+      const title = job.title || 'this role';
+      const company = job.company || 'the employer';
+      const source = job.source || job.portal_type || 'portal';
+      if (ats.insufficient_jd) {
+        const via = matchPath ? matchPath.title : 'your target role profile';
+        return `${company} (${source}) provides a brief listing summary for ${title} without a full technical breakdown; surfaced via alignment with ${via}. Open the posting to verify detailed stack requirements.`;
+      }
+      const strengths = (ats.key_strengths || []).filter(s => !/yrs|experience/i.test(s));
+      const missing = ats.missing_mandatory_skills || [];
+      const resps = (ats.matched_responsibilities || []).map(r => r.replace(/_/g, ' '));
+      const reqTotal = (ats.required_skills_detected || []).length + (ats.required_tools_detected || []).length;
+      const expNote = (ats.experience && ats.experience.note) || '';
+
+      const parts = [];
+      if (strengths.length > 0) {
+        const ratioTxt = reqTotal > 0 ? ` (${strengths.length}/${reqTotal} detected stack requirements)` : '';
+        parts.push(`For ${title} at ${company}, your profile matches ${strengths.slice(0, 4).join(', ')}${ratioTxt}`);
+      } else if (matchPath) {
+        parts.push(`For ${title} at ${company}, role responsibilities align with ${matchPath.title}`);
+      }
+      if (resps.length > 0) parts.push(`covers ${resps.slice(0, 2).join(', ')} duties`);
+      if (expNote) parts.push(`experience check: ${expNote}`);
+
+      let msg = parts.length > 0 ? `${parts.join('; ')}.` : `Evaluated against ${title} at ${company}.`;
+      if (matchPath && !(job.title || '').toLowerCase().includes(matchPath.title.toLowerCase())) {
+        msg += ` Matched via target path: ${matchPath.title}.`;
+      }
+      if (missing.length > 0) msg += ` Missing from posting requirements: ${missing.slice(0, 3).join(', ')}.`;
+      if (seniorityGap) msg += ' Note: Posting asks for senior-level experience compared to your current timeline.';
+      return msg;
+    }
+
+    function scoreAndExplainJobsJS(jobs, resumeText, resumeProfile, careerPaths, locationFilter = 'all') {
+      const domainTrapRx = /\b(accountant|accounting|payroll|recruiter|recruitment|talent acquisition|legal counsel|paralegal|sales development|business development|sales executive|account executive|marketing|brand manager|copywriter|collections|bookkeeper|audit manager|hr generalist|people operations|sdr|bdr)\b/i;
+      const applicantCountry = (resumeProfile && resumeProfile.location && resumeProfile.location.country) || '';
+      const candYrs = resumeProfile ? resumeProfile.yearsExp : null;
+      const scored = applyPerJobAtsScoring(jobs, resumeText, resumeProfile);
+
+      const out = [];
+      for (const j of scored) {
         const tLow = (j.title || '').toLowerCase();
-        const matchPath = (careerPaths || []).find(p => tLow.includes(p.title.toLowerCase()) || p.title.toLowerCase().split(' ').filter(w => w.length > 3).some(w => tLow.includes(w)));
-        const score = j.ats_breakdown ? j.ats_breakdown.overall : (j.match_score || 0);
-        const tier = score >= 75 ? 'High Match' : (score >= 55 ? 'Transferable Match' : (score >= 38 ? 'Career Transition' : 'Low Match'));
-        const strengths = (j.ats_breakdown && j.ats_breakdown.key_strengths) || [];
-        return {
+        if (domainTrapRx.test(tLow)) continue;
+        const [geoOk, geoPrio] = isJobGeoEligibleJS(j, locationFilter, applicantCountry);
+        if (!geoOk) continue;
+
+        const matchPath = matchJobToCareerPathJS(j.title, careerPaths);
+        const ats = j.ats_breakdown || {};
+        const strengths = (ats.key_strengths || []).filter(s => !/yrs|experience/i.test(s));
+        const secSet = new Set((resumeProfile && resumeProfile.secondarySkills) || []);
+        const coreStrengths = strengths.filter(s => {
+          const baseTerm = s.split(' (')[0].trim().toLowerCase();
+          return !secSet.has(baseTerm) && !UNIVERSAL_SUPPORTING_JS.has(baseTerm);
+        });
+        if (!matchPath && (strengths.length < 3 || (secSet.size > 0 && coreStrengths.length < 2))) continue;
+
+        const isSeniorPost = /\b(senior|sr\.?|staff|lead|principal|architect|director|vp|manager|iii|iv|v|l[5-7])\b/i.test(tLow);
+        const seniorityGap = Boolean(isSeniorPost && (candYrs === null || candYrs === undefined || candYrs < 3.5));
+
+        let score = ats.insufficient_jd ? null : (ats.overall ?? null);
+        if (score !== null && strengths.length === 0 && score >= 45) score = 34;
+        if (score !== null && seniorityGap && score > 64) score = 64;
+        if (ats && score !== null) ats.overall = score;
+
+        const tier = ats.insufficient_jd
+          ? (matchPath ? 'Transferable Match' : 'Career Transition')
+          : (score >= 75 && !seniorityGap ? 'High Match' : (score >= 55 ? 'Transferable Match' : (score >= 38 ? 'Career Transition' : 'Low Match')));
+
+        if (!ats.insufficient_jd && tier === 'Low Match' && (score || 0) < 35 && !matchPath) continue;
+
+        out.push({
           ...j,
+          match_score: score,
+          insufficient_jd: Boolean(ats.insufficient_jd),
+          assessment_status: ats.assessment_status || 'Full JD Evaluated',
+          ats_breakdown: ats,
           match_tier: tier,
+          geo_priority: geoPrio,
+          pinned_role_match: Boolean(matchPath && matchPath.pinned),
           matched_via_role: matchPath ? matchPath.title : 'Resume Skill Alignment',
           transferable_skills: strengths,
-          why_it_matches: matchPath
-            ? `Related to ${matchPath.title}: ${matchPath.why_relevant}`
-            : (strengths.length > 0 ? `Matches your capabilities in ${strengths.slice(0, 3).join(', ')}.` : 'Overlapping technical capabilities.')
-        };
-      }).filter(j => j.match_tier !== 'Low Match' || (j.match_score || 0) >= 35)
-        .sort((a, b) => (b.match_score || 0) - (a.match_score || 0));
+          missing_mandatory_skills: ats.missing_mandatory_skills || [],
+          why_it_matches: buildIndividualJobExplanationJS(j, ats, matchPath, seniorityGap)
+        });
+      }
+
+      return out.sort((a, b) =>
+        (a.insufficient_jd ? 1 : 0) - (b.insufficient_jd ? 1 : 0) ||
+        (b.pinned_role_match ? 1 : 0) - (a.pinned_role_match ? 1 : 0) ||
+        (a.geo_priority ?? 2) - (b.geo_priority ?? 2) ||
+        ((b.match_score ?? -1) - (a.match_score ?? -1))
+      );
     }
 
     function searchByRelatedRoleTitle(roleTitle) {
@@ -3333,7 +4606,10 @@
       const safeCardId = escHtml(r.id);
       const jobSource = r.source || r.portal_type || 'Hiring Portal';
       const applyUrl = r.apply_url || r.direct_apply_url || '#';
-      const atsScore = r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0);
+      const isLimitedJd = Boolean(r.insufficient_jd || (r.ats_breakdown && r.ats_breakdown.insufficient_jd));
+      const rawAtsVal = r.ats_breakdown ? r.ats_breakdown.overall : r.match_score;
+      const atsScore = (!isLimitedJd && typeof rawAtsVal === 'number') ? rawAtsVal : null;
+      const fbVerdict = jobFeedbackMap[r.id] || '';
       const datePostedText = r.date_posted || r.date_posted_str || (r.hours_ago !== undefined ? `${r.hours_ago}h ago` : 'Verified Open');
       const empType = r.employment_type || ((r.work_mode || '').split('·')[0] || 'Full-time').trim();
       const workMode = r.work_mode || empType;
@@ -3345,8 +4621,12 @@
       const jdText = (r.jd_full || r.pitch || '').trim();
       const sections = parseJobSectionsJS(jdText);
 
-      // Compute matching & missing skills relative to uploaded resume
-      const resumeSkillsSet = new Set((typeof parsedResumeSkills !== 'undefined' && Array.isArray(parsedResumeSkills) ? parsedResumeSkills : []).map(s => String(s).toLowerCase()));
+      // Compute matching & missing skills relative to uploaded/confirmed profile
+      const resumeSkillsSet = new Set([
+        ...(editableApplicantProfile.core_skills || []),
+        ...(editableApplicantProfile.secondary_skills || []),
+        ...(typeof detectedSkills !== 'undefined' && Array.isArray(detectedSkills) ? detectedSkills : [])
+      ].map(s => String(s).toLowerCase()));
       const jobSkills = Array.isArray(r.skills) && r.skills.length > 0 ? r.skills : (Array.isArray(r.core_skills) ? r.core_skills : []);
       const matchingSkills = (Array.isArray(r.transferable_skills) && r.transferable_skills.length > 0)
         ? r.transferable_skills
@@ -3373,7 +4653,9 @@
               </div>
               <div class="flex items-center gap-2">
                 ${r.match_tier ? `<span class="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-white dark:bg-black text-black dark:text-white border border-blue-200 dark:border-blue-800">${escHtml(r.match_tier)}</span>` : ''}
-                ${atsScore > 0 ? `<span class="text-xs font-mono font-bold px-3 py-1 rounded-full ${atsScore >= 75 ? 'bg-blue-600 text-white border-blue-700' : 'bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-200 border-blue-300 dark:border-blue-700'} border">${escHtml(atsScore)}% ATS Match</span>` : ''}
+                ${isLimitedJd
+                  ? `<span class="text-xs font-mono font-semibold px-3 py-1 rounded-full bg-white dark:bg-black text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800" title="Insufficient job description detail for a precise compatibility percentage">Limited Assessment</span>`
+                  : (atsScore !== null && atsScore > 0 ? `<span class="text-xs font-mono font-bold px-3 py-1 rounded-full ${atsScore >= 75 ? 'bg-blue-600 text-white border-blue-700' : 'bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-200 border-blue-300 dark:border-blue-700'} border">${escHtml(atsScore)}% ATS Match</span>` : '')}
               </div>
             </div>
 
@@ -3409,6 +4691,14 @@
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/60 rounded-xl px-3 py-2">
               <span class="text-black/75 dark:text-blue-200/80">${escHtml(automationHint)}</span>
               <span class="font-mono font-semibold text-blue-700 dark:text-blue-300 shrink-0">Status: ${escHtml(cardStatus)}</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-blue-950/65 dark:text-blue-200/75">
+              <span>${escHtml((r.ats_breakdown && r.ats_breakdown.disclaimer) || 'Estimated compatibility based on your resume vs. this job posting — not an official employer ATS score.')}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="font-mono">Match feedback:</span>
+                <button type="button" data-cid="${safeCardId}" onclick="submitJobFeedback(this.dataset.cid, 'relevant')" class="px-2 py-0.5 rounded-md border text-[11px] font-semibold transition ${fbVerdict === 'relevant' ? 'bg-blue-600 text-white border-blue-700' : 'bg-white dark:bg-black text-black/80 dark:text-blue-200 border-blue-200 dark:border-blue-800 hover:bg-blue-50'}">👍 Relevant</button>
+                <button type="button" data-cid="${safeCardId}" onclick="submitJobFeedback(this.dataset.cid, 'not_relevant')" class="px-2 py-0.5 rounded-md border text-[11px] font-semibold transition ${fbVerdict === 'not_relevant' ? 'bg-black text-white dark:bg-white dark:text-black border-black' : 'bg-white dark:bg-black text-black/80 dark:text-blue-200 border-blue-200 dark:border-blue-800 hover:bg-blue-50'}">👎 Not Relevant</button>
+              </div>
             </div>
           </div>
 
@@ -3517,9 +4807,52 @@
       renderRoles();
     }
 
+    let jobFeedbackMap = JSON.parse(localStorage.getItem('rj_job_feedback') || '{}');
+
+    async function submitJobFeedback(cardId, verdict) {
+      const job = lastRenderedCards.find(c => c.id === cardId) || currentRoles.find(c => c.id === cardId);
+      jobFeedbackMap[cardId] = verdict;
+      localStorage.setItem('rj_job_feedback', JSON.stringify(jobFeedbackMap));
+      if (HAS_LOCAL_BACKEND && job) {
+        try {
+          await fetch('/api/feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              job_id: cardId,
+              company: job.company || '',
+              title: job.title || '',
+              source: job.source || job.portal_type || '',
+              verdict
+            })
+          });
+        } catch (e) {}
+      }
+      renderRoles();
+    }
+
+    async function clearAllCandidateData() {
+      if (!confirm('Clear your saved resume, profile details, API keys, and application tracking data?')) return;
+      ['rj_candidate_profile', 'rj_confirmed_applicant_profile', 'rj_application_history', 'rj_applied_cards', 'rj_job_feedback'].forEach(k => localStorage.removeItem(k));
+      if (HAS_LOCAL_BACKEND) {
+        try {
+          await fetch('/api/profile/clear', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        } catch (e) {}
+      }
+      candidateProfile = {};
+      populateVaultFormFields();
+      const statusEl = document.getElementById('vault-save-status');
+      if (statusEl) {
+        statusEl.innerText = '✓ All personal data cleared.';
+        statusEl.classList.remove('hidden');
+        setTimeout(() => statusEl.classList.add('hidden'), 3000);
+      }
+    }
+
     function renderRoles() {
       const grid = document.getElementById('roles-grid');
       const catFilter = document.getElementById('category-filter').value;
+      const sourceFilter = document.getElementById('source-filter') ? document.getElementById('source-filter').value : 'all';
       const location = document.getElementById('location-select').value;
       const sortMode = document.getElementById('sort-select') ? document.getElementById('sort-select').value : 'ats';
       const hideApplied = document.getElementById('hide-applied-toggle') ? document.getElementById('hide-applied-toggle').checked : false;
@@ -3531,21 +4864,25 @@
           : (sortMode === 'applicants' ? 'Sorted by Fewest Applicants' : 'Sorted by Best ATS Match');
       }
 
+      const applicantCountry = (editableApplicantProfile && editableApplicantProfile.location && editableApplicantProfile.location.country) || candidateProfile.country || '';
+      const workModePref = (editableApplicantProfile && editableApplicantProfile.work_mode_pref) || 'Any';
+      const empTypePref = (editableApplicantProfile && editableApplicantProfile.employment_type_pref) || 'Any';
+
       let filtered = currentRoles.filter(r => {
         if (catFilter !== 'all' && r.category !== catFilter) return false;
-        if (location && location !== 'all') {
-          const jobLoc = `${r.location || ''} ${r.work_mode || ''} ${(r.alternate_locations || []).join(' ')}`.toLowerCase();
-          const locLow = location.toLowerCase();
-          if (locLow === 'remote') {
-            if (!jobLoc.includes('remote') && !jobLoc.includes('anywhere') && !jobLoc.includes('distributed')) return false;
-          } else if (locLow === 'india') {
-            const indiaTokens = ['india', 'pune', 'bengaluru', 'bangalore', 'mumbai', 'nagpur', 'hyderabad', 'delhi', 'ncr', 'chennai', 'noida', 'gurugram', 'gurgaon', 'kolkata', 'ahmedabad', 'remote'];
-            if (!indiaTokens.some(tok => jobLoc.includes(tok))) return false;
-          } else if (locLow === 'bengaluru') {
-            if (!jobLoc.includes('bengaluru') && !jobLoc.includes('bangalore')) return false;
-          } else {
-            if (!jobLoc.includes(locLow)) return false;
-          }
+        const rSrc = (r.source || r.portal_type || '').toLowerCase();
+        if (sourceFilter && sourceFilter !== 'all' && !rSrc.includes(sourceFilter.toLowerCase())) return false;
+        const [geoOk, geoPrio] = isJobGeoEligibleJS(r, location, applicantCountry);
+        if (!geoOk) return false;
+        r._geo_prio = geoPrio;
+        if (empTypePref && empTypePref !== 'Any' && empTypePref !== 'Full-time') {
+          const wm = `${r.employment_type || ''} ${r.work_mode || ''} ${r.title || ''}`.toLowerCase();
+          if (empTypePref === 'Internship' && !/\b(intern|internship|trainee)\b/.test(wm)) return false;
+          if (empTypePref === 'Contract' && !/\b(contract|freelance|consultant)\b/.test(wm)) return false;
+        }
+        if (workModePref === 'Remote') {
+          const wm = `${r.location || ''} ${r.work_mode || ''}`.toLowerCase();
+          if (!/\b(remote|anywhere|distributed|work from home)\b/.test(wm)) return false;
         }
         return true;
       });
@@ -3558,8 +4895,12 @@
       }
 
       cards.sort((a, b) => {
-        const aAts = a.ats_breakdown ? a.ats_breakdown.overall : (a.match_score || 0);
-        const bAts = b.ats_breakdown ? b.ats_breakdown.overall : (b.match_score || 0);
+        const aLim = Boolean(a.insufficient_jd || (a.ats_breakdown && a.ats_breakdown.insufficient_jd));
+        const bLim = Boolean(b.insufficient_jd || (b.ats_breakdown && b.ats_breakdown.insufficient_jd));
+        const aRaw = a.ats_breakdown ? a.ats_breakdown.overall : a.match_score;
+        const bRaw = b.ats_breakdown ? b.ats_breakdown.overall : b.match_score;
+        const aAts = (!aLim && typeof aRaw === 'number') ? aRaw : -1;
+        const bAts = (!bLim && typeof bRaw === 'number') ? bRaw : -1;
         if (sortMode === 'recent') {
           return (a.hours_ago ?? 999) - (b.hours_ago ?? 999) || bAts - aAts;
         }
@@ -3568,7 +4909,10 @@
           const bApp = (b.applicants !== null && b.applicants !== undefined) ? Number(b.applicants) : 999999;
           return aApp - bApp || bAts - aAts;
         }
-        return bAts - aAts || (a.hours_ago ?? 999) - (b.hours_ago ?? 999);
+        return (aLim ? 1 : 0) - (bLim ? 1 : 0)
+          || ((a._geo_prio ?? a.geo_priority ?? 2) - (b._geo_prio ?? b.geo_priority ?? 2))
+          || (bAts - aAts)
+          || ((a.hours_ago ?? 999) - (b.hours_ago ?? 999));
       });
 
       lastRenderedCards = cards;
@@ -3607,7 +4951,9 @@
         const jobLocation = r.location || location;
         const jobSource = r.source || r.portal_type || 'Hiring Portal';
         const datePostedText = r.date_posted || r.date_posted_str || `${r.hours_ago}h ago`;
-        const atsScore = r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0);
+        const isLim = Boolean(r.insufficient_jd || (r.ats_breakdown && r.ats_breakdown.insufficient_jd));
+        const rawScore = r.ats_breakdown ? r.ats_breakdown.overall : r.match_score;
+        const atsScore = (!isLim && typeof rawScore === 'number') ? rawScore : null;
         const isSelected = r.id === selectedJobId;
         const isApplied = Boolean(appliedCardsMap[r.id]);
         const safeCardId = escHtml(r.id);
@@ -3632,11 +4978,15 @@
                   ${escHtml(r.title)}
                 </h3>
               </div>
-              ${atsScore > 0 ? `
+              ${isLim ? `
+                <span class="shrink-0 inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-black text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800" title="Brief employer listing — open posting for full stack details">
+                  Limited JD
+                </span>
+              ` : (atsScore !== null && atsScore > 0 ? `
                 <span class="shrink-0 inline-flex items-center text-[11px] font-mono font-bold px-2 py-0.5 rounded-full ${atsScore >= 75 ? 'bg-blue-600 text-white' : 'bg-white dark:bg-black text-black dark:text-blue-200 border border-blue-200 dark:border-blue-800'}">
                   ${escHtml(atsScore)}% ATS
                 </span>
-              ` : ''}
+              ` : '')}
             </div>
 
             <div class="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-black/70 dark:text-blue-200/75">
@@ -3822,14 +5172,25 @@
       document.getElementById('session-modal').classList.add('hidden');
     }
 
+    function renumberVaultSections() {
+      const form = document.getElementById('vault-form');
+      if (!form) return;
+      let seq = 1;
+      form.querySelectorAll('[data-vault-section]').forEach(sec => {
+        if (sec.classList.contains('hidden')) return;
+        const numEl = sec.querySelector('[data-vault-sec-num]');
+        if (numEl) numEl.innerText = `${seq++}.`;
+      });
+    }
+
     function openVaultModal() {
       populateVaultFormFields();
       const diskSec = document.getElementById('vault-disk-section');
       if (diskSec) diskSec.classList.toggle('hidden', !HAS_LOCAL_BACKEND);
-      const pitchNum = document.getElementById('vault-pitch-sec-num');
-      if (pitchNum) pitchNum.innerText = HAS_LOCAL_BACKEND ? '6.' : '5.';
+      renumberVaultSections();
       document.getElementById('vault-modal').classList.remove('hidden');
     }
+    setTimeout(renumberVaultSections, 0);
 
     function closeVaultModal() {
       document.getElementById('vault-modal').classList.add('hidden');
