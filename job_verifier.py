@@ -155,8 +155,46 @@ def is_blocked_ssrf_url(url):
     return False, ""
 
 
+UNTRUSTED_AGGREGATOR_DOMAINS = (
+    "remotive.com",
+    "arbeitnow.com",
+    "jobicy.com",
+    "himalayas.app",
+    "jooble.",
+    "neuvoo.",
+    "talent.com",
+    "ziprecruiter.",
+    "careerjet.",
+    "bebee.",
+    "learn4good.",
+    "grabjobs.",
+    "tarta.ai",
+    "lensa.com",
+    "simplyhired.",
+    "recruit.net",
+    "postjobfree.",
+    "adzuna.",
+    "snagajob.",
+    "jobrapido.",
+    "whatjobs.",
+    "topgenaijobs.com",
+)
+
+
+def is_untrusted_aggregator_url(url):
+    """Return (True, reason) if URL belongs to a third-party aggregator, scraper, or content farm."""
+    raw = (url or "").strip()
+    if not raw:
+        return False, ""
+    host = (urllib.parse.urlparse(raw).hostname or "").strip().lower()
+    for bad in UNTRUSTED_AGGREGATOR_DOMAINS:
+        if bad in host:
+            return True, f"Filtered third-party aggregator or unverified content site ({host})"
+    return False, ""
+
+
 def is_search_or_listing_url(url):
-    """Return (True, reason) if URL is missing, unsafe (SSRF), or points to a generic search/careers directory."""
+    """Return (True, reason) if URL is missing, unsafe (SSRF), untrusted aggregator, or generic search directory."""
     raw = (url or "").strip()
     if not raw:
         return True, "Missing direct application URL"
@@ -164,6 +202,10 @@ def is_search_or_listing_url(url):
     blocked_ssrf, ssrf_reason = is_blocked_ssrf_url(raw)
     if blocked_ssrf:
         return True, ssrf_reason
+
+    agg_bad, agg_reason = is_untrusted_aggregator_url(raw)
+    if agg_bad:
+        return True, agg_reason
 
     parsed = urllib.parse.urlparse(raw)
 

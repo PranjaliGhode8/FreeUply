@@ -93,22 +93,26 @@
 
   function buildOfflineGroundedAnswer(prompt, profile) {
     const q = String(prompt || "").toLowerCase();
-    const role = profile.currentRole || "Software & Support Engineer";
-    const co = profile.currentCompany ? ` at ${profile.currentCompany}` : "";
-    const exp = profile.experience ? `${profile.experience} years of experience` : "hands-on experience";
-    const skills = profile.skills || "technical troubleshooting, APIs, customer support, and cross-functional delivery";
+    const normQ = q.replace(/[^a-z0-9]+/g, " ").trim();
+    const savedMap = (profile && profile.saved_question_answers) || {};
+    if (normQ && savedMap[normQ]) return savedMap[normQ];
+    for (const [sk, sv] of Object.entries(savedMap)) {
+      if (sk.length >= 6 && normQ.includes(sk) && sv) return sv;
+    }
+
+    const role = (profile && (profile.currentRole || profile.current_title)) ? ` as a ${profile.currentRole || profile.current_title}` : "";
+    const co = (profile && (profile.currentCompany || profile.current_company)) ? ` at ${profile.currentCompany || profile.current_company}` : "";
+    const exp = (profile && profile.experience) ? `${profile.experience} of verified experience` : "my documented background";
+    const skills = (profile && profile.skills) ? profile.skills : "the verified skills and projects on my attached resume";
     const companyName = (document.querySelector('meta[property="og:site_name"]')?.content || document.title.split(/[|\-–]/)[0] || "your team").trim();
 
     if (q.includes("why ") || q.includes("interest") || q.includes("motivat")) {
-      return `I am excited about ${companyName} because of its strong focus on craft, fast iteration, and reliable user-facing engineering. With ${exp} as a ${role}${co} working across ${skills}, I can contribute immediately to product quality and customer outcomes.`;
+      return `I am interested in joining ${companyName} because this opening aligns directly with ${exp}${role}${co} and my hands-on work with ${skills}.`;
     }
     if (q.includes("cross-functional") || q.includes("collaborat") || q.includes("stakeholder")) {
-      return `In my work as a ${role}${co}, I regularly partner across engineering, product, and customer teams to reproduce user issues, prioritize fixes, and align release timelines using clear documentation and shared triage workflows (${skills}).`;
+      return `Drawing on ${exp}${role}${co}, I collaborate across engineering and stakeholder teams with clear documentation and structured problem-solving (${skills}).`;
     }
-    if (q.includes("api") || q.includes("troubleshoot") || q.includes("integrat") || q.includes("debug") || q.includes("technical")) {
-      return `I bring ${exp} troubleshooting technical issues end-to-end—inspecting API requests, logs, auth headers, webhook payloads, and integration configs to isolate root causes and document reproducible steps (${skills}).`;
-    }
-    return `With ${exp} as a ${role}${co}, my background in ${skills} prepares me to deliver reliable solutions and collaborate closely with the team.`;
+    return `Based on ${exp}${role}${co}, my verified background in ${skills} aligns with the requirements of this position.`;
   }
 
   function collectVisibleQuestions(includeFilled = false) {

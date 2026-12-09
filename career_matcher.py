@@ -239,20 +239,35 @@ ROLE_ARCHETYPES = [
         "typical_seniority": "mid",
     },
     {
-        "title": "L2 Support Engineer",
-        "search_terms": ["l2 support", "tier 2 support", "escalation engineer"],
+        "title": "L1 / L2 Support Engineer",
+        "domain": "support_ops",
+        "search_terms": ["l1 support", "l2 support", "l1/l2 support", "tier 1 support", "tier 2 support", "escalation engineer"],
         "clusters": ["incident_and_production_ops", "technical_and_api_troubleshooting"],
         "core_skills": ["troubleshooting", "root cause analysis", "sql", "rest api", "monitoring"],
-        "min_years": 1.0,
-        "typical_seniority": "mid",
+        "min_years": 0.5,
+        "typical_seniority": "junior",
     },
     {
-        "title": "SaaS Support Engineer",
-        "search_terms": ["saas support", "cloud support", "software support engineer"],
+        "title": "IT Support & System Support Engineer",
+        "domain": "support_ops",
+        "search_terms": [
+            "it support engineer", "system support engineer", "systems support engineer",
+            "desktop support engineer", "service desk analyst", "help desk analyst",
+            "associate technical support engineer",
+        ],
+        "clusters": ["technical_and_api_troubleshooting", "customer_facing_enablement", "cloud_and_infrastructure"],
+        "core_skills": ["troubleshooting", "linux", "networking", "incident management"],
+        "min_years": 0.0,
+        "typical_seniority": "junior",
+    },
+    {
+        "title": "SaaS & Software Support Engineer",
+        "domain": "support_ops",
+        "search_terms": ["saas support", "software support engineer", "cloud support", "product support specialist"],
         "clusters": ["customer_facing_enablement", "technical_and_api_troubleshooting", "cloud_and_infrastructure"],
         "core_skills": ["troubleshooting", "rest api", "sql", "sla management", "aws"],
-        "min_years": 1.0,
-        "typical_seniority": "mid",
+        "min_years": 0.5,
+        "typical_seniority": "junior",
     },
     {
         "title": "Customer Success Engineer (Technical)",
@@ -399,6 +414,286 @@ ROLE_ARCHETYPES = [
         "typical_seniority": "mid",
     },
 ]
+
+# Comprehensive job-title variation families for multi-variation search & role expansion.
+# Maps any role family trigger to equivalent & adjacent job titles + domain keywords.
+ROLE_VARIATION_FAMILIES = [
+    {
+        "family": "Production, Technical & Application Support",
+        "triggers": [
+            "production support", "technical support", "product support", "application support",
+            "it support", "l1 support", "l2 support", "l1 / l2 support", "l1/l2 support",
+            "desktop support", "service desk", "help desk", "software support",
+            "system support", "systems support", "support engineer", "customer support engineer",
+            "associate technical support", "tech support", "escalation engineer",
+        ],
+        "variations": [
+            "Production Support Engineer",
+            "Technical Support Engineer",
+            "Product Support Engineer",
+            "Application Support Engineer",
+            "IT Support Engineer",
+            "L1 / L2 Support Engineer",
+            "Desktop Support Engineer",
+            "Service Desk Analyst",
+            "Software Support Engineer",
+            "System Support Engineer",
+            "Associate Technical Support Engineer",
+            "Customer Support Engineer",
+            "Cloud Support Engineer",
+            "Technical Operations Engineer",
+        ],
+        "title_phrases": [
+            "production support", "technical support", "product support", "application support",
+            "it support", "l1 support", "l2 support", "tier 1 support", "tier 2 support",
+            "desktop support", "service desk", "help desk", "software support",
+            "system support", "systems support", "associate technical support",
+            "support engineer", "support analyst", "support specialist", "customer support engineer",
+            "cloud support", "technical operations", "application operations", "escalation engineer",
+            "solutions support", "implementation support",
+        ],
+        "keywords": [
+            "incident management", "troubleshooting", "root cause analysis", "sla",
+            "servicenow", "jira", "log analysis", "monitoring", "linux", "sql",
+        ],
+    },
+    {
+        "family": "Frontend & UI Engineering",
+        "triggers": [
+            "ui developer", "ui engineer", "frontend", "front-end", "front end",
+            "react developer", "reactjs", "next.js", "angular developer", "vue developer",
+            "web developer", "javascript developer", "design systems engineer",
+        ],
+        "variations": [
+            "UI Developer",
+            "Frontend Developer",
+            "Frontend Software Engineer",
+            "React Developer",
+            "Next.js Developer",
+            "UI Engineer",
+            "Web Developer",
+            "JavaScript / TypeScript Developer",
+            "Angular Developer",
+            "Vue.js Developer",
+            "Design Systems Engineer",
+            "Associate Frontend Engineer",
+        ],
+        "title_phrases": [
+            "ui developer", "ui engineer", "frontend developer", "front-end developer",
+            "frontend engineer", "front-end engineer", "react developer", "react engineer",
+            "next.js", "angular developer", "vue developer", "web developer",
+            "design systems engineer", "ux engineer", "javascript engineer", "client engineer",
+        ],
+        "keywords": ["react", "javascript", "typescript", "html", "css", "tailwind", "next.js", "redux"],
+    },
+    {
+        "family": "Backend & Software Engineering",
+        "triggers": [
+            "backend", "back-end", "software engineer", "software developer", "sde",
+            "python developer", "java developer", "golang", "node.js developer",
+            "api engineer", "microservices", "spring boot",
+        ],
+        "variations": [
+            "Backend Developer",
+            "Backend Software Engineer",
+            "Software Engineer",
+            "Software Development Engineer (SDE)",
+            "API & Integration Engineer",
+            "Python Backend Engineer",
+            "Java / Spring Boot Developer",
+            "Node.js Backend Developer",
+            "Golang Software Engineer",
+            "Associate Software Engineer",
+        ],
+        "title_phrases": [
+            "backend engineer", "backend developer", "back-end engineer", "software engineer",
+            "software developer", "software development engineer", "sde", "api engineer",
+            "integration engineer", "python developer", "python engineer", "java developer",
+            "java engineer", "node.js developer", "golang engineer", "distributed systems",
+        ],
+        "keywords": ["rest api", "microservices", "python", "java", "golang", "node.js", "postgresql", "sql"],
+    },
+    {
+        "family": "Full-Stack Engineering",
+        "triggers": ["full stack", "full-stack", "fullstack", "mern", "product engineer"],
+        "variations": [
+            "Full-Stack Developer",
+            "Full-Stack Software Engineer",
+            "Product Engineer",
+            "Web Application Engineer",
+            "Software Engineer (Full Stack)",
+            "React / Node.js Engineer",
+        ],
+        "title_phrases": [
+            "full stack", "full-stack", "fullstack", "product engineer",
+            "web application developer", "software engineer",
+        ],
+        "keywords": ["react", "node.js", "typescript", "javascript", "rest api", "graphql", "postgresql"],
+    },
+    {
+        "family": "DevOps, Cloud & Site Reliability (SRE)",
+        "triggers": [
+            "devops", "sre", "site reliability", "cloud engineer", "platform engineer",
+            "infrastructure engineer", "build and release", "release engineer", "cloud operations",
+        ],
+        "variations": [
+            "DevOps Engineer",
+            "Junior DevOps Engineer",
+            "Site Reliability Engineer (SRE)",
+            "Cloud Engineer",
+            "Cloud Support Engineer",
+            "Platform Engineer",
+            "Infrastructure Engineer",
+            "Build and Release Engineer",
+            "Systems Engineer",
+            "Cloud Operations Engineer",
+        ],
+        "title_phrases": [
+            "devops", "site reliability", "sre", "cloud engineer", "cloud support",
+            "platform engineer", "infrastructure engineer", "build and release",
+            "release engineer", "systems engineer", "cloud operations", "ci/cd",
+        ],
+        "keywords": ["kubernetes", "docker", "terraform", "aws", "ci/cd", "linux", "prometheus", "grafana"],
+    },
+    {
+        "family": "QA, Test Automation & SDET",
+        "triggers": ["qa", "sdet", "quality assurance", "test automation", "quality engineer", "software tester"],
+        "variations": [
+            "QA Engineer",
+            "QA Automation Engineer",
+            "SDET (Software Development Engineer in Test)",
+            "Quality Engineer",
+            "Test Automation Engineer",
+            "Quality Assurance Analyst",
+            "API Test Engineer",
+        ],
+        "title_phrases": [
+            "qa engineer", "qa automation", "sdet", "quality engineer", "test engineer",
+            "test automation", "quality assurance", "automation test",
+        ],
+        "keywords": ["playwright", "cypress", "selenium", "test automation", "postman", "ci/cd"],
+    },
+    {
+        "family": "Data Analytics & Business Intelligence",
+        "triggers": ["data analyst", "business analyst", "bi analyst", "analytics engineer", "product analyst", "reporting analyst"],
+        "variations": [
+            "Data Analyst",
+            "Business Intelligence (BI) Analyst",
+            "Analytics Engineer",
+            "Product Data Analyst",
+            "Operations Data Analyst",
+            "SQL / Reporting Analyst",
+            "Business Analyst",
+        ],
+        "title_phrases": [
+            "data analyst", "business intelligence", "bi analyst", "analytics engineer",
+            "product analyst", "operations analyst", "reporting analyst", "business analyst",
+        ],
+        "keywords": ["sql", "python", "pandas", "tableau", "power bi", "analytics"],
+    },
+    {
+        "family": "Generative AI, LLM & Machine Learning",
+        "triggers": ["generative ai", "genai", "llm", "ai engineer", "machine learning", "ml engineer", "data scientist", "mlops", "nlp"],
+        "variations": [
+            "Generative AI Engineer",
+            "AI / LLM Engineer",
+            "Machine Learning Engineer",
+            "Applied AI Engineer",
+            "AI Solutions / Forward Deployed Engineer",
+            "NLP Engineer",
+            "MLOps Engineer",
+            "Data Scientist",
+        ],
+        "title_phrases": [
+            "generative ai", "ai engineer", "llm", "machine learning", "ml engineer",
+            "applied ai", "forward deployed", "nlp engineer", "mlops", "data scientist",
+        ],
+        "keywords": ["generative ai", "llm", "rag", "langchain", "machine learning", "python", "pytorch"],
+    },
+    {
+        "family": "UI/UX & Product Design",
+        "triggers": ["ui/ux", "ux designer", "ui designer", "product designer", "ux researcher", "interaction designer", "visual designer"],
+        "variations": [
+            "UI/UX Designer",
+            "Product Designer",
+            "UX Designer",
+            "UI Designer",
+            "Interaction Designer",
+            "UX Researcher",
+            "Visual & Design Systems Designer",
+        ],
+        "title_phrases": [
+            "ui/ux", "product designer", "ux designer", "ui designer",
+            "interaction designer", "ux researcher", "visual designer", "design systems",
+        ],
+        "keywords": ["figma", "prototyping", "wireframing", "user research", "design systems"],
+    },
+]
+
+
+def expand_job_title_variations(query):
+    """
+    Given any job title or search query (e.g. 'Production support', 'UI Developer', 'DevOps'),
+    return a structured dictionary of variation titles, matching title phrases, and domain keywords.
+    """
+    q_clean = re.sub(r"\s+", " ", (query or "").strip())
+    q_low = q_clean.lower()
+    if not q_low:
+        return {"query": "", "family": "", "variations": [], "title_phrases": [], "keywords": []}
+
+    generic_nouns = {
+        "engineer", "developer", "specialist", "analyst", "associate", "manager",
+        "senior", "junior", "lead", "staff", "intern", "executive", "consultant",
+    }
+    q_tokens = [t for t in re.findall(r"[a-z0-9/+#.-]{2,}", q_low)]
+    domain_tokens = [t for t in q_tokens if t not in generic_nouns and len(t) >= 2]
+
+    variations = []
+    title_phrases = set()
+    keywords = set()
+    matched_families = []
+
+    for fam in ROLE_VARIATION_FAMILIES:
+        hit = False
+        for trig in fam["triggers"]:
+            if trig in q_low or q_low in trig:
+                hit = True
+                break
+        if not hit and domain_tokens:
+            joined_trigs = " ".join(fam["triggers"])
+            if len(domain_tokens) >= 1 and all(
+                re.search(r"(?<![a-z0-9])" + re.escape(dt) + r"(?![a-z0-9])", joined_trigs)
+                for dt in domain_tokens
+            ):
+                hit = True
+        if hit:
+            matched_families.append(fam["family"])
+            for v in fam["variations"]:
+                if v not in variations:
+                    variations.append(v)
+            title_phrases.update(fam["title_phrases"])
+            keywords.update(fam["keywords"])
+
+    # Also cross-check ROLE_ARCHETYPES for any specialized niche query not in ROLE_VARIATION_FAMILIES
+    for arch in ROLE_ARCHETYPES:
+        arch_terms = [arch["title"].lower()] + [s.lower() for s in arch.get("search_terms", [])]
+        if any(q_low in t or t in q_low for t in arch_terms):
+            if arch["title"] not in variations:
+                variations.append(arch["title"])
+            title_phrases.update(arch_terms)
+            keywords.update(s.lower() for s in arch.get("core_skills", []))
+
+    if q_clean and all(v.lower() != q_low for v in variations):
+        variations.insert(0, q_clean.title())
+    title_phrases.add(q_low)
+
+    return {
+        "query": q_clean,
+        "family": " / ".join(matched_families[:2]) if matched_families else "Custom Role Search",
+        "variations": variations[:16],
+        "title_phrases": sorted(title_phrases, key=len, reverse=True),
+        "keywords": sorted(keywords),
+    }
 
 _FUNDAMENTAL_CUES = re.compile(
     r"\b(fundamental|basic|basics|beginner|learning|coursework|academic|bootcamp|fresher|intro|familiar with|self[- ]taught)\b",
@@ -1227,7 +1522,7 @@ def score_and_explain_jobs(resume_text, jobs, profile=None, discovery=None, limi
             geo_prio,
             {"High Match": 0, "Transferable Match": 1, "Career Transition": 2, "Low Match": 3}.get(tier, 3),
             -(overall if not item["insufficient_jd"] else 0),
-            item.get("hours_ago", 999),
+            item.get("hours_ago") if item.get("hours_ago") is not None else 999999,
         )
         enriched_list.append(item)
 

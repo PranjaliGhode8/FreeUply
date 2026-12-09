@@ -97,36 +97,8 @@ def init_db():
 
 init_db()
 
-# Role taxonomy with real direct application portals & multi-platform links
-ROLE_DATABASE = [
-    # Support & Operations
-    {
-        "id": "prod_support",
-        "title": "Production Support Engineer",
-        "company": "Zact Inc.",
-        "category": "Support & Technical Operations",
-        "core_skills": ["production support", "incident management", "troubleshooting", "sql", "linux", "sla", "rca", "runbooks", "monitoring"],
-        "recommended_experience": "1-4 years",
-        "sample_companies": ["Zact Inc.", "Reward360", "FIS Global", "InfoCepts", "Persistent"],
-        "direct_apply_url": "https://zact-inc.breezy.hr/p/842649a2f53a-application-support-engineer/apply",
-        "portal_type": "Breezy HR Direct ATS",
-        "pitch": "3 years resolving 3,000+ production incidents on cloud SaaS platforms, managing P0-P5 alerts, maintaining >99% SLA adherence, and performing SQL investigations.",
-        "target_resume": "support"
-    },
-    {
-        "id": "app_support",
-        "title": "Application Support Analyst",
-        "company": "Zact Inc.",
-        "category": "Support & Technical Operations",
-        "core_skills": ["application support", "sql", "linux", "api", "incident response", "log analysis", "ticketing", "service now", "jira"],
-        "recommended_experience": "1-3 years",
-        "sample_companies": ["Zact Inc.", "Enterprise SaaS"],
-        "direct_apply_url": "https://zact-inc.breezy.hr/p/729d170b2c47-application-support-analyst-india-remote/apply",
-        "portal_type": "Breezy HR Direct ATS",
-        "pitch": "Experienced in diagnosing distributed microservices, inspecting container logs, correlating request IDs, and tracking tickets across cross-functional engineering teams.",
-        "target_resume": "support"
-    },
-]
+# Static seed roles disabled so 100% of listings come from verified live official career portals & user-imported postings (zero fabricated dates).
+ROLE_DATABASE = []
 
 def db_load_profile():
     conn = get_db()
@@ -163,7 +135,11 @@ def db_load_profile():
         "portfolio_url": "",
         "experience_years": "",
         "resumes": {},
-        "default_cover_note": ""
+        "default_cover_note": "",
+        "saved_question_answers": {},
+        "autofill_enabled": True,
+        "auto_submit_enabled": False,
+        "explicit_submit_consent": False,
     }
 
 def db_save_profile(data):
@@ -501,6 +477,8 @@ def search_live_jobs(query, location="Pune", return_meta=False):
             "roles": combined,
             "filtered_out_count": ats_ver["filtered_out_count"] + curated_ver["filtered_out_count"],
             "reasons": (ats_ver["reasons"] + curated_ver["reasons"])[:8],
+            "query_expansion": ats_ver.get("query_expansion", {}),
+            "source_transparency": ats_ver.get("source_transparency", ats_fetcher.SOURCE_TRANSPARENCY_CATALOG),
         }
     return combined
 
@@ -625,7 +603,7 @@ def analyze_resume_text(text, profile=None, confirmed_profile=None, location_fil
         x.get("geo_priority", 2),
         tier_order.get(x.get("match_tier", "Low Match"), 3),
         -(x.get("match_score") or 0),
-        x.get("hours_ago", 999),
+        x.get("hours_ago") if x.get("hours_ago") is not None else 999999,
     ))
 
     return {
@@ -677,6 +655,7 @@ _PUBLIC_CORS_PATHS = {
     "/api/live-jobs",
     "/api/search-jobs",
     "/api/job-details",
+    "/api/job-from-url",
     "/api/jobs/verify",
     "/api/career/analyze",
     "/api/match-profile",
@@ -791,6 +770,8 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 "total": len(meta["roles"]),
                 "filtered_out_count": meta["filtered_out_count"],
                 "filter_reasons": meta["reasons"],
+                "query_expansion": meta.get("query_expansion", {}),
+                "source_transparency": meta.get("source_transparency", ats_fetcher.SOURCE_TRANSPARENCY_CATALOG),
             }).encode('utf-8'))
             return
 
@@ -835,6 +816,7 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 "total": len(live_roles),
                 "filtered_out_count": meta.get("filtered_out_count", 0),
                 "filter_reasons": meta.get("reasons", [])[:8],
+                "source_transparency": ats_fetcher.SOURCE_TRANSPARENCY_CATALOG,
             }).encode('utf-8')
             with _LIVE_JOBS_CACHE_LOCK:
                 _LIVE_JOBS_RESPONSE_CACHE[track] = (time.time(), payload_bytes)
@@ -848,21 +830,18 @@ class RequestHandler(SimpleHTTPRequestHandler):
         elif parsed.path == '/api/job-from-url':
             query_params = urllib.parse.parse_qs(parsed.query)
             target_url = query_params.get("url", [""])[0]
-            job = ats_fetcher.fetch_jsonld_job(target_url) if target_url else None
-            self.send_response(200 if job else 404)
-            self.send_header('Content-Type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.end_headers()
-            self.wfile.write(json.dumps({"job": job}).encode('utf-8'))
+            imported = ats_fetcher.import_verified_job_from_url(target_url)
+            self._send_json_response(imported, status_code=200 if imported.get("ok") else 400)
             return
         elif parsed.path == '/api/metrics':
             disc_stats = ats_fetcher.get_source_telemetry()
             runs = application_agent.load_agent_runs(200)
             attempted = len(runs)
-            verified_submitted = sum(1 for r in runs if r.get("status") == application_agent.STATES["APPLIED"])
-            awaiting_approval = sum(1 for r in runs if r.get("status") == application_agent.STATES["AWAITING_APPROVAL"])
-            manual_req = sum(1 for r in runs if r.get("status") == application_agent.STATES["MANUAL"])
-            failed = sum(1 for r in runs if r.get("status") == application_agent.STATES["FAILED"])
+            verified_submitted = sum(1 for r in runs if r.get("tracking_status") == application_agent.TRACKING_STATUSES["SUBMITTED"])
+            autofilled = sum(1 for r in runs if r.get("tracking_status") == application_agent.TRACKING_STATUSES["AUTOFILLED"])
+            awaiting_approval = sum(1 for r in runs if r.get("tracking_status") == application_agent.TRACKING_STATUSES["AWAITING_APPROVAL"])
+            manual_req = sum(1 for r in runs if r.get("tracking_status") == application_agent.TRACKING_STATUSES["MANUAL_ACTION_REQUIRED"])
+            failed = sum(1 for r in runs if r.get("tracking_status") == application_agent.TRACKING_STATUSES["SUBMISSION_FAILED"])
             conn = get_db()
             cur = conn.cursor()
             cur.execute("SELECT verdict, COUNT(*) FROM job_feedback GROUP BY verdict")
@@ -877,6 +856,7 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 },
                 "applications": {
                     "attempted": attempted,
+                    "autofilled": autofilled,
                     "verified_submitted": verified_submitted,
                     "awaiting_approval": awaiting_approval,
                     "manual_required": manual_req,
@@ -1141,8 +1121,34 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 company = payload.get("company", "Employer")
                 role = payload.get("role", "Target Role")
                 target_resume = payload.get("target_resume", "support")
-                custom_answers = payload.get("custom_answers", {})
+                custom_answers = payload.get("custom_answers", {}) or {}
+                existing_run = application_agent.get_agent_run(payload.get("run_id")) if payload.get("run_id") else None
                 profile = db_load_profile()
+
+                # Persist user-entered answers into reusable saved_question_answers
+                if custom_answers:
+                    pending_qs = (existing_run or {}).get("pending_questions") or payload.get("pending_questions") or []
+                    profile["saved_question_answers"] = application_agent.merge_saved_question_answers(
+                        profile.get("saved_question_answers"),
+                        custom_answers,
+                        pending_questions=pending_qs,
+                    )
+
+                autofill_enabled = payload.get("autofill_enabled")
+                if autofill_enabled is None:
+                    autofill_enabled = bool(profile.get("autofill_enabled", True))
+                auto_submit_enabled = payload.get("auto_submit_enabled")
+                if auto_submit_enabled is None:
+                    auto_submit_enabled = bool(profile.get("auto_submit_enabled", False))
+                explicit_submit_consent = payload.get("explicit_submit_consent")
+                if explicit_submit_consent is None:
+                    explicit_submit_consent = bool(profile.get("explicit_submit_consent", False))
+
+                profile["autofill_enabled"] = bool(autofill_enabled)
+                profile["auto_submit_enabled"] = bool(auto_submit_enabled)
+                profile["explicit_submit_consent"] = bool(explicit_submit_consent)
+                db_save_profile(profile)
+
                 resume_text = payload.get("resume_text") or profile.get("resume_text", "")
                 run = application_agent.run_application_agent(
                     url=url,
@@ -1154,12 +1160,30 @@ class RequestHandler(SimpleHTTPRequestHandler):
                     approve_submit=False,
                     existing_run_id=payload.get("run_id"),
                     resume_text=resume_text,
+                    autofill_enabled=bool(autofill_enabled),
+                    auto_submit_enabled=bool(auto_submit_enabled),
+                    explicit_submit_consent=bool(explicit_submit_consent),
                 )
-                self.send_response(200)
-                self.send_header('Content-Type', 'application/json')
-                self.send_header('Access-Control-Allow-Origin', '*')
-                self.end_headers()
-                self.wfile.write(json.dumps({"run": run}).encode('utf-8'))
+                if not run.get("duplicate_prevented"):
+                    db_save_application({
+                        "id": run["run_id"],
+                        "company": run["company"],
+                        "role": run["role"],
+                        "category": run["platform"],
+                        "applied_at": run["application_date"],
+                        "status": run["tracking_status"],
+                        "method": f"Application Agent ({run['platform']})",
+                        "confirmation": run.get("confirmation", "") or run.get("error_reason", ""),
+                        "proof_url": run.get("proof_url", ""),
+                        "direct_apply_url": run["url"],
+                        "resume_attached": os.path.basename((profile.get("resumes") or {}).get(target_resume, "Resume.pdf")),
+                        "candidate_name": profile.get("name", ""),
+                        "candidate_email": profile.get("email", ""),
+                        "candidate_phone": profile.get("phone", ""),
+                        "expected_ctc": profile.get("expected_ctc", ""),
+                        "notice_period": profile.get("notice_period", ""),
+                    })
+                self._send_json_response({"run": run, "saved_answers_count": len(profile.get("saved_question_answers") or {})}, status_code=200)
                 return
             except Exception as e:
                 self.send_error(400, str(e))
@@ -1173,8 +1197,18 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 if not existing:
                     self.send_error(404, "Agent run not found")
                     return
+                if not payload.get("explicit_submit_consent", True):
+                    self.send_error(400, "Explicit submission consent is required before submitting an application.")
+                    return
                 profile = db_load_profile()
                 merged_answers = {**(existing.get("custom_answers") or {}), **(payload.get("custom_answers") or {})}
+                if merged_answers:
+                    profile["saved_question_answers"] = application_agent.merge_saved_question_answers(
+                        profile.get("saved_question_answers"),
+                        merged_answers,
+                        pending_questions=existing.get("pending_questions") or [],
+                    )
+                    db_save_profile(profile)
                 resume_text = payload.get("resume_text") or profile.get("resume_text", "")
                 run = application_agent.run_application_agent(
                     url=existing["url"],
@@ -1186,17 +1220,20 @@ class RequestHandler(SimpleHTTPRequestHandler):
                     approve_submit=True,
                     existing_run_id=run_id,
                     resume_text=resume_text,
+                    autofill_enabled=True,
+                    auto_submit_enabled=bool(profile.get("auto_submit_enabled", False)),
+                    explicit_submit_consent=True,
                 )
-                if run.get("status") == application_agent.STATES["APPLIED"]:
+                if not run.get("duplicate_prevented"):
                     db_save_application({
                         "id": run["run_id"],
                         "company": run["company"],
                         "role": run["role"],
                         "category": run["platform"],
-                        "applied_at": run["updated_at"],
-                        "status": "Successfully Applied (Verified)",
+                        "applied_at": run["application_date"],
+                        "status": run["tracking_status"],
                         "method": f"Application Agent ({run['platform']})",
-                        "confirmation": run.get("confirmation", ""),
+                        "confirmation": run.get("confirmation", "") or run.get("error_reason", ""),
                         "proof_url": run.get("proof_url", ""),
                         "direct_apply_url": run["url"],
                         "resume_attached": os.path.basename((profile.get("resumes") or {}).get(payload.get("target_resume", "support"), "Resume.pdf")),
@@ -1206,11 +1243,7 @@ class RequestHandler(SimpleHTTPRequestHandler):
                         "expected_ctc": profile.get("expected_ctc", ""),
                         "notice_period": profile.get("notice_period", ""),
                     })
-                self.send_response(200)
-                self.send_header('Content-Type', 'application/json')
-                self.send_header('Access-Control-Allow-Origin', '*')
-                self.end_headers()
-                self.wfile.write(json.dumps({"run": run}).encode('utf-8'))
+                self._send_json_response({"run": run, "saved_answers_count": len(profile.get("saved_question_answers") or {})}, status_code=200)
                 return
             except Exception as e:
                 self.send_error(400, str(e))

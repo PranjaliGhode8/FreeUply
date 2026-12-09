@@ -12,6 +12,7 @@ import os
 import re
 import sqlite3
 import urllib.error
+import urllib.parse
 import urllib.request
 import ats_engine
 import career_matcher
@@ -22,12 +23,20 @@ DB_PATH = os.path.join(BASE_DIR, "jobs.db")
 
 USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 
-# Curated active ATS boards (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Breezy HR)
+# Curated active official company career portals (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Breezy HR)
 DEFAULT_ATS_SOURCES = {
     "greenhouse": [
         ("postman", "Postman"),
         ("browserstack", "BrowserStack"),
         ("razorpay", "Razorpay"),
+        ("zscaler", "Zscaler"),
+        ("mongodb", "MongoDB"),
+        ("elastic", "Elastic"),
+        ("okta", "Okta"),
+        ("rubrik", "Rubrik"),
+        ("twilio", "Twilio"),
+        ("grafanalabs", "Grafana Labs"),
+        ("cockroachlabs", "Cockroach Labs"),
         ("gitlab", "GitLab"),
         ("databricks", "Databricks"),
         ("canonical", "Canonical"),
@@ -65,6 +74,8 @@ DEFAULT_ATS_SOURCES = {
     ],
     "smartrecruiters": [
         ("BoschGroup", "Bosch"),
+        ("NielsenIQ", "NielsenIQ"),
+        ("WesternDigital", "Western Digital"),
     ],
     "breezy": [
         ("breezy", "Breezy HR"),
@@ -205,8 +216,9 @@ def _parse_iso_dt(iso_str):
 
 
 def _format_age(dt_utc):
+    """Format verified UTC posting timestamp; never fabricate dates when absent."""
     if not dt_utc:
-        return 24, "Recently posted"
+        return None, ""
     now = datetime.datetime.now(datetime.timezone.utc)
     diff = now - dt_utc
     hours = max(0, int(diff.total_seconds() // 3600))
@@ -219,22 +231,41 @@ def _format_age(dt_utc):
     return hours, f"{days}d ago"
 
 
+def _finalize_verified_job_fields(job, company_name, portal_type, original_url, apply_url=""):
+    """Ensure every discovered job carries the 7 mandatory verified fields with zero fabrication."""
+    orig = (original_url or apply_url or "").strip()
+    app = (apply_url or original_url or "").strip()
+    job["title"] = (job.get("title") or "").strip()
+    job["company"] = (job.get("company") or company_name or "").strip()
+    job["location"] = (job.get("location") or "Not specified").strip()
+    job["source"] = portal_type
+    job["source_platform"] = f"{job['company']} Official Career Page ({portal_type})" if job["company"] else portal_type
+    job["original_job_url"] = orig
+    job["application_url"] = app
+    job["direct_apply_url"] = app
+    job["date_posted"] = (job.get("date_posted") or "").strip()
+    return job
+
+
 def fetch_greenhouse(board_slug, company_name):
     url = f"https://boards-api.greenhouse.io/v1/boards/{board_slug}/jobs?content=true"
     jobs = []
     try:
         data = _http_json(url)
         for item in data.get("jobs", []):
-            title = item.get("title", "").strip()
-            loc = (item.get("location") or {}).get("name", "Remote / Multiple")
-            updated_at = item.get("updated_at") or item.get("first_published")
+            title = (item.get("title") or "").strip()
+            abs_url = (item.get("absolute_url") or "").strip()
+            if not title or not abs_url:
+                continue
+            loc = (item.get("location") or {}).get("name") or "Not specified"
+            updated_at = item.get("first_published") or item.get("updated_at")
             dt_utc = _parse_iso_dt(updated_at)
             hours_ago, date_posted = _format_age(dt_utc)
             jd_structured = _html_to_structured_text(item.get("content", ""))
             jd_plain = _strip_html(item.get("content", ""))
             category, target_resume = _classify_role(title, jd_plain)
             work_mode = "Full-time · Remote" if "remote" in loc.lower() else "Full-time"
-            jobs.append({
+            jobs.append(_finalize_verified_job_fields({
                 "id": f"gh_{board_slug}_{item.get('id')}",
                 "title": title,
                 "company": company_name,
@@ -248,14 +279,13 @@ def fetch_greenhouse(board_slug, company_name):
                 "hours_ago": hours_ago,
                 "date_posted": date_posted,
                 "posted_at_iso": dt_utc.isoformat() if dt_utc else "",
-                "direct_apply_url": item.get("absolute_url", ""),
                 "portal_type": "Greenhouse",
                 "skills": _extract_skills(f"{title} {jd_plain}"),
                 "category": category,
                 "target_resume": target_resume,
                 "jd_snippet": _truncate_words(jd_plain, 260),
                 "jd_full": (jd_structured or jd_plain)[:5000],
-            })
+            }, company_name, "Greenhouse", abs_url, abs_url))
     except Exception:
         pass
     return jobs
@@ -269,20 +299,24 @@ def fetch_lever(company_slug, company_name):
         if not isinstance(data, list):
             return jobs
         for item in data:
-            title = item.get("text", "").strip()
+            title = (item.get("text") or "").strip()
+            hosted_url = (item.get("hostedUrl") or "").strip()
+            apply_url = (item.get("applyUrl") or hosted_url).strip()
+            if not title or not (hosted_url or apply_url):
+                continue
             cats = item.get("categories") or {}
-            loc = cats.get("location") or "Remote / Multiple"
+            loc = cats.get("location") or "Not specified"
             commitment = cats.get("commitment") or "Full-time"
             created_ms = item.get("createdAt")
             dt_utc = None
-            if created_ms:
+            if isinstance(created_ms, (int, float)) and created_ms > 0:
                 dt_utc = datetime.datetime.fromtimestamp(created_ms / 1000.0, tz=datetime.timezone.utc)
             hours_ago, date_posted = _format_age(dt_utc)
             jd_structured = _html_to_structured_text(item.get("description", "")) or (item.get("descriptionPlain") or "").strip()
             jd_plain = item.get("descriptionPlain") or _strip_html(item.get("description", ""))
             category, target_resume = _classify_role(title, jd_plain)
             work_mode = f"{commitment} · Remote" if "remote" in loc.lower() else commitment
-            jobs.append({
+            jobs.append(_finalize_verified_job_fields({
                 "id": f"lv_{company_slug}_{item.get('id')}",
                 "title": title,
                 "company": company_name,
@@ -296,14 +330,13 @@ def fetch_lever(company_slug, company_name):
                 "hours_ago": hours_ago,
                 "date_posted": date_posted,
                 "posted_at_iso": dt_utc.isoformat() if dt_utc else "",
-                "direct_apply_url": item.get("hostedUrl") or item.get("applyUrl", ""),
                 "portal_type": "Lever",
                 "skills": _extract_skills(f"{title} {jd_plain}"),
                 "category": category,
                 "target_resume": target_resume,
                 "jd_snippet": _truncate_words(jd_plain, 260),
                 "jd_full": (jd_structured or jd_plain)[:5000],
-            })
+            }, company_name, "Lever", hosted_url or apply_url, hosted_url or apply_url))
     except Exception:
         pass
     return jobs
@@ -315,8 +348,12 @@ def fetch_ashby(company_slug, company_name):
     try:
         data = _http_json(url)
         for item in data.get("jobs", []):
-            title = item.get("title", "").strip()
-            loc = item.get("location") or "Remote / Multiple"
+            title = (item.get("title") or "").strip()
+            job_url = (item.get("jobUrl") or "").strip()
+            apply_url = (item.get("applyUrl") or job_url).strip()
+            if not title or not (job_url or apply_url):
+                continue
+            loc = item.get("location") or "Not specified"
             emp_type = (item.get("employmentType") or "FullTime").replace("FullTime", "Full-time")
             is_remote = item.get("isRemote")
             work_mode = f"{emp_type} · Remote" if is_remote else emp_type
@@ -326,7 +363,7 @@ def fetch_ashby(company_slug, company_name):
             jd_plain = item.get("descriptionPlain") or _strip_html(item.get("descriptionHtml", ""))
             comp = (item.get("compensation") or {}).get("compensationTierSummary", "")
             category, target_resume = _classify_role(title, jd_plain)
-            jobs.append({
+            jobs.append(_finalize_verified_job_fields({
                 "id": f"ash_{company_slug}_{item.get('id')}",
                 "title": title,
                 "company": company_name,
@@ -340,14 +377,13 @@ def fetch_ashby(company_slug, company_name):
                 "hours_ago": hours_ago,
                 "date_posted": date_posted,
                 "posted_at_iso": dt_utc.isoformat() if dt_utc else "",
-                "direct_apply_url": item.get("jobUrl") or item.get("applyUrl", ""),
                 "portal_type": "Ashby",
                 "skills": _extract_skills(f"{title} {jd_plain}"),
                 "category": category,
                 "target_resume": target_resume,
                 "jd_snippet": _truncate_words(jd_plain, 260),
                 "jd_full": (jd_structured or jd_plain)[:5000],
-            })
+            }, company_name, "Ashby", job_url or apply_url, job_url or apply_url))
     except Exception:
         pass
     return jobs
@@ -360,23 +396,23 @@ def fetch_smartrecruiters(company_slug, company_name, limit=40):
         data = _http_json(url)
         for item in data.get("content", []):
             title = (item.get("name") or "").strip()
-            if not title:
+            post_id = item.get("id")
+            if not title or not post_id:
                 continue
             loc_obj = item.get("location") or {}
             city = loc_obj.get("city") or ""
             country = loc_obj.get("country") or ""
-            loc = ", ".join([p for p in (city, country) if p]) or ("Remote" if loc_obj.get("remote") else "Multiple Locations")
+            loc = ", ".join([p for p in (city, country) if p]) or ("Remote" if loc_obj.get("remote") else "Not specified")
             dt_utc = _parse_iso_dt(item.get("releasedDate"))
             hours_ago, date_posted = _format_age(dt_utc)
             emp_type = ((item.get("typeOfEmployment") or {}).get("label")) or "Full-time"
             work_mode = f"{emp_type} · Remote" if loc_obj.get("remote") else emp_type
-            ref_url = item.get("ref") or f"https://jobs.smartrecruiters.com/{company_slug}/{item.get('id')}"
-            apply_url = f"https://jobs.smartrecruiters.com/{company_slug}/{item.get('id')}" if item.get("id") else ref_url
+            posting_url = f"https://jobs.smartrecruiters.com/{company_slug}/{post_id}"
             dept = ((item.get("department") or {}).get("label")) or ""
             snippet = f"{title} at {company_name} ({loc}). Department: {dept or 'Engineering & Operations'}."
             category, target_resume = _classify_role(title, snippet)
-            jobs.append({
-                "id": f"sr_{company_slug}_{item.get('id')}",
+            jobs.append(_finalize_verified_job_fields({
+                "id": f"sr_{company_slug}_{post_id}",
                 "title": title,
                 "company": company_name,
                 "location": loc,
@@ -389,14 +425,13 @@ def fetch_smartrecruiters(company_slug, company_name, limit=40):
                 "hours_ago": hours_ago,
                 "date_posted": date_posted,
                 "posted_at_iso": dt_utc.isoformat() if dt_utc else "",
-                "direct_apply_url": apply_url,
                 "portal_type": "SmartRecruiters",
                 "skills": _extract_skills(f"{title} {dept}"),
                 "category": category,
                 "target_resume": target_resume,
                 "jd_snippet": _truncate_words(snippet, 260),
                 "jd_full": snippet,
-            })
+            }, company_name, "SmartRecruiters", posting_url, posting_url))
     except Exception:
         pass
     return jobs
@@ -411,22 +446,21 @@ def fetch_breezy(company_slug, company_name):
             return jobs
         for item in data:
             title = (item.get("name") or "").strip()
-            if not title:
+            apply_url = (item.get("url") or "").strip()
+            if not title or not apply_url:
                 continue
             loc_obj = item.get("location") or {}
-            loc = loc_obj.get("name") or ("Remote" if loc_obj.get("is_remote") else "Multiple Locations")
+            loc = loc_obj.get("name") or ("Remote" if loc_obj.get("is_remote") else "Not specified")
             emp_type = ((item.get("type") or {}).get("name")) or "Full-time"
             work_mode = f"{emp_type} · Remote" if loc_obj.get("is_remote") else emp_type
             dt_utc = _parse_iso_dt(item.get("published_date"))
             hours_ago, date_posted = _format_age(dt_utc)
-            apply_url = item.get("url") or ""
-            if not apply_url:
-                continue
+            actual_company = (item.get("company") or {}).get("name") or company_name
             category, target_resume = _classify_role(title, "")
-            jobs.append({
+            jobs.append(_finalize_verified_job_fields({
                 "id": f"breezy_{company_slug}_{item.get('id')}",
                 "title": title,
-                "company": (item.get("company") or {}).get("name") or company_name,
+                "company": actual_company,
                 "location": loc,
                 "source": "Breezy HR",
                 "employment_type": emp_type,
@@ -437,201 +471,35 @@ def fetch_breezy(company_slug, company_name):
                 "hours_ago": hours_ago,
                 "date_posted": date_posted,
                 "posted_at_iso": dt_utc.isoformat() if dt_utc else "",
-                "direct_apply_url": apply_url,
                 "portal_type": "Breezy HR",
                 "skills": _extract_skills(title),
                 "category": category,
                 "target_resume": target_resume,
-                "jd_snippet": f"{title} at {company_name} ({loc}).",
+                "jd_snippet": f"{title} at {actual_company} ({loc}).",
                 "jd_full": "",
-            })
+            }, actual_company, "Breezy HR", apply_url, apply_url))
     except Exception:
         pass
     return jobs
 
 
-def fetch_remotive(limit=50):
-    url = f"https://remotive.com/api/remote-jobs?limit={limit}"
-    jobs = []
-    try:
-        data = _http_json(url)
-        for item in data.get("jobs", [])[:limit]:
-            title = (item.get("title") or "").strip()
-            apply_url = (item.get("url") or "").strip()
-            if not title or not apply_url or job_verifier.is_search_or_listing_url(apply_url)[0]:
-                continue
-            jd_structured = _html_to_structured_text(item.get("description", ""))
-            jd_plain = _strip_html(item.get("description", ""))
-            dt_utc = _parse_iso_dt(item.get("publication_date"))
-            hours_ago, date_posted = _format_age(dt_utc)
-            loc = item.get("candidate_required_location") or "Remote"
-            emp_type = (item.get("job_type") or "full_time").replace("_", "-").title()
-            category, target_resume = _classify_role(title, jd_plain)
-            jobs.append({
-                "id": f"remotive_{item.get('id')}",
-                "title": title,
-                "company": (item.get("company_name") or "Remote Employer").strip(),
-                "location": loc,
-                "source": "Remotive",
-                "employment_type": emp_type,
-                "work_mode": f"{emp_type} · Remote",
-                "recommended_exp": _extract_experience(jd_plain),
-                "salary": item.get("salary") or "",
-                "applicants": None,
-                "hours_ago": hours_ago,
-                "date_posted": date_posted,
-                "posted_at_iso": dt_utc.isoformat() if dt_utc else "",
-                "direct_apply_url": apply_url,
-                "portal_type": "Remotive",
-                "skills": _extract_skills(f"{title} {' '.join(item.get('tags') or [])} {jd_plain}"),
-                "category": category,
-                "target_resume": target_resume,
-                "jd_snippet": _truncate_words(jd_plain, 260),
-                "jd_full": (jd_structured or jd_plain)[:5000],
-            })
-    except Exception:
-        pass
-    return jobs
+def _parse_workday_posted_on(raw_posted):
+    """Parse genuine Workday relative 'postedOn' labels without fabricating missing dates."""
+    txt = (raw_posted or "").strip()
+    if not txt:
+        return None, ""
+    low = txt.lower()
+    if "today" in low:
+        return 6, txt
+    if "yesterday" in low:
+        return 24, txt
+    m = re.search(r"(\d+)\+?\s*day", low)
+    if m:
+        return int(m.group(1)) * 24, txt
+    return None, txt
 
 
-def fetch_arbeitnow(limit=80):
-    url = "https://www.arbeitnow.com/api/job-board-api"
-    jobs = []
-    try:
-        data = _http_json(url)
-        for item in data.get("data", [])[:limit]:
-            title = (item.get("title") or "").strip()
-            apply_url = (item.get("url") or "").strip()
-            if not title or not apply_url or job_verifier.is_search_or_listing_url(apply_url)[0]:
-                continue
-            jd_structured = _html_to_structured_text(item.get("description", ""))
-            jd_plain = _strip_html(item.get("description", ""))
-            created_ts = item.get("created_at")
-            dt_utc = datetime.datetime.fromtimestamp(created_ts, tz=datetime.timezone.utc) if isinstance(created_ts, (int, float)) else None
-            hours_ago, date_posted = _format_age(dt_utc)
-            loc = item.get("location") or ("Remote" if item.get("remote") else "Multiple")
-            emp_types = item.get("job_types") or ["Full-time"]
-            emp_type = emp_types[0] if emp_types else "Full-time"
-            work_mode = f"{emp_type} · Remote" if item.get("remote") else emp_type
-            category, target_resume = _classify_role(title, jd_plain)
-            jobs.append({
-                "id": f"arbeitnow_{item.get('slug') or abs(hash(apply_url)) % 10000000}",
-                "title": title,
-                "company": (item.get("company_name") or "Hiring Employer").strip(),
-                "location": loc,
-                "source": "Arbeitnow",
-                "employment_type": emp_type,
-                "work_mode": work_mode,
-                "recommended_exp": _extract_experience(jd_plain),
-                "salary": "",
-                "applicants": None,
-                "hours_ago": hours_ago,
-                "date_posted": date_posted,
-                "posted_at_iso": dt_utc.isoformat() if dt_utc else "",
-                "direct_apply_url": apply_url,
-                "portal_type": "Arbeitnow",
-                "skills": _extract_skills(f"{title} {' '.join(item.get('tags') or [])} {jd_plain}"),
-                "category": category,
-                "target_resume": target_resume,
-                "jd_snippet": _truncate_words(jd_plain, 260),
-                "jd_full": (jd_structured or jd_plain)[:5000],
-            })
-    except Exception:
-        pass
-    return jobs
-
-
-def fetch_jobicy(limit=50):
-    url = f"https://jobicy.com/api/v2/remote-jobs?count={limit}"
-    jobs = []
-    try:
-        data = _http_json(url)
-        for item in data.get("jobs", [])[:limit]:
-            title = html.unescape((item.get("jobTitle") or "").strip())
-            apply_url = (item.get("url") or "").strip()
-            if not title or not apply_url or job_verifier.is_search_or_listing_url(apply_url)[0]:
-                continue
-            jd_structured = _html_to_structured_text(item.get("jobDescription", "") or item.get("jobExcerpt", ""))
-            jd_plain = _strip_html(item.get("jobDescription", "") or item.get("jobExcerpt", ""))
-            dt_utc = _parse_iso_dt(item.get("pubDate"))
-            hours_ago, date_posted = _format_age(dt_utc)
-            loc = item.get("jobGeo") or "Remote / Worldwide"
-            emp_type = ", ".join(item.get("jobType") or []) or "Full-time"
-            category, target_resume = _classify_role(title, jd_plain)
-            jobs.append({
-                "id": f"jobicy_{item.get('id')}",
-                "title": title,
-                "company": html.unescape((item.get("companyName") or "Remote Employer").strip()),
-                "location": loc,
-                "source": "Jobicy",
-                "employment_type": emp_type,
-                "work_mode": f"{emp_type} · Remote",
-                "recommended_exp": _extract_experience(jd_plain),
-                "salary": "",
-                "applicants": None,
-                "hours_ago": hours_ago,
-                "date_posted": date_posted,
-                "posted_at_iso": dt_utc.isoformat() if dt_utc else "",
-                "direct_apply_url": apply_url,
-                "portal_type": "Jobicy",
-                "skills": _extract_skills(f"{title} {jd_plain}"),
-                "category": category,
-                "target_resume": target_resume,
-                "jd_snippet": _truncate_words(jd_plain, 260),
-                "jd_full": (jd_structured or jd_plain)[:5000],
-            })
-    except Exception:
-        pass
-    return jobs
-
-
-def fetch_himalayas(limit=50):
-    url = f"https://himalayas.app/jobs/api?limit={limit}"
-    jobs = []
-    try:
-        data = _http_json(url)
-        for item in data.get("jobs", [])[:limit]:
-            title = (item.get("title") or "").strip()
-            apply_url = (item.get("applicationLink") or item.get("guid") or "").strip()
-            if not title or not apply_url or job_verifier.is_search_or_listing_url(apply_url)[0]:
-                continue
-            jd_structured = _html_to_structured_text(item.get("description", "") or item.get("excerpt", ""))
-            jd_plain = _strip_html(item.get("description", "") or item.get("excerpt", ""))
-            pub_ts = item.get("pubDate")
-            dt_utc = datetime.datetime.fromtimestamp(pub_ts, tz=datetime.timezone.utc) if isinstance(pub_ts, (int, float)) else _parse_iso_dt(pub_ts)
-            hours_ago, date_posted = _format_age(dt_utc)
-            locs = item.get("locationRestrictions") or []
-            loc = ", ".join(locs[:3]) if locs else "Remote / Worldwide"
-            emp_type = item.get("employmentType") or "Full-time"
-            category, target_resume = _classify_role(title, jd_plain)
-            jobs.append({
-                "id": f"himalayas_{abs(hash(apply_url)) % 10000000}",
-                "title": title,
-                "company": (item.get("companyName") or "Remote Employer").strip(),
-                "location": loc,
-                "source": "Himalayas",
-                "employment_type": emp_type,
-                "work_mode": f"{emp_type} · Remote",
-                "recommended_exp": _extract_experience(jd_plain),
-                "salary": "",
-                "applicants": None,
-                "hours_ago": hours_ago,
-                "date_posted": date_posted,
-                "posted_at_iso": dt_utc.isoformat() if dt_utc else "",
-                "direct_apply_url": apply_url,
-                "portal_type": "Himalayas",
-                "skills": _extract_skills(f"{title} {' '.join(item.get('categories') or [])} {jd_plain}"),
-                "category": category,
-                "target_resume": target_resume,
-                "jd_snippet": _truncate_words(jd_plain, 260),
-                "jd_full": (jd_structured or jd_plain)[:5000],
-            })
-    except Exception:
-        pass
-    return jobs
-
-
-def fetch_workday(tenant, wd_cluster, site, company_name, limit=20):
+def fetch_workday(tenant, wd_cluster, site, company_name, limit=25):
     api_url = f"https://{tenant}.{wd_cluster}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs"
     base_web = f"https://{tenant}.{wd_cluster}.myworkdayjobs.com/en-US/{site}"
     jobs = []
@@ -639,18 +507,20 @@ def fetch_workday(tenant, wd_cluster, site, company_name, limit=20):
         data = _http_json(api_url, method="POST", payload={"appliedFacets": {}, "limit": limit, "offset": 0, "searchText": ""})
         for item in data.get("jobPostings", []):
             title = (item.get("title") or "").strip()
-            loc = item.get("locationsText") or "Multiple Locations"
-            posted_on = item.get("postedOn") or "Recently posted"
-            ext_path = item.get("externalPath") or ""
-            full_url = f"{base_web}{ext_path}" if ext_path else base_web
-            hours_ago = 6 if "today" in posted_on.lower() else (24 if "yesterday" in posted_on.lower() else 48)
+            ext_path = (item.get("externalPath") or "").strip()
+            if not title or not ext_path:
+                continue
+            loc = item.get("locationsText") or "Not specified"
+            hours_ago, posted_on = _parse_workday_posted_on(item.get("postedOn"))
+            full_url = f"{base_web}{ext_path}"
             category, target_resume = _classify_role(title, "")
-            jobs.append({
+            jobs.append(_finalize_verified_job_fields({
                 "id": f"wd_{tenant}_{abs(hash(ext_path or title)) % 10000000}",
                 "title": title,
                 "company": company_name,
                 "location": loc,
                 "source": "Workday",
+                "employment_type": "Full-time",
                 "work_mode": "Full-time",
                 "recommended_exp": "See job posting",
                 "salary": "",
@@ -658,20 +528,21 @@ def fetch_workday(tenant, wd_cluster, site, company_name, limit=20):
                 "hours_ago": hours_ago,
                 "date_posted": posted_on,
                 "posted_at_iso": "",
-                "direct_apply_url": full_url,
                 "portal_type": "Workday",
                 "skills": _extract_skills(title),
                 "category": category,
                 "target_resume": target_resume,
                 "jd_snippet": " · ".join(item.get("bulletFields", [])),
-            })
+            }, company_name, "Workday", full_url, full_url))
     except Exception:
         pass
     return jobs
 
 
 def fetch_jsonld_job(url):
-    """Extract exact Schema.org JobPosting JSON-LD from any public job URL."""
+    """Extract exact Schema.org JobPosting JSON-LD from any official company career or trusted job URL."""
+    if job_verifier.is_untrusted_aggregator_url(url)[0]:
+        return None
     try:
         page_html = _http_text(url)
         scripts = re.findall(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', page_html, re.S | re.I)
@@ -683,10 +554,12 @@ def fetch_jsonld_job(url):
             candidates = data if isinstance(data, list) else [data]
             for obj in candidates:
                 if isinstance(obj, dict) and obj.get("@type") == "JobPosting":
-                    title = obj.get("title", "").strip()
-                    org = (obj.get("hiringOrganization") or {}).get("name", "Company")
+                    title = (obj.get("title") or "").strip()
+                    org = ((obj.get("hiringOrganization") or {}).get("name") or "").strip()
+                    if not title or not org:
+                        continue
                     loc_obj = obj.get("jobLocation")
-                    loc = "Remote / Multiple"
+                    loc = "Not specified"
                     if isinstance(loc_obj, dict):
                         addr = loc_obj.get("address") or {}
                         loc = addr.get("addressLocality") or addr.get("addressRegion") or addr.get("addressCountry") or loc
@@ -695,14 +568,17 @@ def fetch_jsonld_job(url):
                         loc = addr.get("addressLocality") or addr.get("addressRegion") or loc
                     dt_utc = _parse_iso_dt(obj.get("datePosted"))
                     hours_ago, date_posted = _format_age(dt_utc)
+                    jd_structured = _html_to_structured_text(obj.get("description", ""))
                     jd_plain = _strip_html(obj.get("description", ""))
                     category, target_resume = _classify_role(title, jd_plain)
-                    return {
+                    portal = job_verifier.detect_portal_from_url(url)
+                    return _finalize_verified_job_fields({
                         "id": f"jsonld_{abs(hash(url)) % 10000000}",
                         "title": title,
                         "company": org,
                         "location": loc,
-                        "source": "Direct Career Page",
+                        "source": portal,
+                        "employment_type": str(obj.get("employmentType") or "Full-time"),
                         "work_mode": str(obj.get("employmentType") or "Full-time"),
                         "recommended_exp": _extract_experience(jd_plain),
                         "salary": "",
@@ -710,13 +586,13 @@ def fetch_jsonld_job(url):
                         "hours_ago": hours_ago,
                         "date_posted": date_posted,
                         "posted_at_iso": dt_utc.isoformat() if dt_utc else "",
-                        "direct_apply_url": url,
-                        "portal_type": "Direct ATS",
+                        "portal_type": portal,
                         "skills": _extract_skills(f"{title} {jd_plain}"),
                         "category": category,
                         "target_resume": target_resume,
                         "jd_snippet": _truncate_words(jd_plain, 260),
-                    }
+                        "jd_full": (jd_structured or jd_plain)[:5000],
+                    }, org, portal, url, url)
     except Exception:
         pass
     return None
@@ -736,8 +612,65 @@ def _connect_db():
 _LAST_DISCOVERY_META = {"duration_ms": 0, "sources": {}}
 
 
+SOURCE_TRANSPARENCY_CATALOG = {
+    "active_first_party_sources": [
+        {
+            "platform": "Workday Career Portals",
+            "mode": "Authorized Public Employer Career Feed",
+            "examples": "Salesforce, Citi",
+            "autofill_support": "Multi-step Autofill + Review/Submit",
+        },
+        {
+            "platform": "Greenhouse Official Career Pages",
+            "mode": "Official Public Boards API",
+            "examples": "Postman, Razorpay, BrowserStack, Zscaler, MongoDB, Elastic, Okta, Rubrik, Twilio, Grafana Labs, Databricks, Stripe, Cloudflare",
+            "autofill_support": "Smart Autofill + Review/Auto-Submit",
+        },
+        {
+            "platform": "Lever Official Career Pages",
+            "mode": "Official Public Postings API",
+            "examples": "Meesho, CRED, Paytm, Palantir",
+            "autofill_support": "Smart Autofill + Review/Auto-Submit",
+        },
+        {
+            "platform": "Ashby Official Career Pages",
+            "mode": "Official Public Posting API",
+            "examples": "Linear, Notion, Perplexity, Vercel, OpenAI, Retool, Cohere",
+            "autofill_support": "Smart Autofill + Review/Auto-Submit",
+        },
+        {
+            "platform": "SmartRecruiters & Breezy HR Career Pages",
+            "mode": "Official Public Postings Feed",
+            "examples": "Bosch, NielsenIQ, Western Digital, Breezy HR",
+            "autofill_support": "Smart Autofill + Assisted/Manual Submit",
+        },
+    ],
+    "restricted_external_platforms": [
+        {
+            "platform": "LinkedIn Jobs",
+            "status": "No public unauthenticated job-search API",
+            "supported_alternative": "Paste any individual LinkedIn job posting URL below to verify & score, or use the FreeUply Chrome Extension on the open posting.",
+        },
+        {
+            "platform": "Naukri, Indeed & Hirist",
+            "status": "Protected by login/anti-bot controls; not scraped",
+            "supported_alternative": "Paste an individual job posting URL to import & evaluate compatibility, then complete final login/OTP step manually.",
+        },
+        {
+            "platform": "Google Jobs",
+            "status": "Meta-index (Schema.org JobPosting) without free public REST feed",
+            "supported_alternative": "Paste the underlying employer career page URL (Schema.org JobPosting JSON-LD supported directly).",
+        },
+    ],
+    "excluded_sources_policy": (
+        "Unknown third-party aggregators, scraped content farms, and unverified job boards "
+        "(e.g., Remotive, Arbeitnow, Jobicy, Himalayas, Jooble, Talent.com, Careerjet) are strictly excluded."
+    ),
+}
+
+
 def get_source_telemetry():
-    """Return real-time job counts by source and latest fetch latency metrics."""
+    """Return real-time job counts by source, source transparency metadata, and latest fetch latency metrics."""
     _ensure_cache_table()
     conn = _connect_db()
     cur = conn.cursor()
@@ -747,7 +680,10 @@ def get_source_telemetry():
     by_source = {}
     for (raw,) in rows:
         try:
-            src = json.loads(raw).get("source") or "Direct ATS"
+            job = json.loads(raw)
+            if job_verifier.is_untrusted_aggregator_url(job.get("direct_apply_url") or "")[0]:
+                continue
+            src = job.get("source") or "Official Career Page"
             by_source[src] = by_source.get(src, 0) + 1
         except Exception:
             continue
@@ -756,6 +692,7 @@ def get_source_telemetry():
         "jobs_by_source": by_source,
         "last_refresh_duration_ms": _LAST_DISCOVERY_META.get("duration_ms", 0),
         "source_run_stats": _LAST_DISCOVERY_META.get("sources", {}),
+        "source_transparency": SOURCE_TRANSPARENCY_CATALOG,
     }
 
 
@@ -815,10 +752,6 @@ def fetch_all_live_jobs(force_refresh=False, ttl_seconds=900):
             tasks.append(pool.submit(_run_labeled, "SmartRecruiters", fetch_smartrecruiters, slug, name))
         for slug, name in DEFAULT_ATS_SOURCES.get("breezy", []):
             tasks.append(pool.submit(_run_labeled, "Breezy HR", fetch_breezy, slug, name))
-        tasks.append(pool.submit(_run_labeled, "Remotive", fetch_remotive, 50))
-        tasks.append(pool.submit(_run_labeled, "Arbeitnow", fetch_arbeitnow, 80))
-        tasks.append(pool.submit(_run_labeled, "Jobicy", fetch_jobicy, 50))
-        tasks.append(pool.submit(_run_labeled, "Himalayas", fetch_himalayas, 50))
 
         all_jobs = []
         for fut in concurrent.futures.as_completed(tasks):
@@ -931,7 +864,14 @@ def _collapse_duplicate_jobs(jobs):
 def match_live_jobs_to_resume(resume_text, extracted_skills, limit=48, verify_live=True, return_meta=False, profile=None, discovery=None, confirmed_profile=None, location_filter=None):
     """Discover transferable roles and match, explain, and live-verify real ATS jobs."""
     all_valid = [
-        j for j in fetch_all_live_jobs()
+        _finalize_verified_job_fields(
+            dict(j),
+            j.get("company", ""),
+            j.get("source") or j.get("portal_type") or "Official Career Page",
+            j.get("original_job_url") or j.get("direct_apply_url", ""),
+            j.get("application_url") or j.get("direct_apply_url", ""),
+        )
+        for j in fetch_all_live_jobs()
         if (j.get("direct_apply_url") or "").strip()
         and not job_verifier.is_search_or_listing_url(j.get("direct_apply_url", ""))[0]
     ]
@@ -969,9 +909,12 @@ def match_live_jobs_to_resume(resume_text, extracted_skills, limit=48, verify_li
     return ver["verified_jobs"]
 
 
-def search_verified_live_jobs(query, location="", limit=18):
-    """Search real live ATS postings using query + transferable alternative job titles, and verify URLs live."""
-    raw_jobs = fetch_all_live_jobs()
+def search_verified_live_jobs(query, location="", limit=24):
+    """Search verified official career postings using job-title variations + relevant domain keywords."""
+    raw_jobs = [
+        j for j in fetch_all_live_jobs()
+        if not job_verifier.is_untrusted_aggregator_url(j.get("direct_apply_url") or "")[0]
+    ]
     fresh_jobs = [j for j in raw_jobs if (j.get("hours_ago") is None or j.get("hours_ago", 0) <= 24 * 60)]
     jobs = fresh_jobs if len(fresh_jobs) >= 20 else raw_jobs
     q_low = (query or "").strip().lower()
@@ -979,35 +922,24 @@ def search_verified_live_jobs(query, location="", limit=18):
     q_terms = [t for t in re.findall(r"[a-z0-9]{2,}", q_low)]
 
     generic_nouns = {"engineer", "developer", "specialist", "analyst", "associate", "manager", "senior", "junior", "lead", "staff", "intern"}
-    domain_terms = [t for t in q_terms if t not in generic_nouns and len(t) >= 3]
+    domain_terms = [t for t in q_terms if t not in generic_nouns and len(t) >= 2]
 
-    # Expand search ONLY across related alternative job titles sharing overlapping capability clusters
-    related_phrases = set()
-    if q_low:
-        matched_clusters = set()
-        for arch in career_matcher.ROLE_ARCHETYPES:
-            arch_terms = [arch["title"].lower()] + [s.lower() for s in arch.get("search_terms", [])]
-            if any(q_low in t or t in q_low for t in arch_terms) or (domain_terms and all(dt in " ".join(arch_terms) for dt in domain_terms)):
-                related_phrases.update(arch_terms)
-                matched_clusters.update(arch.get("clusters", [])[:1])
-        for arch in career_matcher.ROLE_ARCHETYPES:
-            if matched_clusters and arch.get("clusters", [None])[0] in matched_clusters:
-                related_phrases.update([arch["title"].lower()] + [s.lower() for s in arch.get("search_terms", [])])
+    variation_pack = career_matcher.expand_job_title_variations(query)
+    related_phrases = variation_pack["title_phrases"]
+    family_keywords = variation_pack["keywords"]
 
     scored = []
     for job in jobs:
-        url = (job.get("direct_apply_url") or "").strip()
+        url = (job.get("application_url") or job.get("direct_apply_url") or "").strip()
         is_bad, _ = job_verifier.is_search_or_listing_url(url)
         if is_bad:
             continue
 
         if loc_low and loc_low not in ("all", "global"):
             inferred_country = "India" if (loc_low in ("india", "pune", "bengaluru", "mumbai", "nagpur", "hyderabad", "chennai", "delhi ncr", "remote") or loc_low.endswith("_smart")) else ""
-            geo_ok, geo_prio = ats_engine.is_job_geo_eligible(job, loc_low, applicant_country=inferred_country)
+            geo_ok, _ = ats_engine.is_job_geo_eligible(job, loc_low, applicant_country=inferred_country)
             if not geo_ok:
                 continue
-        else:
-            geo_prio = 1
 
         title_low = (job.get("title") or "").lower()
         company_low = (job.get("company") or "").lower()
@@ -1017,10 +949,10 @@ def search_verified_live_jobs(query, location="", limit=18):
         rel = 0
         matched_via = ""
         if q_low and q_low in title_low:
-            rel += 16
+            rel += 18
             matched_via = job.get("title", "")
         if q_low and q_low in company_low:
-            rel += 6
+            rel += 8
         for t in domain_terms or q_terms:
             weight = 1 if t in generic_nouns else 5
             if t in title_low:
@@ -1028,33 +960,53 @@ def search_verified_live_jobs(query, location="", limit=18):
             elif t in jd_low:
                 rel += max(1, weight - 3)
 
-        # Transferable title expansion match
+        # Job-title variation expansion match (e.g. 'Production support' -> 'Technical Support Engineer', 'Application Support Engineer', etc.)
         if related_phrases:
-            for rp in sorted(related_phrases, key=len, reverse=True):
-                if rp in title_low:
-                    rel += 9
+            for rp in related_phrases:
+                if rp and rp in title_low:
+                    rel += 12 if rp != q_low else 4
                     if not matched_via:
-                        matched_via = f"Related role ({rp.title()})"
+                        matched_via = f"Title variation ({rp.title()})"
                     break
 
-        if (domain_terms or q_terms) and rel < 4:
+        # Relevant keyword fallback when title uses broader employer naming (e.g. 'Member of Technical Staff - Support')
+        if family_keywords:
+            kw_hits = [kw for kw in family_keywords if kw in title_low or kw in jd_low]
+            if len(kw_hits) >= 2 and any(kw in title_low for kw in family_keywords + domain_terms):
+                rel += min(6, len(kw_hits) * 2)
+                if not matched_via:
+                    matched_via = f"Relevant keywords ({', '.join(kw_hits[:2])})"
+
+        if (domain_terms or q_terms) and rel < 5:
             continue
 
-        if loc_low and loc_low not in ("all", "india", "remote") and (loc_low in job_loc_low or "remote" in job_loc_low):
+        if loc_low and loc_low not in ("all", "india", "remote") and (loc_low.replace("_smart", "") in job_loc_low or "remote" in job_loc_low):
             rel += 2
 
-        item = dict(job)
-        if matched_via and q_low not in title_low:
+        item = _finalize_verified_job_fields(
+            dict(job),
+            job.get("company", ""),
+            job.get("source") or job.get("portal_type") or "Official Career Page",
+            job.get("original_job_url") or url,
+            url,
+        )
+        if matched_via and (not q_low or q_low not in title_low):
             item["matched_via_role"] = matched_via
-            item["why_it_matches"] = f"Related to '{query}' through overlapping responsibilities ({matched_via})."
+            item["why_it_matches"] = f"Discovered via '{query}' role family expansion ({matched_via})."
         item["_rel"] = rel
         scored.append(item)
 
-    scored.sort(key=lambda x: (-x["_rel"], x.get("hours_ago", 999)))
+    scored.sort(key=lambda x: (-x["_rel"], x.get("hours_ago") if x.get("hours_ago") is not None else 999999))
     deduped = _collapse_duplicate_jobs(scored)[:max(limit * 3, 45)]
     ver = job_verifier.verify_jobs_batch(deduped, max_needed=limit, max_workers=10, use_cache=True)
     for j in ver["verified_jobs"]:
         j.pop("_rel", None)
+    ver["query_expansion"] = {
+        "query": variation_pack["query"],
+        "family": variation_pack["family"],
+        "expanded_variations": variation_pack["variations"],
+    }
+    ver["source_transparency"] = SOURCE_TRANSPARENCY_CATALOG
     return ver
 
 
@@ -1102,3 +1054,93 @@ def fetch_full_job_details(target_url):
         }
     except Exception as exc:
         return {"ok": False, "error": f"Unable to fetch job details: {str(exc)[:120]}"}
+
+
+def import_verified_job_from_url(target_url):
+    """
+    Verify and import an individual job posting URL from an official company career page
+    or trusted job platform (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Breezy HR,
+    LinkedIn, Naukri, Indeed, Hirist, etc.). Rejects search URLs and untrusted aggregators.
+    Never fabricates posting dates or missing fields.
+    """
+    url = (target_url or "").strip()
+    if not url:
+        return {"ok": False, "error": "Please enter a job posting URL."}
+    ssrf_bad, ssrf_msg = job_verifier.is_blocked_ssrf_url(url)
+    if ssrf_bad:
+        return {"ok": False, "error": ssrf_msg}
+    bad_url, bad_reason = job_verifier.is_search_or_listing_url(url)
+    if bad_url:
+        return {"ok": False, "error": bad_reason}
+
+    vres = job_verifier.verify_job_url(url, use_cache=False)
+    if vres.get("permanent_unavailable"):
+        return {"ok": False, "error": f"Job unavailable: {vres.get('reason')}"}
+
+    jsonld = fetch_jsonld_job(url)
+    if jsonld:
+        jsonld["verified_status"] = vres.get("reason", "Verified")
+        return {"ok": True, "job": jsonld}
+
+    portal = job_verifier.detect_portal_from_url(url)
+    try:
+        raw_html = _http_text(url, timeout=8)
+    except Exception:
+        raw_html = ""
+
+    title = ""
+    company = ""
+    if raw_html:
+        og_t = re.search(r'<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']', raw_html, re.I)
+        h1_m = re.search(r"<h1[^>]*>(.*?)</h1>", raw_html, re.I | re.S)
+        t_m = re.search(r"<title[^>]*>(.*?)</title>", raw_html, re.I | re.S)
+        title = _strip_html((h1_m.group(1) if h1_m else "") or (og_t.group(1) if og_t else "") or (t_m.group(1) if t_m else ""))
+        og_site = re.search(r'<meta[^>]+property=["\']og:site_name["\'][^>]+content=["\']([^"\']+)["\']', raw_html, re.I)
+        if og_site:
+            site_val = _strip_html(og_site.group(1))
+            if site_val.lower() not in ("linkedin", "indeed", "naukri.com", "greenhouse", "lever"):
+                company = site_val
+
+    parsed_u = urllib.parse.urlparse(url) if hasattr(urllib, "parse") else None
+    host = (parsed_u.netloc if parsed_u else url.split("/")[2]).lower().replace("www.", "")
+    if not company:
+        if " - " in title:
+            parts = [p.strip() for p in title.split(" - ") if p.strip()]
+            if len(parts) >= 2:
+                title, company = parts[0], parts[1]
+        elif " at " in title:
+            parts = [p.strip() for p in title.split(" at ", 1) if p.strip()]
+            if len(parts) == 2:
+                title, company = parts[0], parts[1]
+    if not company:
+        company = host.split(".")[0].replace("-", " ").title()
+    if not title:
+        slug = [seg for seg in (url.split("?")[0].rstrip("/").split("/")) if seg][-1]
+        title = re.sub(r"[-_]+", " ", slug).strip().title() or f"Job Opening ({portal})"
+
+    details = fetch_full_job_details(url) if raw_html else {"ok": False}
+    jd_full = details.get("jd_full", "") if details.get("ok") else ""
+    category, target_resume = _classify_role(title, jd_full)
+    job = _finalize_verified_job_fields({
+        "id": f"import_{abs(hash(url)) % 10000000}",
+        "title": title[:140],
+        "company": company[:100],
+        "location": "See original posting",
+        "source": portal,
+        "employment_type": "Full-time",
+        "work_mode": "Full-time",
+        "recommended_exp": _extract_experience(jd_full) if jd_full else "See job posting",
+        "salary": "",
+        "applicants": None,
+        "hours_ago": None,
+        "date_posted": "",
+        "posted_at_iso": "",
+        "portal_type": portal,
+        "skills": _extract_skills(f"{title} {jd_full}"),
+        "category": category,
+        "target_resume": target_resume,
+        "jd_snippet": _truncate_words(jd_full, 260) if jd_full else f"Imported direct posting from {portal} ({host}).",
+        "jd_full": jd_full,
+        "verified_status": vres.get("reason", "Accessible"),
+    }, company[:100], portal, url, url)
+    return {"ok": True, "job": job}

@@ -19,6 +19,7 @@ import sqlite3
 import time
 import urllib.parse
 import urllib.request
+import ats_engine
 import job_verifier
 import question_assistant
 
@@ -29,20 +30,82 @@ PROFILE_DIR = os.path.join(BASE_DIR, ".browser_profile")
 
 os.makedirs(PROOFS_DIR, exist_ok=True)
 
+# Exact 6 user-facing application tracking statuses required by product spec
+TRACKING_STATUSES = {
+    "READY_TO_APPLY": "Ready to Apply",
+    "AUTOFILLED": "Autofilled",
+    "AWAITING_APPROVAL": "Awaiting Approval",
+    "SUBMITTED": "Submitted",
+    "SUBMISSION_FAILED": "Submission Failed",
+    "MANUAL_ACTION_REQUIRED": "Manual Action Required",
+}
+
 STATES = {
-    "NOT_STARTED": "Not Started",
+    "NOT_STARTED": "Ready to Apply",
+    "READY_TO_APPLY": "Ready to Apply",
     "OPENING": "Opening Job",
     "VERIFYING": "Verifying Job",
-    "FILLING": "Filling Application",
-    "NEEDS_INFO": "Additional Information Required",
+    "FILLING": "Autofilled",
+    "AUTOFILLED": "Autofilled",
+    "NEEDS_INFO": "Autofilled",
     "AWAITING_APPROVAL": "Awaiting Approval",
-    "READY_TO_SUBMIT": "Ready to Submit",
+    "READY_TO_SUBMIT": "Awaiting Approval",
     "SUBMITTING": "Submitting Application",
-    "APPLIED": "Successfully Applied",
-    "ALREADY_APPLIED": "Already Applied",
-    "FAILED": "Failed",
-    "MANUAL": "Manual Application Required",
+    "APPLIED": "Submitted",
+    "ALREADY_APPLIED": "Submitted",
+    "FAILED": "Submission Failed",
+    "MANUAL": "Manual Action Required",
 }
+
+
+def map_to_tracking_status(raw_status, filled_count=0):
+    """Normalize any internal or legacy status string to one of the 6 canonical tracking statuses."""
+    s = (raw_status or "").strip()
+    if s in TRACKING_STATUSES.values():
+        return s
+    low = s.lower()
+    if "already applied" in low or "successfully applied" in low or low == "submitted" or "submitted (" in low:
+        return TRACKING_STATUSES["SUBMITTED"]
+    if "awaiting approval" in low or "ready to submit" in low:
+        return TRACKING_STATUSES["AWAITING_APPROVAL"]
+    if "manual" in low:
+        return TRACKING_STATUSES["MANUAL_ACTION_REQUIRED"]
+    if "fail" in low:
+        return TRACKING_STATUSES["SUBMISSION_FAILED"]
+    if "additional information" in low or "filling" in low or "autofill" in low:
+        return TRACKING_STATUSES["AUTOFILLED"] if filled_count > 0 or "autofill" in low or "additional" in low else TRACKING_STATUSES["READY_TO_APPLY"]
+    return TRACKING_STATUSES["READY_TO_APPLY"]
+
+
+def normalize_question_key(label):
+    """Canonicalize form question labels so saved answers can be reused across job portals."""
+    cleaned = re.sub(r"\*+", " ", str(label or ""))
+    cleaned = re.sub(r"[^a-z0-9]+", " ", cleaned.lower()).strip()
+    return cleaned[:120]
+
+
+def merge_saved_question_answers(existing_saved, new_answers, pending_questions=None):
+    """Merge newly supplied applicant answers into persistent saved_question_answers dictionary."""
+    merged = dict(existing_saved or {})
+    key_to_label = {}
+    for q in (pending_questions or []):
+        if isinstance(q, dict) and q.get("key") and q.get("label"):
+            key_to_label[str(q["key"])] = str(q["label"])
+    for raw_k, raw_v in (new_answers or {}).items():
+        if raw_v is None:
+            continue
+        val = str(raw_v).strip()
+        if not val:
+            continue
+        nk = normalize_question_key(raw_k)
+        if nk:
+            merged[nk] = val
+        human_lbl = key_to_label.get(str(raw_k))
+        if human_lbl:
+            nl = normalize_question_key(human_lbl)
+            if nl:
+                merged[nl] = val
+    return merged
 
 EXPIRED_CUES = [
     "job not found",
@@ -92,6 +155,7 @@ def ensure_agent_tables():
             company TEXT,
             role TEXT,
             status TEXT NOT NULL,
+            tracking_status TEXT,
             current_step TEXT,
             filled_fields TEXT,
             pending_questions TEXT,
@@ -100,10 +164,16 @@ def ensure_agent_tables():
             error_reason TEXT,
             confirmation TEXT,
             proof_url TEXT,
+            application_date TEXT,
             updated_at TEXT NOT NULL
         )
         """
     )
+    for col_def in ("tracking_status TEXT", "application_date TEXT"):
+        try:
+            cur.execute(f"ALTER TABLE agent_runs ADD COLUMN {col_def}")
+        except Exception:
+            pass
     conn.commit()
     conn.close()
 
@@ -160,15 +230,21 @@ def check_already_applied(job_key, url):
     conn.row_factory = sqlite3.Row
     cur = conn.cursor()
     cur.execute(
-        "SELECT * FROM agent_runs WHERE job_key = ? AND status = ? ORDER BY updated_at DESC LIMIT 1",
-        (job_key, STATES["APPLIED"]),
+        """
+        SELECT * FROM agent_runs
+        WHERE job_key = ?
+          AND (status IN ('Submitted', 'Successfully Applied') OR tracking_status = 'Submitted')
+          AND COALESCE(current_step, '') != 'Duplicate prevented'
+        ORDER BY updated_at DESC LIMIT 1
+        """,
+        (job_key,),
     )
     row = cur.fetchone()
     if row:
         conn.close()
         return dict(row)
     cur.execute(
-        "SELECT * FROM applications WHERE direct_apply_url = ? AND status LIKE '%Submitted%' LIMIT 1",
+        "SELECT * FROM applications WHERE direct_apply_url = ? AND (status = 'Submitted' OR status LIKE '%Submitted%' OR status LIKE '%Successfully Applied%') LIMIT 1",
         (url,),
     )
     app_row = cur.fetchone()
@@ -180,15 +256,22 @@ def save_agent_run(run):
     ensure_agent_tables()
     now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     run["updated_at"] = now_str
+    if not run.get("application_date"):
+        run["application_date"] = now_str
+    run["tracking_status"] = map_to_tracking_status(
+        run.get("tracking_status") or run.get("status"),
+        filled_count=len(run.get("filled_fields") or []),
+    )
+    run["status"] = run["tracking_status"]
     conn = _connect_db()
     cur = conn.cursor()
     cur.execute(
         """
         INSERT OR REPLACE INTO agent_runs (
-            run_id, job_key, url, platform, company, role, status, current_step,
-            filled_fields, pending_questions, missing_fields, custom_answers,
-            error_reason, confirmation, proof_url, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            run_id, job_key, url, platform, company, role, status, tracking_status,
+            current_step, filled_fields, pending_questions, missing_fields, custom_answers,
+            error_reason, confirmation, proof_url, application_date, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             run["run_id"],
@@ -198,6 +281,7 @@ def save_agent_run(run):
             run.get("company", ""),
             run.get("role", ""),
             run["status"],
+            run["tracking_status"],
             run.get("current_step", ""),
             json.dumps(run.get("filled_fields", [])),
             json.dumps(run.get("pending_questions", [])),
@@ -206,6 +290,7 @@ def save_agent_run(run):
             run.get("error_reason", ""),
             run.get("confirmation", ""),
             run.get("proof_url", ""),
+            run["application_date"],
             now_str,
         ),
     )
@@ -232,6 +317,13 @@ def load_agent_runs(limit=50):
             r["custom_answers"] = json.loads(r.get("custom_answers") or "{}")
         except Exception:
             r["custom_answers"] = {}
+        r["tracking_status"] = map_to_tracking_status(
+            r.get("tracking_status") or r.get("status"),
+            filled_count=len(r.get("filled_fields") or []),
+        )
+        r["status"] = r["tracking_status"]
+        if not r.get("application_date"):
+            r["application_date"] = r.get("updated_at", "")
     return rows
 
 
@@ -332,13 +424,16 @@ class BasePlatformHandler:
         try:
             return ctx.evaluate(
                 """() => {
-                    const h = (document.querySelector('h1, h2, [data-automation-id="pageHeaderTitle"]')?.innerText || '').trim().slice(0, 60);
-                    const stepTxt = (document.querySelector('[aria-current="step"], .step.active, [data-automation-id="progressBarActiveStep"]')?.innerText || '').trim().slice(0, 40);
-                    const fields = Array.from(document.querySelectorAll('input:not([type="hidden"]), select, textarea')).filter(el => {
+                    const isVis = (el) => {
+                        if (!el) return false;
                         const s = getComputedStyle(el);
                         const r = el.getBoundingClientRect();
                         return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 2 && r.height > 2;
-                    });
+                    };
+                    const visHeading = Array.from(document.querySelectorAll('[data-automation-id="pageHeaderTitle"], h1, h2')).find(isVis);
+                    const h = (visHeading?.innerText || '').trim().slice(0, 60);
+                    const stepTxt = (document.querySelector('[aria-current="step"], .step.active, [data-automation-id="progressBarActiveStep"]')?.innerText || '').trim().slice(0, 40);
+                    const fields = Array.from(document.querySelectorAll('input:not([type="hidden"]), select, textarea')).filter(isVis);
                     const firstKey = fields[0] ? (fields[0].name || fields[0].id || fields[0].type || '') : '';
                     return `${location.href}::${h}::${stepTxt}::${fields.length}::${firstKey}`;
                 }"""
@@ -346,14 +441,23 @@ class BasePlatformHandler:
         except Exception:
             return getattr(ctx, "url", "")
 
-    def fill_current_step(self, page, profile, resume_path, custom_answers, frame=None):
+    def fill_current_step(self, page, profile, resume_path, custom_answers, frame=None, resume_text=""):
         """
-        Fills ONLY empty factual fields from profile/resume & explicit custom_answers across
-        inputs, textareas, <select> dropdowns, radio groups, checkboxes, and file uploads.
-        Never overwrites existing non-empty values.
+        Fills ONLY empty factual fields from profile/resume, saved_question_answers, & explicit custom_answers
+        across inputs, textareas, <select> dropdowns, radio groups, checkboxes, and file uploads.
+        Never invents missing qualifications and never overwrites existing non-empty values.
         Returns dict: {filled: [...], missing_required: [...], pending_questions: [...], validation_errors: [...]}
         """
         ctx = frame or self.get_active_frame(page)
+        parsed_res = {}
+        raw_rtext = (resume_text or profile.get("resume_text") or "").strip()
+        if raw_rtext:
+            try:
+                parsed_res = ats_engine.parse_resume_comprehensive(raw_rtext)
+            except Exception:
+                parsed_res = {}
+
+        confirmed_prof = profile.get("confirmed_applicant_profile") or {}
         full_name = (profile.get("name") or "").strip()
         parts = full_name.split()
         first_name = parts[0] if parts else ""
@@ -364,15 +468,59 @@ class BasePlatformHandler:
         clean_sal = sal_nums[-1] if sal_nums else expected_sal
 
         exp_raw = str(profile.get("experience") or "")
+        if not exp_raw and parsed_res.get("years_exp") is not None:
+            exp_raw = f"{parsed_res['years_exp']} years"
         exp_nums = re.findall(r"\d+(?:\.\d+)?", exp_raw)
         exp_years = exp_nums[0] if exp_nums else ""
 
+        loc_city = (
+            profile.get("location")
+            or ((confirmed_prof.get("location") or {}).get("city"))
+            or ((parsed_res.get("location") or {}).get("city"))
+            or ""
+        )
+        loc_state = (
+            profile.get("state")
+            or ((confirmed_prof.get("location") or {}).get("state"))
+            or ((parsed_res.get("location") or {}).get("state"))
+            or ""
+        )
+        loc_country = (
+            profile.get("country")
+            or ((confirmed_prof.get("location") or {}).get("country"))
+            or ((parsed_res.get("location") or {}).get("country"))
+            or ""
+        )
+
+        verified_skills_list = (
+            confirmed_prof.get("core_skills")
+            or parsed_res.get("core_skills")
+            or parsed_res.get("skills")
+            or []
+        )
+        verified_skills_str = ", ".join(str(s) for s in verified_skills_list[:12] if s)
+
+        verified_degree = (
+            profile.get("degree")
+            or ((parsed_res.get("education_details") or [None])[0])
+            or ((parsed_res.get("qualifications") or [None])[0])
+            or ""
+        )
+        verified_title = (
+            profile.get("current_title")
+            or confirmed_prof.get("primary_title")
+            or parsed_res.get("primary_title")
+            or ""
+        )
+
+        # Merge persistent saved_question_answers with run-specific custom_answers (explicit custom_answers win)
         norm_custom = {}
-        for ck, cv in (custom_answers or {}).items():
-            if cv is None or str(cv).strip() == "":
-                continue
-            norm_custom[str(ck)] = str(cv)
-            norm_custom[re.sub(r"[^a-z0-9]+", " ", str(ck).lower()).strip()] = str(cv)
+        for src_dict in (profile.get("saved_question_answers") or {}, custom_answers or {}):
+            for ck, cv in src_dict.items():
+                if cv is None or str(cv).strip() == "":
+                    continue
+                norm_custom[str(ck)] = str(cv)
+                norm_custom[normalize_question_key(ck)] = str(cv)
 
         payload = {
             "full_name": full_name,
@@ -380,27 +528,28 @@ class BasePlatformHandler:
             "last_name": last_name,
             "email": profile.get("email", ""),
             "phone": re.sub(r"[^0-9+]", "", profile.get("phone", ""))[-10:],
-            "location": profile.get("location", ""),
-            "country": profile.get("country", "India"),
-            "state": profile.get("state", ""),
+            "location": loc_city,
+            "country": loc_country,
+            "state": loc_state,
             "postal": profile.get("postal_code", ""),
             "linkedin": profile.get("linkedin_url", ""),
             "github": profile.get("github_url", ""),
-            "notice": profile.get("notice_period", "15 Days"),
+            "notice": profile.get("notice_period", ""),
             "current_ctc": profile.get("current_ctc", ""),
             "expected_ctc": expected_sal,
             "numeric_salary": clean_sal,
             "experience": exp_raw,
             "experience_years": exp_years,
-            "current_title": profile.get("current_title", ""),
+            "current_title": verified_title,
             "current_company": profile.get("current_company", ""),
-            "degree": profile.get("degree", ""),
+            "degree": verified_degree,
             "major": profile.get("field_of_study", ""),
             "university": profile.get("university", ""),
             "grad_year": str(profile.get("grad_year", "")),
-            "work_authorized": str(profile.get("work_authorized", "Yes")),
-            "require_sponsorship": str(profile.get("require_sponsorship", "No")),
-            "willing_to_relocate": str(profile.get("willing_to_relocate", "Yes")),
+            "skills": verified_skills_str,
+            "work_authorized": str(profile.get("work_authorized", "")),
+            "require_sponsorship": str(profile.get("require_sponsorship", "")),
+            "willing_to_relocate": str(profile.get("willing_to_relocate", "")),
             "cover_note": profile.get("default_cover_note", ""),
             "custom_answers": norm_custom,
         }
@@ -481,8 +630,8 @@ class BasePlatformHandler:
                     return true;
                 };
                 const resolveProfileValueForLabel = (lbl, type) => {
-                    if (/\\b(first[\\s_-]*name|legalname\\.firstname)\\b/.test(lbl)) return ['First Name', p.first_name];
-                    if (/\\b(last[\\s_-]*name|surname|legalname\\.lastname)\\b/.test(lbl)) return ['Last Name', p.last_name];
+                    if (/\\b(first[\\s_-]*name|legalname\\.firstname|legalnamesection_firstname)\\b/.test(lbl)) return ['First Name', p.first_name];
+                    if (/\\b(last[\\s_-]*name|surname|legalname\\.lastname|legalnamesection_lastname)\\b/.test(lbl)) return ['Last Name', p.last_name];
                     if (/\\b(full[\\s_-]*name|your name|cname)\\b/.test(lbl) || (lbl.includes('name') && !lbl.includes('company') && !lbl.includes('school') && !lbl.includes('university') && !lbl.includes('user'))) return ['Full Name', p.full_name];
                     if (type === 'email' || lbl.includes('email')) return ['Email', p.email];
                     if (type === 'tel' || lbl.includes('phone') || lbl.includes('mobile')) return ['Phone', p.phone];
@@ -500,12 +649,13 @@ class BasePlatformHandler:
                     if (lbl.includes('years of experience') || lbl.includes('total experience') || lbl.includes('work experience') || (type === 'number' && lbl.includes('experience'))) {
                         return ['Years of Experience', p.experience_years || p.experience];
                     }
-                    if (lbl.includes('job title') || lbl.includes('current title') || lbl.includes('headline')) return ['Current Title', p.current_title];
+                    if (lbl.includes('skill') || lbl.includes('competenc') || lbl.includes('tech stack')) return ['Skills', p.skills];
+                    if (lbl.includes('job title') || lbl.includes('current title') || lbl.includes('headline') || lbl.includes('jobtitle')) return ['Current Title', p.current_title];
                     if (lbl.includes('company') || lbl.includes('employer')) return ['Current Company', p.current_company];
                     if (lbl.includes('university') || lbl.includes('college') || lbl.includes('school')) return ['University', p.university];
-                    if (lbl.includes('major') || lbl.includes('field of study') || lbl.includes('discipline')) return ['Field of Study', p.major];
+                    if (lbl.includes('major') || lbl.includes('field of study') || lbl.includes('field-of-study') || lbl.includes('discipline')) return ['Field of Study', p.major];
                     if (lbl.includes('grad') && lbl.includes('year')) return ['Graduation Year', p.grad_year];
-                    if (lbl.includes('degree') || lbl.includes('education')) return ['Degree', p.degree];
+                    if (lbl.includes('degree') || lbl.includes('education') || lbl.includes('qualification')) return ['Degree', p.degree];
                     if (lbl.includes('authorized') || lbl.includes('eligible to work') || lbl.includes('legally')) return ['Work Authorization', p.work_authorized];
                     if (lbl.includes('sponsor') || lbl.includes('visa')) return ['Visa Sponsorship', p.require_sponsorship];
                     if (lbl.includes('relocat')) return ['Willing to Relocate', p.willing_to_relocate];
@@ -726,9 +876,9 @@ class BasePlatformHandler:
             'a[role="button"]:has-text("Continue")',
         ]:
             try:
-                btn = ctx.query_selector(sel)
-                if btn and btn.is_visible():
-                    return btn
+                for btn in ctx.query_selector_all(sel):
+                    if btn and btn.is_visible():
+                        return btn
             except Exception:
                 continue
         return None
@@ -736,6 +886,7 @@ class BasePlatformHandler:
     def find_submit_button(self, page, frame=None):
         ctx = frame or self.get_active_frame(page)
         for sel in [
+            '[data-automation-id="bottom-navigation-submit-button"]',
             '[data-automation-id="submit"]',
             '#submit_app',
             'button.postings-btn-submit',
@@ -747,9 +898,9 @@ class BasePlatformHandler:
             'input[type="submit"]',
         ]:
             try:
-                btn = ctx.query_selector(sel)
-                if btn and btn.is_visible():
-                    return btn
+                for btn in ctx.query_selector_all(sel):
+                    if btn and btn.is_visible():
+                        return btn
             except Exception:
                 continue
         return None
@@ -760,14 +911,25 @@ class WorkdayHandler(BasePlatformHandler):
 
     def enter_apply_form(self, page):
         try:
-            apply_btn = page.query_selector('[data-automation-id="adventureButton"], a:has-text("Apply")')
+            apply_btn = page.query_selector(
+                '[data-automation-id="adventureButton"], [data-automation-id="applyButton"], a:has-text("Apply"), button:has-text("Apply")'
+            )
             if apply_btn and apply_btn.is_visible():
                 apply_btn.click()
                 page.wait_for_timeout(1800)
-            af_btn = page.query_selector('[data-automation-id="autofillWithResume"], a[href*="autofillWithResume"], button:has-text("Autofill with Resume")')
+            af_btn = page.query_selector(
+                '[data-automation-id="autofillWithResume"], a[href*="autofillWithResume"], button:has-text("Autofill with Resume")'
+            )
             if af_btn and af_btn.is_visible():
                 af_btn.click()
-                page.wait_for_timeout(2500)
+                page.wait_for_timeout(2200)
+                return True
+            manual_btn = page.query_selector(
+                '[data-automation-id="applyManually"], a[href*="applyManually"], button:has-text("Apply Manually"), a:has-text("Apply Manually")'
+            )
+            if manual_btn and manual_btn.is_visible():
+                manual_btn.click()
+                page.wait_for_timeout(2200)
                 return True
         except Exception:
             pass
@@ -898,15 +1060,44 @@ def _capture_proof(page, run_id):
     return f"/proofs/{filename}"
 
 
-def run_application_agent(url, company, role, profile, target_resume="support", custom_answers=None, approve_submit=False, existing_run_id=None, resume_text=""):
+SUPPORTED_AUTO_SUBMIT_PLATFORMS = {
+    "Workday",
+    "Greenhouse",
+    "Lever",
+    "Ashby",
+    "Breezy HR",
+    "SmartRecruiters",
+    "Recruitee",
+    "Company ATS",
+}
+
+
+def run_application_agent(
+    url,
+    company,
+    role,
+    profile,
+    target_resume="support",
+    custom_answers=None,
+    approve_submit=False,
+    existing_run_id=None,
+    resume_text="",
+    autofill_enabled=True,
+    auto_submit_enabled=False,
+    explicit_submit_consent=False,
+):
     """
     Deterministic State-Machine Runner for a single job application.
-    Never loops indefinitely, checks duplicates & job existence, pauses on missing
-    info / CAPTCHA / Auth / Approval, and verifies confirmation after submission.
+    Enforces independent Autofill and Auto-Submit controls, explicit submission consent,
+    saved-answer reuse, duplicate prevention, zero security-bypass, and exact 6-status tracking:
+      Ready to Apply | Autofilled | Awaiting Approval | Submitted | Submission Failed | Manual Action Required
     """
     platform = detect_platform(url)
     job_key = canonical_job_key(url, company, role)
     run_id = existing_run_id or f"RUN-{int(time.time())}-{abs(hash(job_key)) % 10000}"
+
+    # Submission is permitted ONLY when explicitly approved in review OR when both auto_submit_enabled and explicit_submit_consent are True
+    effective_submit_allowed = bool(approve_submit or (auto_submit_enabled and explicit_submit_consent))
 
     run = {
         "run_id": run_id,
@@ -915,36 +1106,49 @@ def run_application_agent(url, company, role, profile, target_resume="support", 
         "platform": platform,
         "company": company or "Employer",
         "role": role or "Target Role",
-        "status": STATES["OPENING"],
+        "status": TRACKING_STATUSES["READY_TO_APPLY"],
+        "tracking_status": TRACKING_STATUSES["READY_TO_APPLY"],
         "current_step": "Checking duplicate history",
         "filled_fields": [],
         "pending_questions": [],
         "missing_fields": [],
         "custom_answers": custom_answers or {},
+        "autofill_enabled": bool(autofill_enabled),
+        "auto_submit_enabled": bool(auto_submit_enabled),
+        "explicit_submit_consent": bool(explicit_submit_consent),
+        "duplicate_prevented": False,
         "error_reason": "",
         "confirmation": "",
         "proof_url": "",
     }
 
-    # 1. Prevent duplicate submission
-    if not approve_submit:
-        dup = check_already_applied(job_key, url)
-        if dup:
-            run["status"] = STATES["ALREADY_APPLIED"]
-            run["current_step"] = "Duplicate prevented"
-            run["confirmation"] = dup.get("confirmation", "Previously submitted")
-            return save_agent_run(run)
+    # 1. Prevent duplicate submission to the same job
+    dup = check_already_applied(job_key, url)
+    if dup:
+        run["status"] = TRACKING_STATUSES["SUBMITTED"]
+        run["tracking_status"] = TRACKING_STATUSES["SUBMITTED"]
+        run["duplicate_prevented"] = True
+        run["current_step"] = "Duplicate prevented"
+        run["confirmation"] = dup.get("confirmation") or "Already submitted to this job — duplicate application prevented."
+        return save_agent_run(run)
 
     # 2. Verify job exists over HTTP first
-    run["status"] = STATES["VERIFYING"]
     run["current_step"] = "Verifying job URL accessibility"
     save_agent_run(run)
 
     ok_http, http_msg = verify_job_url_http(url)
     if not ok_http:
-        run["status"] = STATES["FAILED"]
+        run["status"] = TRACKING_STATUSES["SUBMISSION_FAILED"]
+        run["tracking_status"] = TRACKING_STATUSES["SUBMISSION_FAILED"]
         run["error_reason"] = http_msg
         run["current_step"] = "Pre-flight verification failed"
+        return save_agent_run(run)
+
+    # 3. Respect independent 'Enable Smart Autofill' user control
+    if not autofill_enabled and not approve_submit:
+        run["status"] = TRACKING_STATUSES["READY_TO_APPLY"]
+        run["tracking_status"] = TRACKING_STATUSES["READY_TO_APPLY"]
+        run["current_step"] = "Job verified — Smart Autofill disabled by user"
         return save_agent_run(run)
 
     resume_path = (profile.get("resumes") or {}).get(target_resume, "")
@@ -969,7 +1173,8 @@ def run_application_agent(url, company, role, profile, target_resume="support", 
             # Confirm job is still live in rendered DOM
             expired_cue = handler.check_expired_dom(page)
             if expired_cue:
-                run["status"] = STATES["FAILED"]
+                run["status"] = TRACKING_STATUSES["SUBMISSION_FAILED"]
+                run["tracking_status"] = TRACKING_STATUSES["SUBMISSION_FAILED"]
                 run["error_reason"] = f"Job expired or unavailable ('{expired_cue}')"
                 run["proof_url"] = _capture_proof(page, run_id)
                 context.close()
@@ -978,18 +1183,18 @@ def run_application_agent(url, company, role, profile, target_resume="support", 
             # Enter application form if currently on description page
             handler.enter_apply_form(page)
 
-            # Check for auth wall / CAPTCHA right away
+            # Never bypass CAPTCHAs, OTPs, or login protections
             blocked = handler.is_auth_or_captcha_blocked(page)
             if blocked:
-                run["status"] = STATES["MANUAL"]
-                run["error_reason"] = f"{blocked} on {platform}"
-                run["current_step"] = f"Blocked at {platform}"
+                run["status"] = TRACKING_STATUSES["MANUAL_ACTION_REQUIRED"]
+                run["tracking_status"] = TRACKING_STATUSES["MANUAL_ACTION_REQUIRED"]
+                run["error_reason"] = f"{blocked} on {platform} — please complete sign-in/verification directly on the portal."
+                run["current_step"] = f"Manual verification required on {platform}"
                 run["proof_url"] = _capture_proof(page, run_id)
                 context.close()
                 return save_agent_run(run)
 
             # Multi-step loop with STRICT visited step signatures (zero infinite loops)
-            run["status"] = STATES["FILLING"]
             visited_signatures = set()
             all_filled = []
             max_steps = 10
@@ -1004,29 +1209,39 @@ def run_application_agent(url, company, role, profile, target_resume="support", 
                     heading = ""
                 sig = handler.get_step_signature(active_frame)
                 if sig in visited_signatures:
-                    # Page did not transition after previous Next/Continue -> stop instead of looping!
-                    run["status"] = STATES["NEEDS_INFO"]
-                    run["error_reason"] = "Form stayed on the same step after advancing; please review validation or missing fields."
+                    run["status"] = TRACKING_STATUSES["AUTOFILLED"] if all_filled else TRACKING_STATUSES["MANUAL_ACTION_REQUIRED"]
+                    run["tracking_status"] = run["status"]
+                    run["error_reason"] = "Form stayed on the same step after advancing; please review validation or complete manually."
                     run["proof_url"] = _capture_proof(page, run_id)
                     context.close()
                     return save_agent_run(run)
                 visited_signatures.add(sig)
 
-                step_res = handler.fill_current_step(page, profile, resume_path, custom_answers, frame=active_frame)
+                step_res = handler.fill_current_step(
+                    page,
+                    profile,
+                    resume_path,
+                    custom_answers,
+                    frame=active_frame,
+                    resume_text=resume_text,
+                )
                 all_filled.extend(step_res["filled"])
                 run["filled_fields"] = list(dict.fromkeys(all_filled))
                 run["current_step"] = f"Step {step_idx + 1}: {heading or platform}"
 
                 blocked_mid = handler.is_auth_or_captcha_blocked(page)
                 if blocked_mid:
-                    run["status"] = STATES["MANUAL"]
-                    run["error_reason"] = blocked_mid
+                    run["status"] = TRACKING_STATUSES["MANUAL_ACTION_REQUIRED"]
+                    run["tracking_status"] = TRACKING_STATUSES["MANUAL_ACTION_REQUIRED"]
+                    run["error_reason"] = f"{blocked_mid} — autofilled available fields; complete final step manually."
                     run["proof_url"] = _capture_proof(page, run_id)
                     context.close()
                     return save_agent_run(run)
 
-                if step_res["missing_required"]:
-                    run["status"] = STATES["NEEDS_INFO"]
+                # Never submit incomplete applications
+                if step_res["missing_required"] or step_res.get("validation_errors"):
+                    run["status"] = TRACKING_STATUSES["AUTOFILLED"]
+                    run["tracking_status"] = TRACKING_STATUSES["AUTOFILLED"]
                     run["missing_fields"] = step_res["missing_required"]
                     run["pending_questions"] = step_res["pending_questions"]
                     try:
@@ -1046,7 +1261,8 @@ def run_application_agent(url, company, role, profile, target_resume="support", 
                         run["draft_answers"] = {}
                         run["draft_engine"] = "none"
                     val_note = f" (Validation: {'; '.join(step_res.get('validation_errors', [])[:2])})" if step_res.get("validation_errors") else ""
-                    run["error_reason"] = f"Missing required information: {', '.join(step_res['missing_required'][:4])}{val_note}"
+                    missing_txt = ", ".join(step_res["missing_required"][:4]) if step_res["missing_required"] else "Form validation requires attention"
+                    run["error_reason"] = f"Autofilled verified fields; additional input required before submission: {missing_txt}{val_note}"
                     run["proof_url"] = _capture_proof(page, run_id)
                     context.close()
                     return save_agent_run(run)
@@ -1055,50 +1271,62 @@ def run_application_agent(url, company, role, profile, target_resume="support", 
                 next_btn = handler.find_next_button(page, frame=active_frame)
 
                 if submit_btn:
-                    if not approve_submit:
-                        run["status"] = STATES["AWAITING_APPROVAL"]
-                        run["current_step"] = "Ready for final approval"
+                    if platform not in SUPPORTED_AUTO_SUBMIT_PLATFORMS:
+                        run["status"] = TRACKING_STATUSES["MANUAL_ACTION_REQUIRED"]
+                        run["tracking_status"] = TRACKING_STATUSES["MANUAL_ACTION_REQUIRED"]
+                        run["current_step"] = f"Autofilled on {platform} — complete final submission manually"
+                        run["error_reason"] = f"{platform} does not support automated submission; available fields were autofilled."
                         run["proof_url"] = _capture_proof(page, run_id)
                         context.close()
                         return save_agent_run(run)
 
-                    # Approved: submit and VERIFY confirmation!
-                    run["status"] = STATES["SUBMITTING"]
-                    run["current_step"] = "Submitting application"
-                    save_agent_run(run)
+                    if not effective_submit_allowed:
+                        run["status"] = TRACKING_STATUSES["AWAITING_APPROVAL"]
+                        run["tracking_status"] = TRACKING_STATUSES["AWAITING_APPROVAL"]
+                        run["current_step"] = "Autofilled & verified — awaiting applicant approval to submit"
+                        run["proof_url"] = _capture_proof(page, run_id)
+                        context.close()
+                        return save_agent_run(run)
 
+                    # Approved / consented on supported platform with 0 missing required fields: submit & verify!
                     submit_btn.click()
-                    page.wait_for_timeout(3500)
+                    page.wait_for_timeout(3200)
 
                     confirm = handler.check_confirmation_dom(page)
                     run["proof_url"] = _capture_proof(page, run_id)
                     if confirm:
-                        run["status"] = STATES["APPLIED"]
+                        run["status"] = TRACKING_STATUSES["SUBMITTED"]
+                        run["tracking_status"] = TRACKING_STATUSES["SUBMITTED"]
                         run["confirmation"] = confirm
                         run["current_step"] = "Submission verified"
                     else:
-                        run["status"] = STATES["FAILED"]
-                        run["error_reason"] = "Submitted click performed, but no confirmation message or reference was detected on portal."
+                        run["status"] = TRACKING_STATUSES["SUBMISSION_FAILED"]
+                        run["tracking_status"] = TRACKING_STATUSES["SUBMISSION_FAILED"]
+                        run["current_step"] = "Confirmation not detected"
+                        run["error_reason"] = "Submit action triggered, but no confirmation message or reference was verified on the portal."
                     context.close()
                     return save_agent_run(run)
 
                 if next_btn and next_btn.is_visible():
                     next_btn.click()
-                    page.wait_for_timeout(2200)
+                    page.wait_for_timeout(2000)
                 else:
-                    run["status"] = STATES["MANUAL"]
-                    run["error_reason"] = f"No Next or Submit control found on {platform}; complete manually via direct link."
+                    run["status"] = TRACKING_STATUSES["MANUAL_ACTION_REQUIRED"]
+                    run["tracking_status"] = TRACKING_STATUSES["MANUAL_ACTION_REQUIRED"]
+                    run["error_reason"] = f"Autofilled available fields on {platform}; complete final step manually via original posting."
                     run["proof_url"] = _capture_proof(page, run_id)
                     context.close()
                     return save_agent_run(run)
 
-            run["status"] = STATES["MANUAL"]
-            run["error_reason"] = "Exceeded max wizard steps without reaching Submit."
+            run["status"] = TRACKING_STATUSES["MANUAL_ACTION_REQUIRED"]
+            run["tracking_status"] = TRACKING_STATUSES["MANUAL_ACTION_REQUIRED"]
+            run["error_reason"] = "Reached multi-step wizard limit; please complete final submission manually."
             run["proof_url"] = _capture_proof(page, run_id)
             context.close()
             return save_agent_run(run)
 
     except Exception as e:
-        run["status"] = STATES["FAILED"]
+        run["status"] = TRACKING_STATUSES["SUBMISSION_FAILED"]
+        run["tracking_status"] = TRACKING_STATUSES["SUBMISSION_FAILED"]
         run["error_reason"] = str(e)
         return save_agent_run(run)

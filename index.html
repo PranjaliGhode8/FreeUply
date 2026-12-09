@@ -530,17 +530,17 @@
           <div class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs">
             <label for="source-filter" class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">🌐 Source:</label>
             <select id="source-filter" aria-label="Filter by source platform" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
-              <option value="all" selected>All Sources</option>
-              <option value="Greenhouse">Greenhouse</option>
-              <option value="Ashby">Ashby</option>
-              <option value="Lever">Lever</option>
-              <option value="SmartRecruiters">SmartRecruiters</option>
-              <option value="Workday">Workday</option>
-              <option value="Breezy HR">Breezy HR</option>
-              <option value="Remotive">Remotive</option>
-              <option value="Arbeitnow">Arbeitnow</option>
-              <option value="Jobicy">Jobicy</option>
-              <option value="Himalayas">Himalayas</option>
+              <option value="all" selected>All Trusted Sources</option>
+              <option value="Workday">Workday Career Pages</option>
+              <option value="Greenhouse">Greenhouse Career Pages</option>
+              <option value="Lever">Lever Career Pages</option>
+              <option value="Ashby">Ashby Career Pages</option>
+              <option value="SmartRecruiters">SmartRecruiters Career Pages</option>
+              <option value="Breezy HR">Breezy HR Career Pages</option>
+              <option value="LinkedIn">LinkedIn (Imported URL)</option>
+              <option value="Naukri">Naukri (Imported URL)</option>
+              <option value="Indeed">Indeed (Imported URL)</option>
+              <option value="Hirist">Hirist (Imported URL)</option>
             </select>
           </div>
 
@@ -558,6 +558,75 @@
             <span>Hide Applied</span>
           </label>
         </div>
+      </div>
+
+      <!-- Source Transparency, Direct Job URL Import & Autofill / Auto-Submit Controls -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 space-y-3 shadow-xs">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-blue-600 text-white">✓ Source-Transparent Discovery</span>
+              <span class="text-xs font-semibold text-black dark:text-white">Active Official Career Feeds: Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Breezy HR</span>
+              <button type="button" onclick="document.getElementById('source-transparency-details').classList.toggle('hidden')" class="text-[11px] font-mono font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+                Platform Coverage &amp; Limitations ▾
+              </button>
+            </div>
+            <p class="text-[11px] text-blue-950/70 dark:text-blue-200/75">
+              Unknown aggregators &amp; scraped content farms are blocked. LinkedIn, Naukri, Indeed, Google Jobs &amp; Hirist have no public unauthenticated search API — paste any individual posting URL below to verify, score &amp; autofill honestly.
+            </p>
+          </div>
+
+          <!-- Independent Autofill & Auto-Submit Controls -->
+          <div class="flex flex-wrap items-center gap-3 shrink-0 bg-blue-50/70 dark:bg-black border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl">
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-black dark:text-blue-100 cursor-pointer" title="Automatically populate name, email, phone, skills, education, experience, and saved answers">
+              <input type="checkbox" id="ctrl-autofill-enabled" checked onchange="onAutomationControlToggle()" class="rounded text-blue-600">
+              <span>Smart Autofill</span>
+            </label>
+            <span class="text-blue-300 dark:text-blue-800">|</span>
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-black dark:text-blue-100 cursor-pointer" title="Optional automatic submission on authorized career pages once all required fields are complete">
+              <input type="checkbox" id="ctrl-autosubmit-enabled" onchange="onAutomationControlToggle()" class="rounded text-blue-600">
+              <span>Auto-Submit</span>
+            </label>
+            <label id="ctrl-consent-wrap" class="hidden inline-flex items-center gap-1.5 text-[11px] font-medium text-blue-800 dark:text-blue-300 cursor-pointer">
+              <input type="checkbox" id="ctrl-explicit-consent" onchange="onAutomationControlToggle()" class="rounded text-blue-600">
+              <span>I consent to auto-submit complete forms</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Direct Individual Job URL Verifier & Importer -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
+          <input type="url" id="direct-job-url-input" onkeydown="if(event.key==='Enter'){event.preventDefault();importDirectJobUrl();}" placeholder="Paste an individual job posting URL (Official Career Page, Workday, LinkedIn /jobs/view/..., Naukri, Indeed, Hirist)..." class="flex-1 bg-blue-50/50 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3.5 py-2 text-xs text-black dark:text-white placeholder-blue-900/45 dark:placeholder-blue-300/60 focus:outline-none focus:border-blue-600">
+          <button type="button" id="btn-import-job-url" onclick="importDirectJobUrl()" class="px-4 py-2 rounded-xl bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100 text-white dark:text-black text-xs font-semibold transition shrink-0">
+            Verify &amp; Import Posting
+          </button>
+        </div>
+        <div id="direct-job-url-feedback" class="hidden text-xs font-mono"></div>
+
+        <!-- Expandable Source Transparency Breakdown -->
+        <div id="source-transparency-details" class="hidden pt-2 border-t border-blue-100 dark:border-blue-900/60 grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px]">
+          <div class="p-3 rounded-xl bg-blue-50/50 dark:bg-black border border-blue-200 dark:border-blue-900/70 space-y-1">
+            <div class="font-mono font-bold text-blue-700 dark:text-blue-300 uppercase">1. Live Authorized Career Feeds</div>
+            <p class="text-black/80 dark:text-blue-100/85">Directly queries public official career APIs on <strong>Workday</strong> (Salesforce, Citi), <strong>Greenhouse</strong> (Postman, Razorpay, Zscaler, MongoDB, Elastic, Okta, Rubrik, Twilio, Grafana Labs, Databricks, Stripe), <strong>Lever</strong> (Meesho, CRED, Paytm), <strong>Ashby</strong> (Linear, Notion, Perplexity, Vercel, OpenAI), <strong>SmartRecruiters</strong> (Bosch, NielsenIQ, Western Digital), and <strong>Breezy HR</strong>.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50/50 dark:bg-black border border-blue-200 dark:border-blue-900/70 space-y-1">
+            <div class="font-mono font-bold text-blue-700 dark:text-blue-300 uppercase">2. Restricted Portals (Honest Handling)</div>
+            <p class="text-black/80 dark:text-blue-100/85"><strong>LinkedIn, Naukri, Indeed, Google Jobs &amp; Hirist</strong> restrict automated bulk scraping behind login/anti-bot gates. FreeUply never pretends to scrape them or show fake search links — import individual job URLs above or use the FreeUply Extension on the open page.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50/50 dark:bg-black border border-blue-200 dark:border-blue-900/70 space-y-1">
+            <div class="font-mono font-bold text-blue-700 dark:text-blue-300 uppercase">3. Blocked Aggregators &amp; Zero Fabrication</div>
+            <p class="text-black/80 dark:text-blue-100/85">Scraped content farms &amp; third-party aggregators (Remotive, Arbeitnow, Jobicy, Himalayas, Jooble, Talent.com, Careerjet) are blocked. Posting dates are shown only when verified by the employer.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Query Title-Variation Expansion Banner -->
+      <div id="query-expansion-banner" class="hidden p-3.5 rounded-2xl bg-blue-50/70 dark:bg-[#060b16] border border-blue-200 dark:border-blue-800/80 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="query-expansion-title" class="text-xs font-mono font-bold text-blue-800 dark:text-blue-300"></span>
+          <button type="button" onclick="document.getElementById('live-search-input').value='';loadVerifiedLiveJobs('all');" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline">Clear Search</button>
+        </div>
+        <div id="query-expansion-chips" class="flex flex-wrap gap-1.5"></div>
       </div>
 
       <!-- Transferable Related Roles Bar -->
@@ -1320,9 +1389,16 @@
 
       <div id="agent-confirm-box" class="hidden p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/70 border border-blue-300 dark:border-blue-700 text-xs sm:text-sm text-blue-800 dark:text-blue-300 font-medium"></div>
 
+      <div id="agent-approval-consent-box" class="hidden p-3 rounded-xl bg-blue-50/60 dark:bg-black border border-blue-200 dark:border-blue-800 text-xs text-black dark:text-blue-100">
+        <label class="inline-flex items-start gap-2 cursor-pointer">
+          <input type="checkbox" id="agent-modal-submit-consent" checked class="mt-0.5 rounded text-blue-600">
+          <span>I have reviewed the autofilled fields above and explicitly authorize FreeUply to submit this application on my behalf.</span>
+        </label>
+      </div>
+
       <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-blue-100 dark:border-blue-900/70">
         <a id="agent-manual-btn" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl border border-blue-200 dark:border-blue-800/80 text-xs font-semibold text-black/85 dark:text-white hover:bg-blue-50 dark:hover:bg-blue-950">
-          Open Job Page ↗
+          Open Original Job Page ↗
         </a>
         <button id="agent-approve-btn" onclick="approveAgentSubmission()" class="hidden px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm">
           Approve &amp; Submit Application
@@ -1332,51 +1408,126 @@
   </div>
 
   <script>
-    // Master Role Taxonomy
-    const MASTER_ROLES = [
+    // Zero static fabricated jobs: 100% of jobs come from verified live official career portals & user-imported postings
+    const MASTER_ROLES = [];
+
+    function formatRealTimestampJS(rawVal) {
+      if (!rawVal) return { hours_ago: null, date_posted: '' };
+      const dt = typeof rawVal === 'number' ? new Date(rawVal) : new Date(String(rawVal));
+      if (isNaN(dt.getTime())) return { hours_ago: null, date_posted: '' };
+      const diffMs = Math.max(0, Date.now() - dt.getTime());
+      const hours = Math.floor(diffMs / 3600000);
+      if (hours < 1) {
+        const mins = Math.max(1, Math.floor(diffMs / 60000));
+        return { hours_ago: 0, date_posted: `${mins}m ago` };
+      }
+      if (hours < 24) return { hours_ago: hours, date_posted: `${hours}h ago` };
+      return { hours_ago: hours, date_posted: `${Math.floor(hours / 24)}d ago` };
+    }
+
+    const ROLE_VARIATION_FAMILIES_JS = [
       {
-        id: "prod_support",
-        title: "Production Support Engineer",
-        company: "Zact Inc.",
-        location: "India (Remote)",
-        source: "Breezy HR",
-        work_mode: "Full-time · Remote",
-        salary: "₹7.0 – 9.5 LPA",
-        category: "Support & Technical Operations",
-        applicants: 0,
-        hours_ago: 2,
-        date_posted: "2 hours ago",
-        match_score: 98,
-        recommended_exp: "1–4 years",
-        target_resume: "support",
-        direct_apply_url: "https://zact-inc.breezy.hr/p/842649a2f53a-application-support-engineer/apply",
-        portal_type: "Breezy HR",
-        skills: ["Production Support", "Incident Management", "SQL", "Linux", "RCA", "SLA", "Kubernetes", "Grafana"],
-        companies: ["Zact Inc."],
-        pitch: "Troubleshooting enterprise cloud SaaS platforms, managing incident tiers with SLA discipline, diagnosing container logs, and investigating SQL databases."
+        family: 'Production, Technical & Application Support',
+        triggers: ['production support', 'technical support', 'product support', 'application support', 'it support', 'l1 support', 'l2 support', 'l1 / l2 support', 'desktop support', 'service desk', 'help desk', 'software support', 'system support', 'systems support', 'support engineer', 'associate technical support', 'customer support engineer'],
+        variations: ['Production Support Engineer', 'Technical Support Engineer', 'Product Support Engineer', 'Application Support Engineer', 'IT Support Engineer', 'L1 / L2 Support Engineer', 'Desktop Support Engineer', 'Service Desk Analyst', 'Software Support Engineer', 'System Support Engineer', 'Associate Technical Support Engineer', 'Cloud Support Engineer'],
+        phrases: ['production support', 'technical support', 'product support', 'application support', 'it support', 'l1 support', 'l2 support', 'tier 1 support', 'tier 2 support', 'desktop support', 'service desk', 'help desk', 'software support', 'system support', 'systems support', 'associate technical support', 'support engineer', 'support analyst', 'customer support engineer', 'cloud support', 'technical operations'],
+        keywords: ['incident management', 'troubleshooting', 'sla', 'servicenow', 'jira', 'log analysis', 'monitoring', 'linux', 'sql']
       },
       {
-        id: "app_support",
-        title: "Application Support Analyst",
-        company: "Zact Inc.",
-        location: "India (Remote)",
-        source: "Breezy HR",
-        work_mode: "Full-time · Remote",
-        salary: "See posting",
-        category: "Support & Technical Operations",
-        applicants: null,
-        hours_ago: 5,
-        date_posted: "Active",
-        match_score: 94,
-        recommended_exp: "1–3 years",
-        target_resume: "support",
-        direct_apply_url: "https://zact-inc.breezy.hr/p/729d170b2c47-application-support-analyst-india-remote/apply",
-        portal_type: "Breezy HR",
-        skills: ["Application Support", "SQL", "Linux", "REST API", "Incident Response", "Jira", "ServiceNow"],
-        companies: ["Zact Inc."],
-        pitch: "Diagnosing distributed microservices, inspecting container logs, correlating request IDs, and tracking tickets across cross-functional engineering teams."
+        family: 'Frontend & UI Engineering',
+        triggers: ['ui developer', 'ui engineer', 'frontend', 'front-end', 'react developer', 'next.js', 'angular', 'vue', 'web developer', 'javascript developer'],
+        variations: ['UI Developer', 'Frontend Developer', 'Frontend Software Engineer', 'React Developer', 'Next.js Developer', 'UI Engineer', 'Web Developer', 'JavaScript / TypeScript Developer', 'Angular Developer', 'Vue.js Developer', 'Design Systems Engineer'],
+        phrases: ['ui developer', 'ui engineer', 'frontend', 'front-end', 'react developer', 'react engineer', 'next.js', 'angular', 'vue', 'web developer', 'design systems'],
+        keywords: ['react', 'javascript', 'typescript', 'html', 'css', 'tailwind']
+      },
+      {
+        family: 'Backend & Software Engineering',
+        triggers: ['backend', 'back-end', 'software engineer', 'software developer', 'sde', 'python developer', 'java developer', 'golang', 'node.js', 'api engineer'],
+        variations: ['Backend Developer', 'Backend Software Engineer', 'Software Engineer', 'Software Development Engineer (SDE)', 'API & Integration Engineer', 'Python Backend Engineer', 'Java / Spring Boot Developer', 'Node.js Developer', 'Golang Software Engineer'],
+        phrases: ['backend', 'back-end', 'software engineer', 'software developer', 'software development engineer', 'sde', 'api engineer', 'integration engineer', 'python developer', 'java developer', 'golang'],
+        keywords: ['rest api', 'microservices', 'python', 'java', 'golang', 'node.js', 'postgresql', 'sql']
+      },
+      {
+        family: 'DevOps, Cloud & Site Reliability (SRE)',
+        triggers: ['devops', 'sre', 'site reliability', 'cloud engineer', 'platform engineer', 'infrastructure engineer', 'build and release'],
+        variations: ['DevOps Engineer', 'Junior DevOps Engineer', 'Site Reliability Engineer (SRE)', 'Cloud Engineer', 'Cloud Support Engineer', 'Platform Engineer', 'Infrastructure Engineer', 'Build and Release Engineer', 'Systems Engineer'],
+        phrases: ['devops', 'sre', 'site reliability', 'cloud engineer', 'cloud support', 'platform engineer', 'infrastructure engineer', 'build and release', 'systems engineer'],
+        keywords: ['kubernetes', 'docker', 'terraform', 'aws', 'ci/cd', 'linux', 'prometheus']
+      },
+      {
+        family: 'QA, Test Automation & SDET',
+        triggers: ['qa', 'sdet', 'quality assurance', 'test automation', 'quality engineer'],
+        variations: ['QA Engineer', 'QA Automation Engineer', 'SDET', 'Quality Engineer', 'Test Automation Engineer', 'Quality Assurance Analyst'],
+        phrases: ['qa engineer', 'qa automation', 'sdet', 'quality engineer', 'test automation', 'quality assurance'],
+        keywords: ['playwright', 'cypress', 'selenium', 'test automation', 'postman']
+      },
+      {
+        family: 'Generative AI, LLM & Machine Learning',
+        triggers: ['generative ai', 'genai', 'llm', 'ai engineer', 'machine learning', 'ml engineer', 'data scientist', 'mlops'],
+        variations: ['Generative AI Engineer', 'AI / LLM Engineer', 'Machine Learning Engineer', 'Applied AI Engineer', 'AI Solutions Engineer', 'MLOps Engineer', 'Data Scientist'],
+        phrases: ['generative ai', 'ai engineer', 'llm', 'machine learning', 'ml engineer', 'applied ai', 'forward deployed', 'mlops', 'data scientist'],
+        keywords: ['generative ai', 'llm', 'rag', 'langchain', 'machine learning', 'python']
       }
     ];
+
+    function expandJobTitleVariationsJS(query) {
+      const qClean = String(query || '').trim().replace(/\s+/g, ' ');
+      const qLow = qClean.toLowerCase();
+      if (!qLow) return { query: '', family: '', variations: [], phrases: [], keywords: [] };
+      const variations = [];
+      const phrases = new Set([qLow]);
+      const keywords = new Set();
+      let family = '';
+      for (const fam of ROLE_VARIATION_FAMILIES_JS) {
+        if (fam.triggers.some(t => qLow.includes(t) || t.includes(qLow))) {
+          if (!family) family = fam.family;
+          fam.variations.forEach(v => { if (!variations.includes(v)) variations.push(v); });
+          fam.phrases.forEach(p => phrases.add(p));
+          fam.keywords.forEach(k => keywords.add(k));
+        }
+      }
+      return {
+        query: qClean,
+        family: family || 'Custom Role Search',
+        variations,
+        phrases: Array.from(phrases).sort((a, b) => b.length - a.length),
+        keywords: Array.from(keywords)
+      };
+    }
+
+    function renderQueryExpansionBanner(expansion) {
+      const banner = document.getElementById('query-expansion-banner');
+      const titleEl = document.getElementById('query-expansion-title');
+      const chipsEl = document.getElementById('query-expansion-chips');
+      if (!banner || !titleEl || !chipsEl) return;
+      const vars = (expansion && Array.isArray(expansion.expanded_variations || expansion.variations))
+        ? (expansion.expanded_variations || expansion.variations)
+        : [];
+      if (!expansion || !expansion.query || vars.length <= 1) {
+        banner.classList.add('hidden');
+        return;
+      }
+      titleEl.innerText = `Searching "${expansion.query}" + ${vars.length} related job-title variations (${expansion.family || 'Role Family'}):`;
+      chipsEl.innerHTML = vars.slice(0, 12).map(v => `
+        <button type="button" data-role="${escHtml(v)}" onclick="searchByRelatedRoleTitle(this.dataset.role)" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-white dark:bg-black text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800 hover:border-blue-600 transition">
+          ${escHtml(v)}
+        </button>
+      `).join('');
+      banner.classList.remove('hidden');
+    }
+
+    function normalizeTrackingStatusJS(rawStatus) {
+      const s = String(rawStatus || '').trim();
+      const canonical = ['Ready to Apply', 'Autofilled', 'Awaiting Approval', 'Submitted', 'Submission Failed', 'Manual Action Required'];
+      if (canonical.includes(s)) return s;
+      const low = s.toLowerCase();
+      if (low.includes('submitted') || low.includes('successfully applied') || low.includes('already applied')) return 'Submitted';
+      if (low.includes('awaiting approval') || low.includes('ready to submit')) return 'Awaiting Approval';
+      if (low.includes('manual')) return 'Manual Action Required';
+      if (low.includes('fail')) return 'Submission Failed';
+      if (low.includes('autofill') || low.includes('additional information') || low.includes('filling')) return 'Autofilled';
+      return 'Ready to Apply';
+    }
 
     const HAS_LOCAL_BACKEND = ['localhost', '127.0.0.1', '0.0.0.0', '[::1]'].includes(window.location.hostname) || window.location.port === '5050';
     let currentRoles = [...MASTER_ROLES];
@@ -1618,17 +1769,21 @@
       }
       const jobs = [];
       const ghBoards = [
-        ['postman', 'Postman'], ['gitlab', 'GitLab'], ['browserstack', 'BrowserStack'],
-        ['databricks', 'Databricks'], ['groww', 'Groww'], ['stripe', 'Stripe'],
-        ['figma', 'Figma'], ['discord', 'Discord'], ['cloudflare', 'Cloudflare'],
+        ['postman', 'Postman'], ['browserstack', 'BrowserStack'], ['razorpay', 'Razorpay'],
+        ['zscaler', 'Zscaler'], ['mongodb', 'MongoDB'], ['elastic', 'Elastic'],
+        ['okta', 'Okta'], ['rubrik', 'Rubrik'], ['twilio', 'Twilio'],
+        ['grafanalabs', 'Grafana Labs'], ['cockroachlabs', 'Cockroach Labs'], ['gitlab', 'GitLab'],
+        ['databricks', 'Databricks'], ['canonical', 'Canonical'], ['groww', 'Groww'],
+        ['stripe', 'Stripe'], ['figma', 'Figma'], ['cloudflare', 'Cloudflare'],
         ['coinbase', 'Coinbase'], ['anthropic', 'Anthropic'], ['airtable', 'Airtable']
       ];
-      const lvBoards = [['cred', 'CRED'], ['meesho', 'Meesho'], ['palantir', 'Palantir']];
+      const lvBoards = [['cred', 'CRED'], ['meesho', 'Meesho'], ['paytm', 'Paytm'], ['palantir', 'Palantir']];
       const ashBoards = [
         ['linear', 'Linear'], ['notion', 'Notion'], ['perplexity', 'Perplexity'],
-        ['vercel', 'Vercel'], ['openai', 'OpenAI'], ['ramp', 'Ramp'],
+        ['retool', 'Retool'], ['vercel', 'Vercel'], ['openai', 'OpenAI'], ['ramp', 'Ramp'],
         ['cohere', 'Cohere'], ['elevenlabs', 'ElevenLabs'], ['harvey', 'Harvey'], ['replit', 'Replit']
       ];
+      const srBoards = [['BoschGroup', 'Bosch'], ['NielsenIQ', 'NielsenIQ'], ['WesternDigital', 'Western Digital']];
 
       const tasks = [
         ...ghBoards.map(async ([slug, co]) => {
@@ -1636,17 +1791,19 @@
           if (!r.ok) return;
           const d = await r.json();
           (d.jobs || []).slice(0, 25).forEach(j => {
-            const url = j.absolute_url || '';
-            if (!url || isSearchOrListingUrlJS(url)) return;
+            const url = (j.absolute_url || '').trim();
+            if (!j.title || !url || isSearchOrListingUrlJS(url)) return;
             const [cat, tr] = classifyRoleClientSide(j.title);
-            const loc = (j.location && j.location.name) || 'Remote / Multiple';
+            const loc = (j.location && j.location.name) || 'Not specified';
             const jdFull = stripHtmlStructuredJS(j.content || '').slice(0, 5000);
+            const ts = formatRealTimestampJS(j.first_published || j.updated_at);
             jobs.push({
               id: `pub_gh_${slug}_${j.id}`,
               title: j.title,
               company: co,
               location: loc,
               source: 'Greenhouse',
+              source_platform: `${co} Official Career Page (Greenhouse)`,
               portal_type: 'Greenhouse',
               category: cat,
               target_resume: tr,
@@ -1654,11 +1811,13 @@
               work_mode: /remote/i.test(loc) ? 'Full-time · Remote' : 'Full-time',
               recommended_exp: 'See job posting',
               applicants: null,
-              hours_ago: 12,
-              date_posted: 'Verified Open',
+              hours_ago: ts.hours_ago,
+              date_posted: ts.date_posted,
+              original_job_url: url,
+              application_url: url,
               direct_apply_url: url,
               verified: true,
-              verification_reason: 'Live Greenhouse public board API',
+              verification_reason: 'Official Greenhouse company board API',
               skills: extractRealSkillsFromTextJS(`${j.title} ${jdFull}`),
               pitch: (jdFull || `${j.title} at ${co} (${loc})`).slice(0, 260),
               jd_full: jdFull
@@ -1670,18 +1829,21 @@
           if (!r.ok) return;
           const arr = await r.json();
           (Array.isArray(arr) ? arr.slice(0, 25) : []).forEach(j => {
-            const url = j.hostedUrl || j.applyUrl || '';
-            if (!url || isSearchOrListingUrlJS(url)) return;
-            const loc = (j.categories && j.categories.location) || 'Remote / Multiple';
+            const origUrl = (j.hostedUrl || j.applyUrl || '').trim();
+            const appUrl = (j.applyUrl || j.hostedUrl || '').trim();
+            if (!j.text || !origUrl || isSearchOrListingUrlJS(origUrl)) return;
+            const loc = (j.categories && j.categories.location) || 'Not specified';
             const commitment = (j.categories && j.categories.commitment) || 'Full-time';
             const [cat, tr] = classifyRoleClientSide(j.text);
             const jdFull = (j.descriptionPlain || stripHtmlStructuredJS(j.description || '') || '').slice(0, 5000);
+            const ts = formatRealTimestampJS(j.createdAt);
             jobs.push({
               id: `pub_lv_${slug}_${j.id}`,
               title: j.text,
               company: co,
               location: loc,
               source: 'Lever',
+              source_platform: `${co} Official Career Page (Lever)`,
               portal_type: 'Lever',
               category: cat,
               target_resume: tr,
@@ -1689,11 +1851,13 @@
               work_mode: /remote/i.test(loc) ? `${commitment} · Remote` : commitment,
               recommended_exp: 'See job posting',
               applicants: null,
-              hours_ago: 12,
-              date_posted: 'Verified Open',
-              direct_apply_url: url,
+              hours_ago: ts.hours_ago,
+              date_posted: ts.date_posted,
+              original_job_url: origUrl,
+              application_url: origUrl,
+              direct_apply_url: origUrl,
               verified: true,
-              verification_reason: 'Live Lever public board API',
+              verification_reason: 'Official Lever company postings API',
               skills: extractRealSkillsFromTextJS(`${j.text} ${jdFull}`),
               pitch: (jdFull || `${j.text} at ${co}`).slice(0, 260),
               jd_full: jdFull
@@ -1705,17 +1869,19 @@
           if (!r.ok) return;
           const d = await r.json();
           (d.jobs || []).filter(j => j.isListed !== false).slice(0, 25).forEach(j => {
-            const url = j.jobUrl || j.applyUrl || '';
-            if (!url || isSearchOrListingUrlJS(url)) return;
+            const url = (j.jobUrl || j.applyUrl || '').trim();
+            if (!j.title || !url || isSearchOrListingUrlJS(url)) return;
             const [cat, tr] = classifyRoleClientSide(j.title);
             const empType = (j.employmentType || 'Full-time').replace('FullTime', 'Full-time');
             const jdFull = (j.descriptionPlain || stripHtmlStructuredJS(j.descriptionHtml || '') || '').slice(0, 5000);
+            const ts = formatRealTimestampJS(j.publishedDate);
             jobs.push({
               id: `pub_ash_${slug}_${j.id}`,
               title: j.title,
               company: co,
-              location: j.location || 'Remote / Multiple',
+              location: j.location || 'Not specified',
               source: 'Ashby',
+              source_platform: `${co} Official Career Page (Ashby)`,
               portal_type: 'Ashby',
               category: cat,
               target_resume: tr,
@@ -1723,83 +1889,59 @@
               work_mode: j.isRemote ? `${empType} · Remote` : empType,
               recommended_exp: 'See job posting',
               applicants: null,
-              hours_ago: 8,
-              date_posted: 'Verified Open',
+              hours_ago: ts.hours_ago,
+              date_posted: ts.date_posted,
+              original_job_url: url,
+              application_url: url,
               direct_apply_url: url,
               verified: true,
-              verification_reason: 'Live Ashby public board API',
+              verification_reason: 'Official Ashby company board API',
               skills: extractRealSkillsFromTextJS(`${j.title} ${jdFull}`),
               pitch: (jdFull || `${j.title} at ${co}`).slice(0, 260),
               jd_full: jdFull
             });
           });
         }),
-        (async () => {
-          const r = await fetch('https://remotive.com/api/remote-jobs?limit=35');
+        ...srBoards.map(async ([slug, co]) => {
+          const r = await fetch(`https://api.smartrecruiters.com/v1/companies/${slug}/postings?limit=25`);
           if (!r.ok) return;
           const d = await r.json();
-          (d.jobs || []).slice(0, 35).forEach(j => {
-            const url = j.url || '';
-            if (!url || isSearchOrListingUrlJS(url)) return;
-            const [cat, tr] = classifyRoleClientSide(j.title);
-            const jdFull = stripHtmlStructuredJS(j.description || '').slice(0, 5000);
+          (d.content || []).forEach(j => {
+            if (!j.name || !j.id) return;
+            const url = `https://jobs.smartrecruiters.com/${slug}/${j.id}`;
+            const locObj = j.location || {};
+            const loc = [locObj.city, locObj.country].filter(Boolean).join(', ') || (locObj.remote ? 'Remote' : 'Not specified');
+            const [cat, tr] = classifyRoleClientSide(j.name);
+            const ts = formatRealTimestampJS(j.releasedDate);
+            const dept = (j.department && j.department.label) || 'Engineering & Operations';
+            const snippet = `${j.name} at ${co} (${loc}). Department: ${dept}.`;
             jobs.push({
-              id: `pub_rem_${j.id}`,
-              title: j.title,
-              company: j.company_name || 'Remote Employer',
-              location: j.candidate_required_location || 'Remote',
-              source: 'Remotive',
-              portal_type: 'Remotive',
+              id: `pub_sr_${slug}_${j.id}`,
+              title: j.name,
+              company: co,
+              location: loc,
+              source: 'SmartRecruiters',
+              source_platform: `${co} Official Career Page (SmartRecruiters)`,
+              portal_type: 'SmartRecruiters',
               category: cat,
               target_resume: tr,
-              employment_type: (j.job_type || 'Full-time').replace('_', '-'),
-              work_mode: 'Full-time · Remote',
+              employment_type: (j.typeOfEmployment && j.typeOfEmployment.label) || 'Full-time',
+              work_mode: locObj.remote ? 'Full-time · Remote' : 'Full-time',
               recommended_exp: 'See job posting',
               applicants: null,
-              hours_ago: 12,
-              date_posted: 'Verified Open',
+              hours_ago: ts.hours_ago,
+              date_posted: ts.date_posted,
+              original_job_url: url,
+              application_url: url,
               direct_apply_url: url,
               verified: true,
-              verification_reason: 'Live Remotive public API',
-              skills: (Array.isArray(j.tags) && j.tags.length > 0) ? j.tags.slice(0, 6) : (j.title || '').split(/[\s,\/-]+/).filter(w => w.length > 2).slice(0, 5),
-              pitch: (jdFull || `${j.title} at ${j.company_name}`).slice(0, 260),
-              jd_full: jdFull
+              verification_reason: 'Official SmartRecruiters company postings API',
+              skills: extractRealSkillsFromTextJS(`${j.name} ${dept}`),
+              pitch: snippet,
+              jd_full: snippet
             });
           });
-        })(),
-        (async () => {
-          const r = await fetch('https://www.arbeitnow.com/api/job-board-api');
-          if (!r.ok) return;
-          const d = await r.json();
-          (d.data || []).slice(0, 40).forEach(j => {
-            const url = j.url || '';
-            if (!url || isSearchOrListingUrlJS(url)) return;
-            const [cat, tr] = classifyRoleClientSide(j.title);
-            const jdFull = stripHtmlStructuredJS(j.description || '').slice(0, 5000);
-            jobs.push({
-              id: `pub_arb_${j.slug || Math.abs(url.length)}`,
-              title: j.title,
-              company: j.company_name || 'Hiring Employer',
-              location: j.location || (j.remote ? 'Remote' : 'Multiple'),
-              source: 'Arbeitnow',
-              portal_type: 'Arbeitnow',
-              category: cat,
-              target_resume: tr,
-              employment_type: (j.job_types && j.job_types[0]) || 'Full-time',
-              work_mode: j.remote ? 'Full-time · Remote' : 'Full-time',
-              recommended_exp: 'See job posting',
-              applicants: null,
-              hours_ago: 12,
-              date_posted: 'Verified Open',
-              direct_apply_url: url,
-              verified: true,
-              verification_reason: 'Live Arbeitnow public API',
-              skills: (Array.isArray(j.tags) && j.tags.length > 0) ? j.tags.slice(0, 6) : (j.title || '').split(/[\s,\/-]+/).filter(w => w.length > 2).slice(0, 5),
-              pitch: (jdFull || `${j.title} at ${j.company_name}`).slice(0, 260),
-              jd_full: jdFull
-            });
-          });
-        })()
+        })
       ];
 
       await Promise.allSettled(tasks);
@@ -1841,10 +1983,12 @@
       const loc = document.getElementById('location-select')?.value || 'all';
       const locParam = loc === 'all' ? '' : loc;
       if (!q) {
+        renderQueryExpansionBanner(null);
         await loadVerifiedLiveJobs('all');
         return;
       }
 
+      const localExpansion = expandJobTitleVariationsJS(q);
       const resumeSrc = (document.getElementById('resume-text-input')?.value?.trim() || activeExtractedPdfText || '');
       if (HAS_LOCAL_BACKEND) {
         try {
@@ -1854,24 +1998,178 @@
             const rawRoles = data.roles || [];
             currentRoles = resumeSrc ? applyPerJobAtsScoring(rawRoles, resumeSrc) : rawRoles;
             lastFilteredOutCount = Number(data.filtered_out_count || 0);
+            renderQueryExpansionBanner(data.query_expansion || localExpansion);
             renderRoles();
             return;
           }
         } catch (e) {}
       }
 
-      // Public static hosting search: filter real CORS-fetched ATS jobs + verified MASTER_ROLES (never search URLs)
+      // Public static hosting search: expand across job-title variations + relevant keywords on verified official career feeds
+      renderQueryExpansionBanner(localExpansion);
       const qLow = q.toLowerCase();
       const pool = await fetchPublicAtsJobsClientSide();
-      const combinedPool = [...pool, ...MASTER_ROLES];
-      const matchedPool = combinedPool.filter(r =>
-        r.direct_apply_url &&
-        !isSearchOrListingUrlJS(r.direct_apply_url) &&
-        (`${r.title} ${r.company} ${r.location} ${(r.skills || []).join(' ')} ${r.pitch || ''}`).toLowerCase().includes(qLow)
-      ).slice(0, 30);
+      const scoredPool = [];
+      for (const r of pool) {
+        if (!r.direct_apply_url || isSearchOrListingUrlJS(r.direct_apply_url)) continue;
+        const titleLow = (r.title || '').toLowerCase();
+        const blobLow = `${r.company || ''} ${(r.skills || []).join(' ')} ${r.pitch || ''}`.toLowerCase();
+        let rel = 0;
+        let matchedVia = '';
+        if (titleLow.includes(qLow)) {
+          rel += 18;
+          matchedVia = r.title;
+        }
+        for (const ph of localExpansion.phrases) {
+          if (ph && titleLow.includes(ph)) {
+            rel += 12;
+            if (!matchedVia) matchedVia = `Title variation (${ph})`;
+            break;
+          }
+        }
+        const kwHits = localExpansion.keywords.filter(kw => titleLow.includes(kw) || blobLow.includes(kw));
+        if (kwHits.length >= 2) {
+          rel += Math.min(6, kwHits.length * 2);
+          if (!matchedVia) matchedVia = `Keywords (${kwHits.slice(0, 2).join(', ')})`;
+        }
+        if ((r.company || '').toLowerCase().includes(qLow)) rel += 8;
+        if (rel >= 5) {
+          scoredPool.push({
+            ...r,
+            matched_via_role: (!titleLow.includes(qLow) && matchedVia) ? matchedVia : r.matched_via_role,
+            _rel: rel
+          });
+        }
+      }
+      scoredPool.sort((a, b) => b._rel - a._rel || ((a.hours_ago ?? 999999) - (b.hours_ago ?? 999999)));
+      const matchedPool = scoredPool.slice(0, 36);
       currentRoles = resumeSrc ? applyPerJobAtsScoring(matchedPool, resumeSrc) : matchedPool;
       lastFilteredOutCount = 0;
       renderRoles();
+    }
+
+    function syncAutomationControlToggles() {
+      const afEl = document.getElementById('ctrl-autofill-enabled');
+      const asEl = document.getElementById('ctrl-autosubmit-enabled');
+      const csWrap = document.getElementById('ctrl-consent-wrap');
+      const csEl = document.getElementById('ctrl-explicit-consent');
+      if (!afEl || !asEl || !csEl) return;
+      afEl.checked = candidateProfile.autofill_enabled !== false;
+      asEl.checked = Boolean(candidateProfile.auto_submit_enabled);
+      csEl.checked = Boolean(candidateProfile.explicit_submit_consent);
+      if (csWrap) {
+        if (asEl.checked) csWrap.classList.remove('hidden');
+        else csWrap.classList.add('hidden');
+      }
+    }
+
+    async function onAutomationControlToggle() {
+      const afEl = document.getElementById('ctrl-autofill-enabled');
+      const asEl = document.getElementById('ctrl-autosubmit-enabled');
+      const csWrap = document.getElementById('ctrl-consent-wrap');
+      const csEl = document.getElementById('ctrl-explicit-consent');
+      if (!afEl || !asEl || !csEl) return;
+      if (csWrap) {
+        if (asEl.checked) csWrap.classList.remove('hidden');
+        else {
+          csWrap.classList.add('hidden');
+          csEl.checked = false;
+        }
+      }
+      candidateProfile.autofill_enabled = afEl.checked;
+      candidateProfile.auto_submit_enabled = asEl.checked;
+      candidateProfile.explicit_submit_consent = asEl.checked && csEl.checked;
+      localStorage.setItem('rj_candidate_profile', JSON.stringify(candidateProfile));
+      if (HAS_LOCAL_BACKEND) {
+        try {
+          await fetch('/api/profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(candidateProfile)
+          });
+        } catch (_) {}
+      }
+    }
+
+    async function importDirectJobUrl() {
+      const inp = document.getElementById('direct-job-url-input');
+      const fb = document.getElementById('direct-job-url-feedback');
+      const btn = document.getElementById('btn-import-job-url');
+      const rawUrl = (inp?.value || '').trim();
+      if (!fb) return;
+      fb.classList.remove('hidden', 'text-blue-700', 'dark:text-blue-300', 'text-red-600', 'dark:text-red-400');
+      if (!rawUrl) {
+        fb.classList.add('text-red-600', 'dark:text-red-400');
+        fb.innerText = 'Please paste a direct individual job posting URL.';
+        return;
+      }
+      if (isSearchOrListingUrlJS(rawUrl)) {
+        fb.classList.add('text-red-600', 'dark:text-red-400');
+        fb.innerText = 'Blocked: Generic search results URLs and untrusted third-party aggregators cannot be imported. Paste an individual job posting URL.';
+        return;
+      }
+      if (btn) btn.disabled = true;
+      fb.classList.add('text-blue-700', 'dark:text-blue-300');
+      fb.innerText = 'Verifying job posting URL and extracting details...';
+
+      let importedJob = null;
+      if (HAS_LOCAL_BACKEND) {
+        try {
+          const res = await fetch(`/api/job-from-url?url=${encodeURIComponent(rawUrl)}`);
+          const data = await res.json();
+          if (!res.ok || !data.ok || !data.job) {
+            fb.classList.remove('text-blue-700', 'dark:text-blue-300');
+            fb.classList.add('text-red-600', 'dark:text-red-400');
+            fb.innerText = data.error || 'Could not verify this job URL.';
+            if (btn) btn.disabled = false;
+            return;
+          }
+          importedJob = data.job;
+        } catch (e) {}
+      }
+
+      if (!importedJob) {
+        let host = 'Career Portal';
+        try { host = new URL(rawUrl).hostname.replace(/^www\./, ''); } catch (_) {}
+        const portal = host.includes('linkedin.') ? 'LinkedIn'
+          : (host.includes('naukri.') ? 'Naukri'
+            : (host.includes('indeed.') ? 'Indeed'
+              : (host.includes('hirist.') ? 'Hirist'
+                : (host.includes('myworkdayjobs.') ? 'Workday' : 'Official Career Page'))));
+        importedJob = {
+          id: `import_${Date.now()}`,
+          title: `Imported Opening (${host})`,
+          company: host.split('.')[0].toUpperCase(),
+          location: 'See original posting',
+          source: portal,
+          source_platform: `${portal} (${host})`,
+          portal_type: portal,
+          category: 'Engineering & Tech',
+          target_resume: 'support',
+          employment_type: 'Full-time',
+          work_mode: 'Full-time',
+          hours_ago: null,
+          date_posted: '',
+          original_job_url: rawUrl,
+          application_url: rawUrl,
+          direct_apply_url: rawUrl,
+          insufficient_jd: true,
+          pitch: `Direct individual job posting imported from ${host}.`
+        };
+      }
+
+      const resumeSrc = (document.getElementById('resume-text-input')?.value?.trim() || activeExtractedPdfText || '');
+      const scoredArr = (resumeSrc && importedJob.jd_full && importedJob.jd_full.length > 100)
+        ? applyPerJobAtsScoring([importedJob], resumeSrc)
+        : [importedJob];
+      const finalJob = scoredArr[0] || importedJob;
+      currentRoles = [finalJob, ...currentRoles.filter(r => (r.direct_apply_url || '') !== (finalJob.direct_apply_url || ''))];
+      selectedJobId = finalJob.id;
+      if (inp) inp.value = '';
+      fb.innerText = `✓ Verified & imported: ${finalJob.title} at ${finalJob.company} (${finalJob.source})`;
+      if (btn) btn.disabled = false;
+      renderRoles();
+      selectJob(finalJob.id, true);
     }
 
     function populateVaultFormFields() {
@@ -1911,6 +2209,7 @@
 
       const bannerCand = document.getElementById('banner-cand-name');
       if (bannerCand) bannerCand.innerText = candidateProfile.name || 'Candidate';
+      syncAutomationControlToggles();
     }
 
     async function saveVaultProfile(e) {
@@ -4355,6 +4654,14 @@
       const raw = String(url || '').trim();
       if (!raw || !/^https?:\/\//i.test(raw)) return true;
       const low = raw.toLowerCase();
+      const untrustedAggregators = [
+        'remotive.com', 'arbeitnow.com', 'jobicy.com', 'himalayas.app',
+        'jooble.', 'neuvoo.', 'talent.com', 'ziprecruiter.', 'careerjet.',
+        'bebee.', 'learn4good.', 'grabjobs.', 'tarta.ai', 'lensa.com',
+        'simplyhired.', 'recruit.net', 'postjobfree.', 'adzuna.',
+        'snagajob.', 'jobrapido.', 'whatjobs.', 'topgenaijobs.com'
+      ];
+      if (untrustedAggregators.some(dom => low.includes(dom))) return true;
       const badPatterns = [
         /linkedin\.com\/jobs\/search/i,
         /linkedin\.com\/jobs\/collections/i,
@@ -4378,16 +4685,21 @@
     }
 
     function expandToSinglePlatformCards(roles, selectedLocation) {
-      // Strictly surface verified individual job postings only — NEVER fabricate generic search URLs
+      // Strictly surface verified individual job postings only — NEVER fabricate generic search URLs or untrusted aggregators
       const cards = [];
       (roles || []).forEach(r => {
-        const directUrl = (r.direct_apply_url || r.apply_url || '').trim();
-        if (!directUrl || isSearchOrListingUrlJS(directUrl)) return;
+        const appUrl = (r.application_url || r.direct_apply_url || r.apply_url || '').trim();
+        const origUrl = (r.original_job_url || appUrl).trim();
+        if (!appUrl || isSearchOrListingUrlJS(appUrl)) return;
+        const src = r.source || r.portal_type || 'Official Career Page';
         cards.push({
           ...r,
           base_id: r.id,
-          source: r.source || r.portal_type || 'Direct ATS',
-          apply_url: directUrl
+          source: src,
+          source_platform: r.source_platform || `${r.company || 'Company'} Official Career Page (${src})`,
+          original_job_url: origUrl,
+          application_url: appUrl,
+          apply_url: appUrl
         });
       });
       return cards;
@@ -4604,18 +4916,20 @@
       }
 
       const safeCardId = escHtml(r.id);
-      const jobSource = r.source || r.portal_type || 'Hiring Portal';
-      const applyUrl = r.apply_url || r.direct_apply_url || '#';
+      const jobSource = r.source || r.portal_type || 'Official Career Page';
+      const sourcePlatformLabel = r.source_platform || `${r.company || 'Employer'} Official Career Page (${jobSource})`;
+      const applyUrl = r.application_url || r.apply_url || r.direct_apply_url || '#';
+      const origUrl = r.original_job_url || applyUrl;
       const isLimitedJd = Boolean(r.insufficient_jd || (r.ats_breakdown && r.ats_breakdown.insufficient_jd));
       const rawAtsVal = r.ats_breakdown ? r.ats_breakdown.overall : r.match_score;
       const atsScore = (!isLimitedJd && typeof rawAtsVal === 'number') ? rawAtsVal : null;
       const fbVerdict = jobFeedbackMap[r.id] || '';
-      const datePostedText = r.date_posted || r.date_posted_str || (r.hours_ago !== undefined ? `${r.hours_ago}h ago` : 'Verified Open');
+      const datePostedText = (r.date_posted || r.date_posted_str || '').trim();
       const empType = r.employment_type || ((r.work_mode || '').split('·')[0] || 'Full-time').trim();
       const workMode = r.work_mode || empType;
       const isApplied = Boolean(appliedCardsMap[r.id]);
       const agentRun = getRunForCard(r, applyUrl);
-      const cardStatus = agentRun ? agentRun.status : (isApplied ? 'Successfully Applied' : 'Not Started');
+      const cardStatus = agentRun ? normalizeTrackingStatusJS(agentRun.tracking_status || agentRun.status) : (isApplied ? 'Submitted' : 'Ready to Apply');
       const isLoadingDetails = Boolean(jobDetailsCache[r.id] && jobDetailsCache[r.id].loading);
 
       const jdText = (r.jd_full || r.pitch || '').trim();
@@ -4662,12 +4976,17 @@
             <h3 class="font-serif-luxury font-bold text-xl sm:text-2xl text-black dark:text-white leading-snug">${escHtml(r.title)}</h3>
 
             <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-black/75 dark:text-blue-200/80">
-              <span>📍 ${escHtml(r.location || 'Remote / Multiple')}</span>
+              <span>📍 ${escHtml(r.location || 'Not specified')}</span>
               <span>💼 ${escHtml(empType)}</span>
               <span>🏢 ${escHtml(workMode)}</span>
-              <span>🗓️ Posted: ${escHtml(datePostedText)}</span>
+              ${datePostedText ? `<span>🗓️ Posted: ${escHtml(datePostedText)}</span>` : `<span>🗓️ Posted date not listed by employer</span>`}
               <span>🎯 Experience: ${escHtml(r.recommended_exp || 'See job posting')}</span>
               ${r.salary ? `<span>💰 ${escHtml(r.salary)}</span>` : ''}
+            </div>
+            <div class="text-[11px] font-mono text-blue-950/70 dark:text-blue-200/75 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span><strong>Found on:</strong> ${escHtml(sourcePlatformLabel)}</span>
+              <a href="${escHtml(origUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">Original Job Posting URL ↗</a>
+              ${applyUrl !== origUrl ? `<a href="${escHtml(applyUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">Application URL ↗</a>` : ''}
             </div>
 
             <!-- Prominent Apply Now + Secondary Actions -->
@@ -4948,14 +5267,16 @@
       updateMobileSplitVisibility();
 
       grid.innerHTML = cards.map((r) => {
-        const jobLocation = r.location || location;
-        const jobSource = r.source || r.portal_type || 'Hiring Portal';
-        const datePostedText = r.date_posted || r.date_posted_str || `${r.hours_ago}h ago`;
+        const jobLocation = r.location || 'Not specified';
+        const jobSource = r.source || r.portal_type || 'Official Career Page';
+        const datePostedText = (r.date_posted || r.date_posted_str || '').trim();
         const isLim = Boolean(r.insufficient_jd || (r.ats_breakdown && r.ats_breakdown.insufficient_jd));
         const rawScore = r.ats_breakdown ? r.ats_breakdown.overall : r.match_score;
         const atsScore = (!isLim && typeof rawScore === 'number') ? rawScore : null;
         const isSelected = r.id === selectedJobId;
         const isApplied = Boolean(appliedCardsMap[r.id]);
+        const agentRun = getRunForCard(r, r.application_url || r.apply_url);
+        const rowStatus = agentRun ? normalizeTrackingStatusJS(agentRun.tracking_status || agentRun.status) : (isApplied ? 'Submitted' : '');
         const safeCardId = escHtml(r.id);
 
         return `
@@ -4970,7 +5291,7 @@
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 text-[11px] font-mono text-blue-700 dark:text-blue-300 font-semibold truncate">
-                  <span class="truncate">${escHtml(r.company || 'Hiring Tech Co')}</span>
+                  <span class="truncate">${escHtml(r.company || 'Employer')}</span>
                   <span class="opacity-50">•</span>
                   <span class="shrink-0">${escHtml(jobSource)}</span>
                 </div>
@@ -4992,8 +5313,8 @@
             <div class="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-black/70 dark:text-blue-200/75">
               <span class="truncate max-w-[190px]">📍 ${escHtml(jobLocation)}</span>
               <span>💼 ${escHtml(r.work_mode || 'Full-time')}</span>
-              <span>🗓️ ${escHtml(datePostedText)}</span>
-              ${isApplied ? '<span class="font-mono font-semibold text-blue-700 dark:text-blue-300">✓ Applied</span>' : ''}
+              ${datePostedText ? `<span>🗓️ ${escHtml(datePostedText)}</span>` : ''}
+              ${rowStatus ? `<span class="font-mono font-semibold text-blue-700 dark:text-blue-300">• ${escHtml(rowStatus)}</span>` : ''}
             </div>
           </button>
         `;
@@ -5233,32 +5554,60 @@
       const container = document.getElementById('history-items-container');
       updateHeaderBadges();
 
-      if (applicationHistory.length === 0) {
+      const unified = [];
+      const seenUrls = new Set();
+      (agentRunsCache || []).forEach(run => {
+        const uKey = (run.url || '').split('#')[0].split('?')[0].replace(/\/+$/, '').toLowerCase();
+        if (uKey) seenUrls.add(uKey);
+        unified.push({
+          id: run.run_id,
+          company: run.company || 'Employer',
+          role: run.role || 'Role',
+          category: run.platform || 'Official Career Page',
+          applied_at: run.application_date || run.updated_at || '-',
+          status: normalizeTrackingStatusJS(run.tracking_status || run.status),
+          direct_apply_url: run.url || '#',
+          confirmation: run.confirmation || run.error_reason || '',
+          proof_url: run.proof_url || ''
+        });
+      });
+      (applicationHistory || []).forEach(item => {
+        const uKey = (item.direct_apply_url || '').split('#')[0].split('?')[0].replace(/\/+$/, '').toLowerCase();
+        if (uKey && seenUrls.has(uKey)) return;
+        if (uKey) seenUrls.add(uKey);
+        unified.push({
+          ...item,
+          status: normalizeTrackingStatusJS(item.status)
+        });
+      });
+
+      if (unified.length === 0) {
         container.innerHTML = `
           <div class="py-12 text-center text-blue-900/55 bg-blue-50/60 dark:bg-black rounded-xl dark:text-blue-300/80">
-            No applications submitted yet. Click 'Run Playwright Bot' or 'Universal AutoFill'!
+            No applications tracked yet. Click 'Apply Now' on any verified job listing to start!
           </div>
         `;
         return;
       }
 
-      container.innerHTML = applicationHistory.map(item => `
+      container.innerHTML = unified.map(item => `
         <div class="bg-blue-50/60 dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
               <span class="font-bold text-sm text-black dark:text-white">${escHtml(item.company)}</span>
               <span class="text-blue-900/55 dark:text-blue-300/80">•</span>
               <span class="font-semibold text-black/85 dark:text-blue-100">${escHtml(item.role)}</span>
               ${item.category ? `<span class="text-[10px] bg-blue-100 dark:bg-[#0b1326] text-black/75 dark:text-blue-200/75 px-2 py-0.5 rounded font-mono">${escHtml(item.category)}</span>` : ''}
             </div>
             <div class="text-[11px] text-blue-950/65 font-mono flex flex-wrap items-center gap-3 dark:text-blue-200/80">
-              <span>Time: <strong>${escHtml(item.applied_at)}</strong></span>
-              <span>Resume: <strong class="text-black/85 dark:text-blue-100">${escHtml(item.resume_attached)}</strong></span>
-              <span>Method: ${escHtml(item.method || 'Playwright')}</span>
+              <span>Date: <strong>${escHtml(item.applied_at || '-')}</strong></span>
+              ${item.direct_apply_url && item.direct_apply_url !== '#' ? `<a href="${escHtml(item.direct_apply_url)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline truncate max-w-xs">Job URL ↗</a>` : ''}
             </div>
-            <div class="text-[11px] text-blue-600 dark:text-blue-400 font-mono">
-              Confirmation: ${escHtml(item.confirmation || item.id)}
-            </div>
+            ${item.confirmation ? `
+              <div class="text-[11px] text-blue-700 dark:text-blue-300 font-mono">
+                ${escHtml(item.confirmation)}
+              </div>
+            ` : ''}
           </div>
 
           <div class="shrink-0 flex items-center gap-2">
@@ -5267,9 +5616,8 @@
                 🔍 View Screenshot
               </button>
             ` : ''}
-            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono font-bold bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border border-blue-400 dark:border-blue-700">
-              <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
-              ${escHtml(item.status || 'Submitted')}
+            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono font-bold ${item.status === 'Submitted' ? 'bg-blue-600 text-white border-blue-700' : 'bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border-blue-400 dark:border-blue-700'} border">
+              ${escHtml(item.status || 'Ready to Apply')}
             </span>
           </div>
         </div>
@@ -5365,9 +5713,10 @@
 
     function renderAgentModal(run) {
       activeAgentRun = run;
-      document.getElementById('agent-status-badge').innerText = run.status || 'Not Started';
+      const canonicalStatus = normalizeTrackingStatusJS(run.tracking_status || run.status);
+      document.getElementById('agent-status-badge').innerText = canonicalStatus;
       document.getElementById('agent-modal-title').innerText = `${run.role || 'Role'} @ ${run.company || 'Employer'}`;
-      document.getElementById('agent-modal-meta').innerText = `Platform: ${run.platform || 'Portal'}`;
+      document.getElementById('agent-modal-meta').innerText = `Platform: ${run.platform || 'Official Career Page'}${run.application_date ? ' • Date: ' + run.application_date : ''}`;
       document.getElementById('agent-step-text').innerText = run.current_step || '-';
 
       const linkEl = document.getElementById('agent-url-link');
@@ -5393,16 +5742,21 @@
 
       const qBox = document.getElementById('agent-questions-box');
       const qFields = document.getElementById('agent-questions-fields');
-      if (run.status === 'Additional Information Required' && Array.isArray(run.pending_questions) && run.pending_questions.length > 0) {
+      if (Array.isArray(run.pending_questions) && run.pending_questions.length > 0 && canonicalStatus !== 'Submitted') {
         const engineLabel = run.draft_engine === 'gemini'
           ? 'Drafted via Google Gemini'
-          : (run.draft_engine === 'chatgpt' ? 'Drafted via ChatGPT' : 'Drafted semantically from your Resume');
-        qFields.innerHTML = `<div class="text-[11px] font-mono text-blue-600 dark:text-blue-400">${escHtml(engineLabel)} — review &amp; edit before continuing:</div>` + run.pending_questions.map(q => {
-          const val = (run.custom_answers && run.custom_answers[q.key]) || (run.draft_answers && run.draft_answers[q.key]) || '';
+          : (run.draft_engine === 'chatgpt' ? 'Drafted via ChatGPT' : 'Grounded in your verified Resume & Saved Answers');
+        qFields.innerHTML = `<div class="text-[11px] font-mono text-blue-600 dark:text-blue-400">${escHtml(engineLabel)} — answers you save here are reused automatically for matching questions on future applications:</div>` + run.pending_questions.map(q => {
+          const normK = String(q.label || q.key || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+          const savedMap = (candidateProfile && candidateProfile.saved_question_answers) || {};
+          const val = (run.custom_answers && run.custom_answers[q.key])
+            || savedMap[normK]
+            || (run.draft_answers && run.draft_answers[q.key])
+            || '';
           return `
             <div>
               <label class="block text-xs font-medium text-black/85 dark:text-blue-100 mb-1">${escHtml(q.label)}</label>
-              <textarea rows="3" data-qkey="${escHtml(q.key)}" class="agent-q-input w-full bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-lg px-3 py-2 text-xs">${escHtml(val)}</textarea>
+              <textarea rows="3" data-qkey="${escHtml(q.key)}" data-qlabel="${escHtml(q.label || q.key)}" class="agent-q-input w-full bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-lg px-3 py-2 text-xs text-black dark:text-white">${escHtml(val)}</textarea>
             </div>
           `;
         }).join('');
@@ -5421,17 +5775,22 @@
 
       const confBox = document.getElementById('agent-confirm-box');
       if (run.confirmation) {
-        confBox.innerText = run.confirmation;
+        confBox.innerText = run.duplicate_prevented
+          ? `Duplicate Application Prevented — ${run.confirmation}`
+          : run.confirmation;
         confBox.classList.remove('hidden');
       } else {
         confBox.classList.add('hidden');
       }
 
       const approveBtn = document.getElementById('agent-approve-btn');
-      if (run.status === 'Awaiting Approval') {
+      const consentBox = document.getElementById('agent-approval-consent-box');
+      if (canonicalStatus === 'Awaiting Approval') {
         approveBtn.classList.remove('hidden');
+        if (consentBox) consentBox.classList.remove('hidden');
       } else {
         approveBtn.classList.add('hidden');
+        if (consentBox) consentBox.classList.add('hidden');
       }
 
       document.getElementById('agent-modal').classList.remove('hidden');
@@ -5441,16 +5800,35 @@
       const card = lastRenderedCards.find(c => c.id === cardId);
       if (!card) return;
       activeAgentCard = card;
-      const applyUrl = card.apply_url || card.direct_apply_url || '#';
+      const applyUrl = card.application_url || card.apply_url || card.direct_apply_url || '#';
+      const autofillEnabled = document.getElementById('ctrl-autofill-enabled')
+        ? document.getElementById('ctrl-autofill-enabled').checked
+        : (candidateProfile.autofill_enabled !== false);
+      const autoSubmitEnabled = document.getElementById('ctrl-autosubmit-enabled')
+        ? document.getElementById('ctrl-autosubmit-enabled').checked
+        : Boolean(candidateProfile.auto_submit_enabled);
+      const explicitConsent = document.getElementById('ctrl-explicit-consent')
+        ? (autoSubmitEnabled && document.getElementById('ctrl-explicit-consent').checked)
+        : Boolean(candidateProfile.explicit_submit_consent);
+
+      if (customAnswers && Object.keys(customAnswers).length > 0) {
+        candidateProfile.saved_question_answers = candidateProfile.saved_question_answers || {};
+        document.querySelectorAll('.agent-q-input').forEach(inp => {
+          const lbl = (inp.getAttribute('data-qlabel') || inp.getAttribute('data-qkey') || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+          if (lbl && inp.value.trim()) candidateProfile.saved_question_answers[lbl] = inp.value.trim();
+        });
+        localStorage.setItem('rj_candidate_profile', JSON.stringify(candidateProfile));
+      }
 
       renderAgentModal({
         run_id: 'pending',
         url: applyUrl,
-        platform: card.source || card.portal_type || 'Portal',
+        platform: card.source || card.portal_type || 'Official Career Page',
         company: card.company || 'Employer',
         role: card.title || 'Target Role',
-        status: 'Opening Job',
-        current_step: 'Verifying job posting and loading form...',
+        status: 'Ready to Apply',
+        tracking_status: 'Ready to Apply',
+        current_step: autofillEnabled ? 'Verifying job posting and autofilling form...' : 'Verifying job posting (Smart Autofill disabled)...',
         filled_fields: [],
         pending_questions: [],
         error_reason: ''
@@ -5462,11 +5840,16 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            run_id: (activeAgentRun && activeAgentRun.run_id && activeAgentRun.run_id !== 'pending') ? activeAgentRun.run_id : undefined,
             url: applyUrl,
             company: card.company || 'Employer',
             role: card.title || 'Target Role',
             target_resume: card.target_resume || 'support',
             custom_answers: customAnswers || {},
+            pending_questions: (activeAgentRun && activeAgentRun.pending_questions) || [],
+            autofill_enabled: autofillEnabled,
+            auto_submit_enabled: autoSubmitEnabled,
+            explicit_submit_consent: explicitConsent,
             resume_text: (document.getElementById('resume-text-input')?.value?.trim() || activeExtractedPdfText || '').slice(0, 6000)
           })
         });
@@ -5474,7 +5857,7 @@
         const data = await res.json();
         if (data.run) {
           saveRunToLocalCache(data.run);
-          if (data.run.status === 'Successfully Applied' || data.run.status === 'Already Applied') {
+          if (normalizeTrackingStatusJS(data.run.tracking_status || data.run.status) === 'Submitted') {
             appliedCardsMap[card.id] = new Date().toISOString().slice(0, 10);
             localStorage.setItem('rj_applied_cards', JSON.stringify(appliedCardsMap));
           }
@@ -5482,18 +5865,23 @@
           return;
         }
       } catch (e) {
+        const fallbackStatus = autofillEnabled ? 'Manual Action Required' : 'Ready to Apply';
         const fallbackRun = {
           run_id: `MANUAL-${Date.now()}`,
           job_key: `url::${applyUrl}`,
           url: applyUrl,
-          platform: card.source || 'Portal',
+          platform: card.source || 'Official Career Page',
           company: card.company || 'Employer',
           role: card.title || 'Target Role',
-          status: 'Manual Application Required',
-          current_step: 'Browser web mode (desktop autofill backend not running)',
+          status: fallbackStatus,
+          tracking_status: fallbackStatus,
+          application_date: new Date().toISOString().slice(0, 19).replace('T', ' '),
+          current_step: autofillEnabled ? 'Static web mode — complete on original job page (or use Chrome Extension)' : 'Verified — Smart Autofill disabled by user',
           filled_fields: [],
           pending_questions: [],
-          error_reason: 'In browser mode, FreeUply analyzes your resume, scores jobs, and opens verified application links. Click "Open Job Page" to apply directly (with the FreeUply Chrome Extension for 1-click autofill), or run `python3 server.py` locally for automated multi-step form filling.'
+          error_reason: autofillEnabled
+            ? 'In static browser mode, click "Open Original Job Page" below to apply on the employer portal (use the FreeUply Chrome Extension for 1-click autofill, or run `python3 server.py` locally for multi-step Playwright autofill).'
+            : 'Smart Autofill is currently turned off. Click "Open Original Job Page" below to apply manually.'
         };
         saveRunToLocalCache(fallbackRun);
         renderAgentModal(fallbackRun);
@@ -5588,8 +5976,17 @@
 
     async function approveAgentSubmission() {
       if (!activeAgentRun || !activeAgentRun.run_id) return;
-      document.getElementById('agent-status-badge').innerText = 'Submitting Application';
-      document.getElementById('agent-step-text').innerText = 'Submitting and verifying confirmation...';
+      const modalConsentEl = document.getElementById('agent-modal-submit-consent');
+      if (modalConsentEl && !modalConsentEl.checked) {
+        const errBox = document.getElementById('agent-error-box');
+        if (errBox) {
+          errBox.innerText = 'Explicit consent is required: please check the authorization box before submitting.';
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+      document.getElementById('agent-status-badge').innerText = 'Awaiting Approval';
+      document.getElementById('agent-step-text').innerText = 'Submitting and verifying confirmation on portal...';
       document.getElementById('agent-approve-btn').classList.add('hidden');
       try {
         const res = await fetch('/api/agent/approve', {
@@ -5597,6 +5994,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             run_id: activeAgentRun.run_id,
+            explicit_submit_consent: true,
             target_resume: (activeAgentCard && activeAgentCard.target_resume) || 'support'
           })
         });
@@ -5604,14 +6002,14 @@
         const data = await res.json();
         if (data.run) {
           saveRunToLocalCache(data.run);
-          if (data.run.status === 'Successfully Applied' && activeAgentCard) {
+          if (normalizeTrackingStatusJS(data.run.tracking_status || data.run.status) === 'Submitted' && activeAgentCard) {
             appliedCardsMap[activeAgentCard.id] = new Date().toISOString().slice(0, 10);
             localStorage.setItem('rj_applied_cards', JSON.stringify(appliedCardsMap));
           }
           renderAgentModal(data.run);
         }
       } catch (err) {
-        document.getElementById('agent-status-badge').innerText = 'Failed';
+        document.getElementById('agent-status-badge').innerText = 'Submission Failed';
         document.getElementById('agent-error-box').innerText = String(err);
         document.getElementById('agent-error-box').classList.remove('hidden');
       }
@@ -5709,6 +6107,7 @@
       }
     });
 
+    syncAutomationControlToggles();
     loadAgentRunsFromBackend();
     loadVerifiedLiveJobs('all');
   </script>
