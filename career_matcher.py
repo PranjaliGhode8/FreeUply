@@ -1452,14 +1452,8 @@ def score_and_explain_jobs(resume_text, jobs, profile=None, discovery=None, limi
     loc_info = cap.get("location") or {}
     applicant_country = loc_info.get("country") or ""
 
-    # Determine smart default location filter when applicant location is known (e.g. Pune, India -> pune_smart)
-    eff_loc_filter = location_filter
-    if eff_loc_filter is None:
-        detected_val = (loc_info.get("filter_value") or "all").strip()
-        if applicant_country.lower() == "india" and detected_val.lower() not in ("all", ""):
-            eff_loc_filter = f"{detected_val.lower()}_smart" if detected_val.lower() != "india" else "india"
-        else:
-            eff_loc_filter = "all"
+    # Do not auto-lock to pune_smart or city-only filters; default to all locations unless explicitly provided
+    eff_loc_filter = location_filter if location_filter else "all"
 
     pinned_roles_low = {r.lower() for r in (cap.get("pinned_roles") or [])}
 

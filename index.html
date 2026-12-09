@@ -3477,18 +3477,9 @@
     };
 
     function applyDetectedLocationToDropdown(locObj, explicitFilter = '') {
-      let targetVal = explicitFilter || '';
-      if (!targetVal && locObj && typeof locObj === 'object') {
-        if ((locObj.country || '').toLowerCase() === 'india') {
-          const fv = (locObj.filter_value || '').trim();
-          if (fv && fv.toLowerCase() !== 'all' && fv.toLowerCase() !== 'india') {
-            targetVal = `${fv}_smart`;
-          } else {
-            targetVal = 'India';
-          }
-        }
-      }
-      if (targetVal) window._detectedLocationFilter = targetVal;
+      // Do not auto-lock to *_smart city filters; keep global unless explicitly set to Remote
+      const targetVal = (explicitFilter && !/_smart$/i.test(explicitFilter)) ? explicitFilter : 'all';
+      window._detectedLocationFilter = targetVal;
       const sel = document.getElementById('location-select');
       if (!sel || !targetVal) return;
 
@@ -3781,14 +3772,9 @@
       localStorage.setItem('rj_candidate_profile', JSON.stringify(candidateProfile));
       populateVaultFormFields();
 
-      // Determine location filter from confirmed Preferred Locations / Current Location
-      const prefProbe = extractApplicantLocationJS(`Location: ${ep.preferred_locations_text || (ep.location && ep.location.display) || ''}`);
-      const locFilterVal = ep.work_mode_pref === 'Remote'
-        ? 'Remote'
-        : (prefProbe.smart_filter && prefProbe.smart_filter !== 'all'
-          ? prefProbe.smart_filter
-          : ((ep.location && ep.location.smart_filter) || 'all'));
-      applyDetectedLocationToDropdown(prefProbe.country ? prefProbe : ep.location, locFilterVal);
+      // Do not lock searches to pune_smart or city-only filters; only filter to Remote if explicitly chosen
+      const locFilterVal = ep.work_mode_pref === 'Remote' ? 'Remote' : 'all';
+      applyDetectedLocationToDropdown(ep.location, locFilterVal);
 
       detectedSkills = [...new Set([...(ep.core_skills || []), ...(ep.secondary_skills || [])])].map(s => s.toUpperCase());
 
