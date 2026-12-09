@@ -131,7 +131,8 @@ _SECTION_BREAK_RX = re.compile(
     re.I,
 )
 _PROJECT_HEADER_RX = re.compile(
-    r"^(?:personal\s+|academic\s+|key\s+|major\s+|selected\s+|relevant\s+)?projects?\s*[:\-–—]?\s*(.*)$",
+    r"^(?:(?:personal|academic|key|major|minor|selected|relevant|technical|software|featured|side|hands[- ]?on|capstone|course)\s+)*"
+    r"projects?(?:\s+(?:experience|work|summary|undertaken|highlights))?(?:\s*\([^)]*\))?\s*[:\-–—]?\s*(.*)$",
     re.I,
 )
 _EDU_HEADER_RX = re.compile(
@@ -150,13 +151,16 @@ def _extract_projects(text):
     section_projects = []
     in_projects = False
     for raw in lines:
-        clean = re.sub(r"^[•\-\*\u2022\d.)\s]+", "", raw).strip() if raw.startswith(("•", "-", "*", "\u2022")) else raw
+        clean = re.sub(r"^[•\-\*\u2022\u25cf\d.)\s]+", "", raw).strip() if raw.startswith(("•", "-", "*", "\u2022", "\u25cf")) else raw
         m_hdr = _PROJECT_HEADER_RX.match(clean)
-        if m_hdr and len(clean.split()) <= 5 and ":" not in clean:
+        if m_hdr and len(clean.split()) <= 7 and not _SECTION_BREAK_RX.match(clean):
+            rest = (m_hdr.group(1) or "").strip()
             in_projects = True
+            if rest and len(rest.split()) >= 2:
+                section_projects.append(rest)
             continue
         if in_projects:
-            if _SECTION_BREAK_RX.match(clean) and len(clean.split()) <= 6:
+            if (_SECTION_BREAK_RX.match(clean) or _EDU_HEADER_RX.match(clean)) and len(clean.split()) <= 6:
                 in_projects = False
                 continue
             item = re.sub(r"^(?:projects?\s*[:\-–—]\s*)", "", clean, flags=re.I).strip()

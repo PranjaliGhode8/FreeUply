@@ -493,7 +493,7 @@ def extract_text_from_pdf(pdf_bytes):
         reader = pypdf.PdfReader(io.BytesIO(pdf_bytes))
         text = ""
         for page in reader.pages:
-            text += page.extract_text() or ""
+            text += (page.extract_text() or "") + "\n"
         return text
     except Exception as e:
         print(f"Error parsing PDF: {e}")
