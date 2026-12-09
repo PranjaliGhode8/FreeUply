@@ -4989,6 +4989,42 @@
       }
     }
 
+    function isUntrustedOrSearchJobUrlJS(rawUrl) {
+      const u = String(rawUrl || '').trim();
+      if (!u) return true;
+      const low = u.toLowerCase();
+      const untrusted = [
+        'remotive.com', 'arbeitnow.com', 'jobicy.com', 'himalayas.app',
+        'jooble.', 'neuvoo.', 'talent.com', 'ziprecruiter.', 'careerjet.',
+        'bebee.', 'learn4good.', 'grabjobs.', 'tarta.ai', 'lensa.com',
+        'recruit.net', 'postjobfree.', 'adzuna.', 'snagajob.', 'jobrapido.',
+        'whatjobs.', 'topgenaijobs.com'
+      ];
+      if (untrusted.some(d => low.includes(d))) return true;
+      const searchPats = [
+        /linkedin\.com\/jobs\/search/i,
+        /linkedin\.com\/jobs\/collections/i,
+        /linkedin\.com\/jobs\/?(?:\?|$)/i,
+        /naukri\.com\/jobs-in-/i,
+        /naukri\.com\/job-listings/i,
+        /indeed\.[a-z.]+\/jobs(?:\?|$)/i,
+        /indeed\.[a-z.]+\/q-/i,
+        /google\.com\/search/i,
+        /wellfound\.com\/jobs(?:\?|$)/i,
+        /instahyre\.com\/search-jobs/i,
+        /foundit\.in\/srp\//i,
+        /cutshort\.io\/jobs(?:\?|$)/i,
+        /hirist\.tech\/search\//i,
+        /simplyhired\.[a-z.]+\/search/i,
+        /dice\.com\/jobs(?:\?|$)/i,
+        /\/search\/?\?/i,
+        /\/srp\//i,
+        /[?&]keywords?=/i,
+        /[?&]search=/i
+      ];
+      return searchPats.some(p => p.test(low));
+    }
+
     function renderRoles(resetPage = false) {
       if (resetPage) currentJobsPage = 1;
       const grid = document.getElementById('roles-grid');
@@ -5009,6 +5045,9 @@
       const empTypePref = (editableApplicantProfile && editableApplicantProfile.employment_type_pref) || 'Any';
 
       let filtered = currentRoles.filter(r => {
+        const jobUrl = r.application_url || r.direct_apply_url || r.original_job_url || '';
+        if (isUntrustedOrSearchJobUrlJS(jobUrl)) return false;
+        if (r.applicants !== null && r.applicants !== undefined && r.applicants !== '' && Number(r.applicants) >= 10) return false;
         if (!String(r.id || '').startsWith('import_') && (r.hours_ago === null || r.hours_ago === undefined || Number(r.hours_ago) > 24)) return false;
         if (catFilter !== 'all' && r.category !== catFilter) return false;
         const rSrc = (r.source || r.portal_type || '').toLowerCase();
@@ -5048,6 +5087,9 @@
         const aRel = a.match_rank ?? a._rel ?? a._rank_score ?? 0;
         const bRel = b.match_rank ?? b._rel ?? b._rank_score ?? 0;
         if (bRel !== aRel) return bRel - aRel;
+        const aHasUnder10 = (a.applicants !== null && a.applicants !== undefined && Number(a.applicants) < 10) ? 0 : 1;
+        const bHasUnder10 = (b.applicants !== null && b.applicants !== undefined && Number(b.applicants) < 10) ? 0 : 1;
+        if (aHasUnder10 !== bHasUnder10) return aHasUnder10 - bHasUnder10;
         return ((a._geo_prio ?? a.geo_priority ?? 2) - (b._geo_prio ?? b.geo_priority ?? 2))
           || ((a.hours_ago ?? 999999) - (b.hours_ago ?? 999999));
       });

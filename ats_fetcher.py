@@ -866,6 +866,17 @@ def _collapse_duplicate_jobs(jobs):
     return out
 
 
+def _is_under_10_applicants(job):
+    """Allow jobs with verified <10 applicants or undisclosed (None) ATS counts; exclude >=10."""
+    cnt = job.get("applicants")
+    if cnt is None or cnt == "":
+        return True
+    try:
+        return int(cnt) < 10
+    except (TypeError, ValueError):
+        return True
+
+
 def match_live_jobs_to_resume(resume_text, extracted_skills, limit=120, verify_live=True, return_meta=False, profile=None, discovery=None, confirmed_profile=None, location_filter=None):
     """Discover transferable roles and match, explain, and live-verify real ATS jobs."""
     all_valid = [
@@ -879,6 +890,7 @@ def match_live_jobs_to_resume(resume_text, extracted_skills, limit=120, verify_l
         for j in fetch_all_live_jobs()
         if (j.get("direct_apply_url") or "").strip()
         and not job_verifier.is_search_or_listing_url(j.get("direct_apply_url", ""))[0]
+        and _is_under_10_applicants(j)
     ]
     # Strict 24-hour filter: only include jobs uploaded within the last 24 hours
     jobs = [j for j in all_valid if (j.get("hours_ago") is not None and j.get("hours_ago") <= 24)]
@@ -920,7 +932,11 @@ def search_verified_live_jobs(query, location="", limit=24):
         j for j in fetch_all_live_jobs()
         if not job_verifier.is_untrusted_aggregator_url(j.get("direct_apply_url") or "")[0]
     ]
-    jobs = [j for j in raw_jobs if (j.get("hours_ago") is not None and j.get("hours_ago") <= 24)]
+    jobs = [
+        j for j in raw_jobs
+        if (j.get("hours_ago") is not None and j.get("hours_ago") <= 24)
+        and _is_under_10_applicants(j)
+    ]
     q_low = (query or "").strip().lower()
     loc_low = (location or "").strip().lower()
     q_terms = [t for t in re.findall(r"[a-z0-9]{2,}", q_low)]
