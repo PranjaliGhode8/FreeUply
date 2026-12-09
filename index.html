@@ -7,6 +7,93 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg">
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- ========================================== -->
+  <!-- MODAL: CLOUD ACCOUNT, <24H ALERTS & EXT    -->
+  <!-- ========================================== -->
+  <div id="cloud-account-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800/80 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-blue-100 dark:border-blue-900/70 pb-3">
+        <div>
+          <h3 class="font-bold text-lg sm:text-xl text-black dark:text-white">Cloud Account, Real-Time &lt;24h Alerts &amp; Chrome Extension</h3>
+          <p class="text-xs text-black dark:text-blue-200/80 mt-0.5">Sync your profile &amp; resume across devices, get &lt;24h job alerts, and autofill 10x faster.</p>
+        </div>
+        <button onclick="closeCloudAccountModal()" class="text-black dark:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+
+      <!-- 1. Cloud Account Auth / Sync -->
+      <div class="p-4 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/40 dark:bg-black space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="font-semibold text-sm text-black dark:text-white">1. Cloud Account Sync</h4>
+          <span id="cloud-auth-status" class="text-xs font-mono text-black dark:text-blue-300">Not signed in</span>
+        </div>
+
+        <div id="cloud-auth-forms" class="space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="cloud-fullname" placeholder="Full Name (for Sign Up)" class="bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs text-black dark:text-white">
+            <input type="email" id="cloud-email" placeholder="Email Address" class="bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs text-black dark:text-white">
+            <input type="password" id="cloud-password" placeholder="Password (min 6 chars)" class="bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs text-black dark:text-white">
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="cloudSignIn()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Sign In</button>
+            <button type="button" onclick="cloudRegister()" class="px-4 py-2 rounded-xl bg-black hover:bg-blue-700 dark:bg-white dark:text-black text-white text-xs font-semibold">Create Free Account</button>
+          </div>
+        </div>
+
+        <div id="cloud-signed-in-box" class="hidden flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs text-black dark:text-white">
+            Signed in as <strong id="cloud-signed-email"></strong>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="syncProfileToCloud()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Sync Profile &amp; Resume Now</button>
+            <button type="button" onclick="cloudSignOut()" class="px-3 py-1.5 rounded-xl border border-blue-200 dark:border-blue-800 text-xs font-semibold text-black dark:text-white">Sign Out</button>
+          </div>
+        </div>
+        <div id="cloud-auth-feedback" class="text-xs text-black dark:text-blue-300"></div>
+      </div>
+
+      <!-- 2. Real-Time <24h Job Alerts -->
+      <div class="p-4 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-white dark:bg-black space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="font-semibold text-sm text-black dark:text-white">2. Real-Time &lt;24h Job Alerts</h4>
+          <span class="text-xs font-mono text-blue-700 dark:text-blue-400">Only &le;24h &amp; &lt;10 applicants</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input type="text" id="alert-keywords-input" placeholder="e.g. Support Engineer, Python, React" class="sm:col-span-2 bg-blue-50/40 dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs text-black dark:text-white">
+          <select id="alert-frequency-select" class="bg-blue-50/40 dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs text-black dark:text-white">
+            <option value="realtime_15m">Real-Time (Every 15m)</option>
+            <option value="hourly">Hourly Digest</option>
+            <option value="daily">Daily &lt;24h Digest</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="createRealTimeAlert()" class="px-4 py-2 rounded-xl bg-black hover:bg-blue-700 dark:bg-white dark:text-black text-white text-xs font-semibold">Activate &lt;24h Alert</button>
+          <button type="button" onclick="checkRealTimeAlertsNow()" class="px-4 py-2 rounded-xl border border-blue-200 dark:border-blue-800 text-xs font-semibold text-black dark:text-white hover:border-blue-600">Check &lt;24h Matches Now</button>
+        </div>
+        <div id="alerts-list-box" class="space-y-1.5 text-xs text-black dark:text-blue-100"></div>
+        <div id="alerts-matches-box" class="space-y-2 max-h-48 overflow-y-auto"></div>
+      </div>
+
+      <!-- 3. Chrome Web Store AutoFill Extension -->
+      <div class="p-4 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/40 dark:bg-black space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="font-semibold text-sm text-black dark:text-white">3. FreeUply Chrome AutoFill Extension (v1.2.0)</h4>
+          <span id="ext-install-badge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800 text-black dark:text-white">Ready to Install</span>
+        </div>
+        <p class="text-xs text-black dark:text-blue-200/80">
+          Autofills Workday, Greenhouse, Lever, Ashby, SmartRecruiters, iCIMS, Zoho Recruit, LinkedIn, Naukri, Indeed, SimplyHired &amp; Dice forms and attaches your resume PDF in one click.
+        </p>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a href="dist/freeuply-extension-v1.2.0.zip" download class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+            Download Extension (.zip)
+          </a>
+          <a href="freeuply-extension/PRIVACY.md" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline">
+            Privacy Policy
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -25,6 +112,93 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- ========================================== -->
+  <!-- MODAL: CLOUD ACCOUNT, <24H ALERTS & EXT    -->
+  <!-- ========================================== -->
+  <div id="cloud-account-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800/80 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-blue-100 dark:border-blue-900/70 pb-3">
+        <div>
+          <h3 class="font-bold text-lg sm:text-xl text-black dark:text-white">Cloud Account, Real-Time &lt;24h Alerts &amp; Chrome Extension</h3>
+          <p class="text-xs text-black dark:text-blue-200/80 mt-0.5">Sync your profile &amp; resume across devices, get &lt;24h job alerts, and autofill 10x faster.</p>
+        </div>
+        <button onclick="closeCloudAccountModal()" class="text-black dark:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+
+      <!-- 1. Cloud Account Auth / Sync -->
+      <div class="p-4 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/40 dark:bg-black space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="font-semibold text-sm text-black dark:text-white">1. Cloud Account Sync</h4>
+          <span id="cloud-auth-status" class="text-xs font-mono text-black dark:text-blue-300">Not signed in</span>
+        </div>
+
+        <div id="cloud-auth-forms" class="space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="cloud-fullname" placeholder="Full Name (for Sign Up)" class="bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs text-black dark:text-white">
+            <input type="email" id="cloud-email" placeholder="Email Address" class="bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs text-black dark:text-white">
+            <input type="password" id="cloud-password" placeholder="Password (min 6 chars)" class="bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs text-black dark:text-white">
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="cloudSignIn()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Sign In</button>
+            <button type="button" onclick="cloudRegister()" class="px-4 py-2 rounded-xl bg-black hover:bg-blue-700 dark:bg-white dark:text-black text-white text-xs font-semibold">Create Free Account</button>
+          </div>
+        </div>
+
+        <div id="cloud-signed-in-box" class="hidden flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs text-black dark:text-white">
+            Signed in as <strong id="cloud-signed-email"></strong>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="syncProfileToCloud()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Sync Profile &amp; Resume Now</button>
+            <button type="button" onclick="cloudSignOut()" class="px-3 py-1.5 rounded-xl border border-blue-200 dark:border-blue-800 text-xs font-semibold text-black dark:text-white">Sign Out</button>
+          </div>
+        </div>
+        <div id="cloud-auth-feedback" class="text-xs text-black dark:text-blue-300"></div>
+      </div>
+
+      <!-- 2. Real-Time <24h Job Alerts -->
+      <div class="p-4 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-white dark:bg-black space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="font-semibold text-sm text-black dark:text-white">2. Real-Time &lt;24h Job Alerts</h4>
+          <span class="text-xs font-mono text-blue-700 dark:text-blue-400">Only &le;24h &amp; &lt;10 applicants</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input type="text" id="alert-keywords-input" placeholder="e.g. Support Engineer, Python, React" class="sm:col-span-2 bg-blue-50/40 dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs text-black dark:text-white">
+          <select id="alert-frequency-select" class="bg-blue-50/40 dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs text-black dark:text-white">
+            <option value="realtime_15m">Real-Time (Every 15m)</option>
+            <option value="hourly">Hourly Digest</option>
+            <option value="daily">Daily &lt;24h Digest</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="createRealTimeAlert()" class="px-4 py-2 rounded-xl bg-black hover:bg-blue-700 dark:bg-white dark:text-black text-white text-xs font-semibold">Activate &lt;24h Alert</button>
+          <button type="button" onclick="checkRealTimeAlertsNow()" class="px-4 py-2 rounded-xl border border-blue-200 dark:border-blue-800 text-xs font-semibold text-black dark:text-white hover:border-blue-600">Check &lt;24h Matches Now</button>
+        </div>
+        <div id="alerts-list-box" class="space-y-1.5 text-xs text-black dark:text-blue-100"></div>
+        <div id="alerts-matches-box" class="space-y-2 max-h-48 overflow-y-auto"></div>
+      </div>
+
+      <!-- 3. Chrome Web Store AutoFill Extension -->
+      <div class="p-4 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/40 dark:bg-black space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="font-semibold text-sm text-black dark:text-white">3. FreeUply Chrome AutoFill Extension (v1.2.0)</h4>
+          <span id="ext-install-badge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800 text-black dark:text-white">Ready to Install</span>
+        </div>
+        <p class="text-xs text-black dark:text-blue-200/80">
+          Autofills Workday, Greenhouse, Lever, Ashby, SmartRecruiters, iCIMS, Zoho Recruit, LinkedIn, Naukri, Indeed, SimplyHired &amp; Dice forms and attaches your resume PDF in one click.
+        </p>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a href="dist/freeuply-extension-v1.2.0.zip" download class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+            Download Extension (.zip)
+          </a>
+          <a href="freeuply-extension/PRIVACY.md" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline">
+            Privacy Policy
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -91,6 +265,12 @@
         <a href="about.html" class="inline-flex items-center px-2 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-white/85 hover:text-white hover:bg-blue-600/20 transition whitespace-nowrap">
           About Us
         </a>
+
+        <!-- Cloud Account & <24h Alerts Button -->
+        <button onclick="openCloudAccountModal()" id="btn-cloud-account" aria-label="Account and 24-hour Job Alerts" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-blue-600/30 text-white border border-white/25 transition whitespace-nowrap">
+          <span>🔔</span>
+          <span id="header-account-label" class="hidden sm:inline">Alerts &amp; Account</span>
+        </button>
 
         <!-- Candidate Vault Button -->
         <button onclick="openVaultModal()" aria-label="Open Candidate Profile Vault" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white border border-blue-500 transition shadow-xs">
@@ -1243,9 +1423,307 @@
     </div>
   </div>
 
+  <!-- ========================================== -->
+  <!-- MODAL: CLOUD ACCOUNT, <24H ALERTS & EXT    -->
+  <!-- ========================================== -->
+  <div id="cloud-account-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-800/80 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-blue-100 dark:border-blue-900/70 pb-3">
+        <div>
+          <h3 class="font-bold text-lg sm:text-xl text-black dark:text-white">Cloud Account, Real-Time &lt;24h Alerts &amp; Chrome Extension</h3>
+          <p class="text-xs text-black dark:text-blue-200/80 mt-0.5">Sync your profile &amp; resume across devices, get &lt;24h job alerts, and autofill 10x faster.</p>
+        </div>
+        <button onclick="closeCloudAccountModal()" class="text-black dark:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+
+      <!-- 1. Cloud Account Auth / Sync -->
+      <div class="p-4 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/40 dark:bg-black space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="font-semibold text-sm text-black dark:text-white">1. Cloud Account Sync</h4>
+          <span id="cloud-auth-status" class="text-xs font-mono text-black dark:text-blue-300">Not signed in</span>
+        </div>
+
+        <div id="cloud-auth-forms" class="space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="cloud-fullname" placeholder="Full Name (for Sign Up)" class="bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs text-black dark:text-white">
+            <input type="email" id="cloud-email" placeholder="Email Address" class="bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs text-black dark:text-white">
+            <input type="password" id="cloud-password" placeholder="Password (min 6 chars)" class="bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs text-black dark:text-white">
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="cloudSignIn()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Sign In</button>
+            <button type="button" onclick="cloudRegister()" class="px-4 py-2 rounded-xl bg-black hover:bg-blue-700 dark:bg-white dark:text-black text-white text-xs font-semibold">Create Free Account</button>
+          </div>
+        </div>
+
+        <div id="cloud-signed-in-box" class="hidden flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs text-black dark:text-white">
+            Signed in as <strong id="cloud-signed-email"></strong>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="syncProfileToCloud()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">Sync Profile &amp; Resume Now</button>
+            <button type="button" onclick="cloudSignOut()" class="px-3 py-1.5 rounded-xl border border-blue-200 dark:border-blue-800 text-xs font-semibold text-black dark:text-white">Sign Out</button>
+          </div>
+        </div>
+        <div id="cloud-auth-feedback" class="text-xs text-black dark:text-blue-300"></div>
+      </div>
+
+      <!-- 2. Real-Time <24h Job Alerts -->
+      <div class="p-4 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-white dark:bg-black space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="font-semibold text-sm text-black dark:text-white">2. Real-Time &lt;24h Job Alerts</h4>
+          <span class="text-xs font-mono text-blue-700 dark:text-blue-400">Only &le;24h &amp; &lt;10 applicants</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input type="text" id="alert-keywords-input" placeholder="e.g. Support Engineer, Python, React" class="sm:col-span-2 bg-blue-50/40 dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs text-black dark:text-white">
+          <select id="alert-frequency-select" class="bg-blue-50/40 dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800/80 rounded-xl px-3 py-2 text-xs text-black dark:text-white">
+            <option value="realtime_15m">Real-Time (Every 15m)</option>
+            <option value="hourly">Hourly Digest</option>
+            <option value="daily">Daily &lt;24h Digest</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="createRealTimeAlert()" class="px-4 py-2 rounded-xl bg-black hover:bg-blue-700 dark:bg-white dark:text-black text-white text-xs font-semibold">Activate &lt;24h Alert</button>
+          <button type="button" onclick="checkRealTimeAlertsNow()" class="px-4 py-2 rounded-xl border border-blue-200 dark:border-blue-800 text-xs font-semibold text-black dark:text-white hover:border-blue-600">Check &lt;24h Matches Now</button>
+        </div>
+        <div id="alerts-list-box" class="space-y-1.5 text-xs text-black dark:text-blue-100"></div>
+        <div id="alerts-matches-box" class="space-y-2 max-h-48 overflow-y-auto"></div>
+      </div>
+
+      <!-- 3. Chrome Web Store AutoFill Extension -->
+      <div class="p-4 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/40 dark:bg-black space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="font-semibold text-sm text-black dark:text-white">3. FreeUply Chrome AutoFill Extension (v1.2.0)</h4>
+          <span id="ext-install-badge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800 text-black dark:text-white">Ready to Install</span>
+        </div>
+        <p class="text-xs text-black dark:text-blue-200/80">
+          Autofills Workday, Greenhouse, Lever, Ashby, SmartRecruiters, iCIMS, Zoho Recruit, LinkedIn, Naukri, Indeed, SimplyHired &amp; Dice forms and attaches your resume PDF in one click.
+        </p>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a href="dist/freeuply-extension-v1.2.0.zip" download class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+            Download Extension (.zip)
+          </a>
+          <a href="freeuply-extension/PRIVACY.md" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline">
+            Privacy Policy
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Zero static fabricated jobs: 100% of jobs come from verified live official career portals & user-imported postings
     const MASTER_ROLES = [];
+
+    // =====================================================
+    // CLOUD ACCOUNT, REAL-TIME <24H ALERTS & EXTENSION SYNC
+    // =====================================================
+    let cloudAuthToken = localStorage.getItem('freeuply_cloud_token') || '';
+    let cloudAccountEmail = localStorage.getItem('freeuply_account_email') || '';
+
+    window.addEventListener('message', (ev) => {
+      if (ev.source === window && ev.data && ev.data.type === 'FREEUPLY_EXTENSION_READY') {
+        const b = document.getElementById('ext-install-badge');
+        if (b) b.innerText = 'Extension Connected';
+      }
+    });
+
+    function openCloudAccountModal() {
+      const m = document.getElementById('cloud-account-modal');
+      if (!m) return;
+      m.classList.remove('hidden');
+      const kwInput = document.getElementById('alert-keywords-input');
+      if (kwInput && !kwInput.value.trim()) {
+        const seed = [...(detectedSkills || []).slice(0, 4)];
+        if (seed.length) kwInput.value = seed.join(', ');
+      }
+      refreshCloudAccountUI();
+    }
+
+    function closeCloudAccountModal() {
+      document.getElementById('cloud-account-modal')?.classList.add('hidden');
+    }
+
+    function refreshCloudAccountUI() {
+      const forms = document.getElementById('cloud-auth-forms');
+      const signedBox = document.getElementById('cloud-signed-in-box');
+      const statusEl = document.getElementById('cloud-auth-status');
+      const emailEl = document.getElementById('cloud-signed-email');
+      const hdrLbl = document.getElementById('header-account-label');
+      if (cloudAuthToken && cloudAccountEmail) {
+        forms?.classList.add('hidden');
+        signedBox?.classList.remove('hidden');
+        if (statusEl) statusEl.innerText = 'Synced';
+        if (emailEl) emailEl.innerText = cloudAccountEmail;
+        if (hdrLbl) hdrLbl.innerText = cloudAccountEmail.split('@')[0];
+        loadUserAlerts();
+      } else {
+        forms?.classList.remove('hidden');
+        signedBox?.classList.add('hidden');
+        if (statusEl) statusEl.innerText = HAS_LOCAL_BACKEND ? 'Not signed in' : 'Local Mode (Backend required for cloud sync)';
+        if (hdrLbl) hdrLbl.innerText = 'Alerts & Account';
+      }
+    }
+
+    async function cloudRegister() {
+      const fb = document.getElementById('cloud-auth-feedback');
+      if (!HAS_LOCAL_BACKEND) {
+        if (fb) fb.innerText = 'Cloud account registration requires running the FreeUply server backend.';
+        return;
+      }
+      const full_name = document.getElementById('cloud-fullname')?.value.trim() || '';
+      const email = document.getElementById('cloud-email')?.value.trim() || '';
+      const password = document.getElementById('cloud-password')?.value || '';
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            full_name, email, password,
+            profile: candidateProfile,
+            resume_text: activeExtractedPdfText || document.getElementById('resume-text-input')?.value || ''
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) { if (fb) fb.innerText = data.error || 'Registration failed'; return; }
+        cloudAuthToken = data.token;
+        cloudAccountEmail = data.account.email;
+        localStorage.setItem('freeuply_cloud_token', cloudAuthToken);
+        localStorage.setItem('freeuply_account_email', cloudAccountEmail);
+        if (fb) fb.innerText = 'Account created & profile synced!';
+        refreshCloudAccountUI();
+      } catch (e) { if (fb) fb.innerText = 'Unable to reach server.'; }
+    }
+
+    async function cloudSignIn() {
+      const fb = document.getElementById('cloud-auth-feedback');
+      if (!HAS_LOCAL_BACKEND) {
+        if (fb) fb.innerText = 'Cloud sign-in requires running the FreeUply server backend.';
+        return;
+      }
+      const email = document.getElementById('cloud-email')?.value.trim() || '';
+      const password = document.getElementById('cloud-password')?.value || '';
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) { if (fb) fb.innerText = data.error || 'Sign-in failed'; return; }
+        cloudAuthToken = data.token;
+        cloudAccountEmail = data.account.email;
+        localStorage.setItem('freeuply_cloud_token', cloudAuthToken);
+        localStorage.setItem('freeuply_account_email', cloudAccountEmail);
+        if (data.account.profile && Object.keys(data.account.profile).length) {
+          Object.assign(candidateProfile, data.account.profile);
+          localStorage.setItem('rj_candidate_profile', JSON.stringify(candidateProfile));
+          populateVaultFormFields();
+        }
+        window.postMessage({ type: 'FREEUPLY_SYNC_DATA', payload: { profile: candidateProfile, cloudToken: cloudAuthToken, accountEmail: cloudAccountEmail } }, '*');
+        if (fb) fb.innerText = 'Signed in & synced!';
+        refreshCloudAccountUI();
+      } catch (e) { if (fb) fb.innerText = 'Unable to reach server.'; }
+    }
+
+    async function syncProfileToCloud() {
+      const fb = document.getElementById('cloud-auth-feedback');
+      if (!cloudAuthToken || !HAS_LOCAL_BACKEND) return;
+      try {
+        const res = await fetch('/api/cloud/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cloudAuthToken}` },
+          body: JSON.stringify({
+            profile: candidateProfile,
+            resume_text: activeExtractedPdfText || document.getElementById('resume-text-input')?.value || ''
+          })
+        });
+        const data = await res.json();
+        if (fb) fb.innerText = res.ok ? 'Cloud profile & resume synced!' : (data.error || 'Sync failed');
+      } catch (_) {}
+    }
+
+    async function cloudSignOut() {
+      if (cloudAuthToken && HAS_LOCAL_BACKEND) {
+        fetch('/api/auth/logout', { method: 'POST', headers: { 'Authorization': `Bearer ${cloudAuthToken}` } }).catch(() => {});
+      }
+      cloudAuthToken = '';
+      cloudAccountEmail = '';
+      localStorage.removeItem('freeuply_cloud_token');
+      localStorage.removeItem('freeuply_account_email');
+      refreshCloudAccountUI();
+    }
+
+    async function loadUserAlerts() {
+      const box = document.getElementById('alerts-list-box');
+      if (!box || !cloudAuthToken || !HAS_LOCAL_BACKEND) return;
+      try {
+        const res = await fetch('/api/alerts', { headers: { 'Authorization': `Bearer ${cloudAuthToken}` } });
+        const data = await res.json();
+        const alerts = data.alerts || [];
+        box.innerHTML = alerts.length
+          ? alerts.map(a => `<div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-blue-50/60 dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800"><span><strong>${escapeHtml(a.keywords)}</strong> (${escapeHtml(a.frequency)})</span><button type="button" onclick="deleteUserAlert('${a.id}')" class="text-red-600 font-semibold hover:underline">Remove</button></div>`).join('')
+          : '<div class="text-xs text-black/70 dark:text-blue-200/70">No active alerts yet.</div>';
+      } catch (_) {}
+    }
+
+    async function deleteUserAlert(id) {
+      if (!cloudAuthToken || !HAS_LOCAL_BACKEND) return;
+      await fetch(`/api/alerts?id=${encodeURIComponent(id)}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${cloudAuthToken}` } });
+      loadUserAlerts();
+    }
+
+    async function createRealTimeAlert() {
+      const kw = document.getElementById('alert-keywords-input')?.value.trim() || '';
+      const freq = document.getElementById('alert-frequency-select')?.value || 'realtime_15m';
+      const matchBox = document.getElementById('alerts-matches-box');
+      if (!kw) return;
+      if (!HAS_LOCAL_BACKEND || !cloudAuthToken) {
+        if (matchBox) matchBox.innerHTML = '<div class="text-xs text-black dark:text-blue-200">Sign in with your FreeUply account first (or click "Check &lt;24h Matches Now" to preview instant matches).</div>';
+        return;
+      }
+      const res = await fetch('/api/alerts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cloudAuthToken}` },
+        body: JSON.stringify({ keywords: kw, frequency: freq })
+      });
+      const data = await res.json();
+      loadUserAlerts();
+      renderAlertMatches(data.immediate_24h_matches || []);
+    }
+
+    async function checkRealTimeAlertsNow() {
+      const kw = document.getElementById('alert-keywords-input')?.value.trim() || '';
+      const matchBox = document.getElementById('alerts-matches-box');
+      if (!HAS_LOCAL_BACKEND) {
+        const terms = kw.toLowerCase().split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+        const localMatches = (currentRoles || []).filter(r => r.hours_ago !== null && r.hours_ago <= 24 && (!terms.length || terms.some(t => `${r.title} ${r.company}`.toLowerCase().includes(t)))).slice(0, 10);
+        renderAlertMatches(localMatches);
+        return;
+      }
+      const res = await fetch(`/api/alerts/check?keywords=${encodeURIComponent(kw)}`, {
+        headers: cloudAuthToken ? { 'Authorization': `Bearer ${cloudAuthToken}` } : {}
+      });
+      const data = await res.json();
+      renderAlertMatches(data.jobs || []);
+    }
+
+    function renderAlertMatches(jobs) {
+      const matchBox = document.getElementById('alerts-matches-box');
+      if (!matchBox) return;
+      if (!jobs.length) {
+        matchBox.innerHTML = '<div class="text-xs text-black dark:text-blue-200/80 py-2">No &le;24h jobs matched those keywords right now.</div>';
+        return;
+      }
+      matchBox.innerHTML = jobs.map(j => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-blue-200 dark:border-blue-800/80 bg-blue-50/40 dark:bg-[#0b1326]">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-black dark:text-white truncate">${escapeHtml(j.title || '')}</div>
+            <div class="text-xs text-black dark:text-blue-200/80 truncate">${escapeHtml(j.company || '')} • ${escapeHtml(j.location || '')} • ${j.hours_ago !== null && j.hours_ago !== undefined ? j.hours_ago + 'h ago' : 'Fresh'}</div>
+          </div>
+          <a href="${escapeHtml(j.direct_apply_url || j.application_url || '#')}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shrink-0">Apply</a>
+        </div>
+      `).join('');
+    }
 
     function formatRealTimestampJS(rawVal) {
       if (!rawVal) return { hours_ago: null, date_posted: '' };

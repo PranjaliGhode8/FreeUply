@@ -8,6 +8,8 @@ window.addEventListener("message", (event) => {
     {
       freeuplyProfile: payload.profile || null,
       freeuplyResume: payload.resume || null,
+      freeuplyCloudToken: payload.cloudToken || null,
+      freeuplyAccountEmail: payload.accountEmail || null,
       freeuplySyncedAt: new Date().toISOString()
     },
     () => {

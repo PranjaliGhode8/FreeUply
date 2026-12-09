@@ -18,6 +18,11 @@ import urllib.parse
 import subprocess
 import sqlite3
 import threading
+import hashlib
+import secrets
+import hmac
+import smtplib
+from email.message import EmailMessage
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 import ats_fetcher
 import application_agent
@@ -92,10 +97,166 @@ def init_db():
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
     ''')
+    cur.execute('''
+    CREATE TABLE IF NOT EXISTS accounts (
+        id TEXT PRIMARY KEY,
+        email TEXT UNIQUE NOT NULL,
+        password_hash TEXT NOT NULL,
+        salt TEXT NOT NULL,
+        full_name TEXT DEFAULT '',
+        profile_json TEXT DEFAULT '{}',
+        resume_text TEXT DEFAULT '',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    ''')
+    cur.execute('''
+    CREATE TABLE IF NOT EXISTS sessions (
+        token TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    ''')
+    cur.execute('''
+    CREATE TABLE IF NOT EXISTS job_alerts (
+        id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL,
+        email TEXT NOT NULL,
+        keywords TEXT NOT NULL,
+        frequency TEXT DEFAULT 'realtime_15m',
+        active INTEGER DEFAULT 1,
+        last_checked_at TIMESTAMP,
+        last_sent_job_ids TEXT DEFAULT '[]',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    ''')
     conn.commit()
     conn.close()
 
 init_db()
+
+
+def _hash_password(password, salt=None):
+    salt = salt or secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac("sha256", (password or "").encode("utf-8"), salt.encode("utf-8"), 120000).hex()
+    return digest, salt
+
+
+def _verify_password(password, stored_hash, salt):
+    digest, _ = _hash_password(password, salt)
+    return hmac.compare_digest(digest, stored_hash or "")
+
+
+def _get_auth_account(headers):
+    auth_hdr = (headers.get("Authorization") or "").strip()
+    if not auth_hdr.lower().startswith("bearer "):
+        return None
+    token = auth_hdr[7:].strip()
+    if not token:
+        return None
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT a.id, a.email, a.full_name, a.profile_json, a.resume_text, a.updated_at "
+        "FROM sessions s JOIN accounts a ON s.account_id = a.id WHERE s.token = ?",
+        (token,),
+    )
+    row = cur.fetchone()
+    conn.close()
+    if not row:
+        return None
+    try:
+        prof = json.loads(row["profile_json"] or "{}")
+    except Exception:
+        prof = {}
+    return {
+        "id": row["id"],
+        "email": row["email"],
+        "full_name": row["full_name"] or "",
+        "profile": prof,
+        "resume_text": row["resume_text"] or "",
+        "updated_at": row["updated_at"],
+        "token": token,
+    }
+
+
+def _evaluate_24h_alert_matches(keywords, limit=15):
+    terms = [t.strip().lower() for t in re.split(r"[,;\n]+", keywords or "") if t.strip()]
+    if not terms:
+        terms = ["engineer", "support", "developer"]
+    all_jobs = ats_fetcher.fetch_all_live_jobs(force_refresh=False)
+    fresh_jobs = [
+        j for j in all_jobs
+        if (j.get("hours_ago") is not None and j.get("hours_ago") <= 24)
+        and ats_fetcher._is_under_10_applicants(j)
+        and not job_verifier.is_search_or_listing_url(j.get("direct_apply_url") or "")[0]
+    ]
+    matched = []
+    for j in fresh_jobs:
+        hay = f"{j.get('title', '')} {j.get('company', '')} {' '.join(j.get('skills') or [])} {j.get('jd_snippet', '')}".lower()
+        hits = [t for t in terms if t in hay]
+        if hits:
+            item = dict(j)
+            item["alert_matched_terms"] = hits
+            matched.append(item)
+    matched.sort(key=lambda x: (-(len(x.get("alert_matched_terms") or [])), x.get("hours_ago") if x.get("hours_ago") is not None else 999))
+    return matched[:limit]
+
+
+def _send_alert_email_if_configured(to_email, keywords, new_jobs):
+    host = os.environ.get("FREEUPLY_SMTP_HOST", "").strip()
+    user = os.environ.get("FREEUPLY_SMTP_USER", "").strip()
+    pwd = os.environ.get("FREEUPLY_SMTP_PASS", "").strip()
+    port = int(os.environ.get("FREEUPLY_SMTP_PORT", "587") or 587)
+    if not (host and user and pwd and to_email and new_jobs):
+        return False
+    try:
+        msg = EmailMessage()
+        msg["Subject"] = f"FreeUply <24h Job Alert: {len(new_jobs)} fresh match(es) for {keywords[:50]}"
+        msg["From"] = user
+        msg["To"] = to_email
+        lines = [f"Fresh verified jobs uploaded within the last 24 hours matching ({keywords}):", ""]
+        for j in new_jobs[:10]:
+            lines.append(f"- {j.get('title')} at {j.get('company')} ({j.get('location')}) — {j.get('hours_ago')}h ago")
+            lines.append(f"  Apply: {j.get('direct_apply_url')}")
+        msg.set_content("\n".join(lines))
+        with smtplib.SMTP(host, port, timeout=10) as smtp:
+            smtp.starttls()
+            smtp.login(user, pwd)
+            smtp.send_message(msg)
+        return True
+    except Exception:
+        return False
+
+
+def _alert_watcher_loop():
+    while True:
+        time.sleep(900)
+        try:
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("SELECT id, email, keywords, last_sent_job_ids FROM job_alerts WHERE active = 1")
+            alerts = cur.fetchall()
+            for a in alerts:
+                matches = _evaluate_24h_alert_matches(a["keywords"], limit=15)
+                try:
+                    sent_ids = set(json.loads(a["last_sent_job_ids"] or "[]"))
+                except Exception:
+                    sent_ids = set()
+                new_jobs = [m for m in matches if m.get("id") not in sent_ids]
+                if new_jobs:
+                    _send_alert_email_if_configured(a["email"], a["keywords"], new_jobs)
+                    updated_ids = list(sent_ids.union({m.get("id") for m in new_jobs if m.get("id")}))[-200:]
+                    cur.execute(
+                        "UPDATE job_alerts SET last_checked_at = CURRENT_TIMESTAMP, last_sent_job_ids = ? WHERE id = ?",
+                        (json.dumps(updated_ids), a["id"]),
+                    )
+                else:
+                    cur.execute("UPDATE job_alerts SET last_checked_at = CURRENT_TIMESTAMP WHERE id = ?", (a["id"],))
+            conn.commit()
+            conn.close()
+        except Exception:
+            pass
 
 # Static seed roles disabled so 100% of listings come from verified live official career portals & user-imported postings (zero fabricated dates).
 ROLE_DATABASE = []
@@ -661,8 +822,16 @@ _PUBLIC_CORS_PATHS = {
     "/api/career/analyze",
     "/api/match-profile",
     "/api/agent/draft-answers",
+    "/api/auth/register",
+    "/api/auth/login",
+    "/api/auth/logout",
+    "/api/cloud/sync",
+    "/api/alerts",
 }
-_SAFE_STATIC_FILES = {"/", "/index.html", "/about.html", "/CNAME", "/favicon.svg"}
+_SAFE_STATIC_FILES = {
+    "/", "/index.html", "/about.html", "/CNAME", "/favicon.svg",
+    "/dist/freeuply-extension-v1.2.0.zip", "/freeuply-extension/PRIVACY.md",
+}
 _SAFE_PROOF_EXTS = (".png", ".jpg", ".jpeg", ".webp")
 _LIVE_JOBS_RESPONSE_CACHE = {}
 _LIVE_JOBS_CACHE_TTL = 120
@@ -881,6 +1050,68 @@ class RequestHandler(SimpleHTTPRequestHandler):
             self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
             self.wfile.write(json.dumps({"runs": runs}).encode('utf-8'))
+            return
+
+        elif parsed.path == '/api/auth/me':
+            acct = _get_auth_account(self.headers)
+            if not acct:
+                self.send_response(401)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Not authenticated"}).encode('utf-8'))
+                return
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(json.dumps({"account": acct}).encode('utf-8'))
+            return
+
+        elif parsed.path == '/api/alerts':
+            acct = _get_auth_account(self.headers)
+            if not acct:
+                self.send_response(401)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Sign in to view job alerts"}).encode('utf-8'))
+                return
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("SELECT id, email, keywords, frequency, active, last_checked_at, created_at FROM job_alerts WHERE account_id = ? ORDER BY created_at DESC", (acct["id"],))
+            alerts = [dict(r) for r in cur.fetchall()]
+            conn.close()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(json.dumps({"alerts": alerts}).encode('utf-8'))
+            return
+
+        elif parsed.path == '/api/alerts/check':
+            query_params = urllib.parse.parse_qs(parsed.query)
+            keywords = (query_params.get("keywords", [""])[0] or "").strip()
+            acct = _get_auth_account(self.headers)
+            if not keywords and acct:
+                conn = get_db()
+                cur = conn.cursor()
+                cur.execute("SELECT keywords FROM job_alerts WHERE account_id = ? AND active = 1 ORDER BY created_at DESC LIMIT 1", (acct["id"],))
+                row = cur.fetchone()
+                conn.close()
+                if row:
+                    keywords = row["keywords"]
+            matches = _evaluate_24h_alert_matches(keywords, limit=20)
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(json.dumps({
+                "keywords": keywords,
+                "count": len(matches),
+                "jobs": matches,
+                "checked_at": datetime.datetime.utcnow().isoformat() + "Z",
+            }).encode('utf-8'))
             return
 
         # Strictly allowlist safe public files & proof images; block .py, .db, .json, .browser_profile, etc.
@@ -1386,13 +1617,205 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 self.send_error(500, str(e))
                 return
 
+        elif self.path == '/api/auth/register':
+            try:
+                data = json.loads(post_data.decode('utf-8'))
+                email = (data.get("email") or "").strip().lower()
+                password = data.get("password") or ""
+                full_name = (data.get("full_name") or "").strip()
+                if not email or "@" not in email or len(password) < 6:
+                    self.send_response(400)
+                    self.send_header('Content-Type', 'application/json')
+                    self.send_header('Access-Control-Allow-Origin', '*')
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"error": "Valid email and password (min 6 chars) required"}).encode('utf-8'))
+                    return
+                pw_hash, salt = _hash_password(password)
+                acct_id = f"acc_{secrets.token_hex(8)}"
+                token = secrets.token_urlsafe(32)
+                conn = get_db()
+                cur = conn.cursor()
+                try:
+                    cur.execute(
+                        "INSERT INTO accounts (id, email, password_hash, salt, full_name, profile_json, resume_text) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                        (acct_id, email, pw_hash, salt, full_name, json.dumps(data.get("profile") or {}), data.get("resume_text") or ""),
+                    )
+                except sqlite3.IntegrityError:
+                    conn.close()
+                    self.send_response(409)
+                    self.send_header('Content-Type', 'application/json')
+                    self.send_header('Access-Control-Allow-Origin', '*')
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"error": "Account with this email already exists"}).encode('utf-8'))
+                    return
+                cur.execute("INSERT INTO sessions (token, account_id) VALUES (?, ?)", (token, acct_id))
+                conn.commit()
+                conn.close()
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": True, "token": token, "account": {"id": acct_id, "email": email, "full_name": full_name}}).encode('utf-8'))
+                return
+            except Exception as e:
+                self.send_error(500, str(e))
+                return
+
+        elif self.path == '/api/auth/login':
+            try:
+                data = json.loads(post_data.decode('utf-8'))
+                email = (data.get("email") or "").strip().lower()
+                password = data.get("password") or ""
+                conn = get_db()
+                cur = conn.cursor()
+                cur.execute("SELECT id, email, password_hash, salt, full_name, profile_json, resume_text FROM accounts WHERE email = ?", (email,))
+                row = cur.fetchone()
+                if not row or not _verify_password(password, row["password_hash"], row["salt"]):
+                    conn.close()
+                    self.send_response(401)
+                    self.send_header('Content-Type', 'application/json')
+                    self.send_header('Access-Control-Allow-Origin', '*')
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"error": "Invalid email or password"}).encode('utf-8'))
+                    return
+                token = secrets.token_urlsafe(32)
+                cur.execute("INSERT INTO sessions (token, account_id) VALUES (?, ?)", (token, row["id"]))
+                conn.commit()
+                conn.close()
+                try:
+                    prof = json.loads(row["profile_json"] or "{}")
+                except Exception:
+                    prof = {}
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "ok": True,
+                    "token": token,
+                    "account": {"id": row["id"], "email": row["email"], "full_name": row["full_name"] or "", "profile": prof, "resume_text": row["resume_text"] or ""}
+                }).encode('utf-8'))
+                return
+            except Exception as e:
+                self.send_error(500, str(e))
+                return
+
+        elif self.path == '/api/auth/logout':
+            auth_hdr = (self.headers.get("Authorization") or "").strip()
+            if auth_hdr.lower().startswith("bearer "):
+                token = auth_hdr[7:].strip()
+                conn = get_db()
+                conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
+                conn.commit()
+                conn.close()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(json.dumps({"ok": True}).encode('utf-8'))
+            return
+
+        elif self.path == '/api/cloud/sync':
+            acct = _get_auth_account(self.headers)
+            if not acct:
+                self.send_response(401)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Not authenticated"}).encode('utf-8'))
+                return
+            try:
+                data = json.loads(post_data.decode('utf-8'))
+                prof = data.get("profile") if isinstance(data.get("profile"), dict) else acct["profile"]
+                rtxt = data.get("resume_text") if isinstance(data.get("resume_text"), str) else acct["resume_text"]
+                conn = get_db()
+                conn.execute(
+                    "UPDATE accounts SET profile_json = ?, resume_text = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                    (json.dumps(prof), rtxt, acct["id"]),
+                )
+                conn.commit()
+                conn.close()
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": True, "synced_at": datetime.datetime.utcnow().isoformat() + "Z"}).encode('utf-8'))
+                return
+            except Exception as e:
+                self.send_error(500, str(e))
+                return
+
+        elif self.path == '/api/alerts':
+            acct = _get_auth_account(self.headers)
+            if not acct:
+                self.send_response(401)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Sign in to create job alerts"}).encode('utf-8'))
+                return
+            try:
+                data = json.loads(post_data.decode('utf-8'))
+                keywords = (data.get("keywords") or "").strip()
+                freq = (data.get("frequency") or "realtime_15m").strip()
+                if not keywords:
+                    self.send_response(400)
+                    self.send_header('Content-Type', 'application/json')
+                    self.send_header('Access-Control-Allow-Origin', '*')
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"error": "Alert keywords are required"}).encode('utf-8'))
+                    return
+                alert_id = f"alt_{secrets.token_hex(6)}"
+                conn = get_db()
+                conn.execute(
+                    "INSERT INTO job_alerts (id, account_id, email, keywords, frequency, active) VALUES (?, ?, ?, ?, ?, 1)",
+                    (alert_id, acct["id"], acct["email"], keywords, freq),
+                )
+                conn.commit()
+                conn.close()
+                matches = _evaluate_24h_alert_matches(keywords, limit=10)
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": True, "alert_id": alert_id, "immediate_24h_matches": matches}).encode('utf-8'))
+                return
+            except Exception as e:
+                self.send_error(500, str(e))
+                return
+
+        self.send_error(404, "Not Found")
+
+    def do_DELETE(self):
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == '/api/alerts':
+            acct = _get_auth_account(self.headers)
+            if not acct:
+                self.send_response(401)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Not authenticated"}).encode('utf-8'))
+                return
+            qp = urllib.parse.parse_qs(parsed.query)
+            alert_id = (qp.get("id", [""])[0] or "").strip()
+            conn = get_db()
+            conn.execute("DELETE FROM job_alerts WHERE id = ? AND account_id = ?", (alert_id, acct["id"]))
+            conn.commit()
+            conn.close()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(json.dumps({"ok": True}).encode('utf-8'))
+            return
         self.send_error(404, "Not Found")
 
     def do_OPTIONS(self):
         self.send_response(200)
         self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'POST, GET, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.send_header('Access-Control-Allow-Methods', 'POST, GET, DELETE, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
         self.end_headers()
 
 class _ThreadingServer(ThreadingHTTPServer):
@@ -1401,6 +1824,7 @@ class _ThreadingServer(ThreadingHTTPServer):
 
 
 def run_server():
+    threading.Thread(target=_alert_watcher_loop, daemon=True).start()
     server_address = ('127.0.0.1', PORT)
     httpd = _ThreadingServer(server_address, RequestHandler)
     print(f"[*] FreeUply Real Autopilot running at http://127.0.0.1:{PORT}")

@@ -1,22 +1,33 @@
 {
   "manifest_version": 3,
   "name": "FreeUply AutoFill Assistant",
-  "version": "1.1.0",
-  "description": "Automatically fills job application forms and attaches your FreeUply resume across Workday, Greenhouse, Lever, Ashby, Breezy, LinkedIn, Naukri, and Indeed.",
+  "version": "1.2.0",
+  "description": "Automatically fills job application forms and attaches your FreeUply resume across Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Breezy, iCIMS, Zoho Recruit, LinkedIn, Naukri, Indeed, SimplyHired, and Dice.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "permissions": [
     "storage",
     "activeTab"
   ],
   "host_permissions": [
     "http://127.0.0.1:5050/*",
-    "http://localhost:5050/*"
+    "http://localhost:5050/*",
+    "https://freeuply.in/*"
   ],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "FreeUply AutoFill Assistant"
+    "default_title": "FreeUply AutoFill Assistant",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   },
   "content_scripts": [
     {
@@ -41,9 +52,14 @@
         "*://*.breezy.hr/*",
         "*://jobs.smartrecruiters.com/*",
         "*://*.keka.com/*",
+        "*://*.icims.com/*",
+        "*://*.zohorecruit.com/*",
         "*://www.linkedin.com/*",
         "*://www.naukri.com/*",
-        "*://in.indeed.com/*"
+        "*://*.indeed.com/*",
+        "*://*.simplyhired.com/*",
+        "*://*.simplyhired.co.in/*",
+        "*://*.dice.com/*"
       ],
       "js": ["autofill.js"],
       "run_at": "document_idle"
