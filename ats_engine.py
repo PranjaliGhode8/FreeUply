@@ -125,14 +125,14 @@ def _word_present(term, text_low):
 _SECTION_BREAK_RX = re.compile(
     r"^(?:work\s+experience|professional\s+experience|experience|employment(?:\s+history)?|"
     r"education(?:al)?(?:\s+qualifications?)?|academic(?:\s+background)?|"
-    r"(?:technical\s+|core\s+|key\s+)?skills?|tools?(?:\s+&\s+technologies)?|"
-    r"certifications?|licenses?|achievements?|awards?|publications?|summary|profile|objective|"
-    r"languages?|interests?|hobbies?|references?|declaration|contact)\b",
+    r"(?:technical\s+|core\s+|key\s+|professional\s+)?skills?|tools?(?:\s+&\s+technologies)?|"
+    r"certifications?|licenses?|achievements?|key\s+achievements|awards?|publications?|"
+    r"additional\s+information|professional\s+development|extracurricular|volunteering|personal\s+details|strengths|"
+    r"summary|professional\s+summary|profile|objective|languages?|interests?|hobbies?|references?|declaration|contact)\b",
     re.I,
 )
 _PROJECT_HEADER_RX = re.compile(
-    r"^(?:(?:personal|academic|key|major|minor|selected|relevant|technical|software|featured|side|hands[- ]?on|capstone|course)\s+)*"
-    r"projects?(?:\s+(?:experience|work|summary|undertaken|highlights))?(?:\s*\([^)]*\))?\s*[:\-–—]?\s*(.*)$",
+    r"^(?:[A-Za-z0-9/+.#&-]+\s+){0,4}projects?(?:\s+(?:experience|work|summary|undertaken|highlights))?(?:\s*\([^)]*\))?\s*[:\-–—]?\s*(.*)$",
     re.I,
 )
 _EDU_HEADER_RX = re.compile(
@@ -144,37 +144,60 @@ _DISPLAY_DEGREE_TERMS = [
     "b.sc", "m.sc", "mba", "bba", "b.des", "m.des", "ph.d", "phd",
     "b.com", "m.com", "b.a", "m.a", "diploma", "computer science", "information technology",
 ]
+_BULLET_PREFIX_RX = re.compile(r"^[•\-\*\u2022\u25cf\u25aa\u25e6]\s*")
 
 
 def _extract_projects(text):
     lines = [l.strip() for l in (text or "").splitlines() if l.strip()]
-    section_projects = []
+    project_titles = []
+    project_bullets = []
     in_projects = False
+    in_bullet_wrap = False
+
     for raw in lines:
-        clean = re.sub(r"^[•\-\*\u2022\u25cf\d.)\s]+", "", raw).strip() if raw.startswith(("•", "-", "*", "\u2022", "\u25cf")) else raw
-        m_hdr = _PROJECT_HEADER_RX.match(clean)
-        if m_hdr and len(clean.split()) <= 7 and not _SECTION_BREAK_RX.match(clean):
-            rest = (m_hdr.group(1) or "").strip()
-            in_projects = True
-            if rest and len(rest.split()) >= 2:
-                section_projects.append(rest)
-            continue
-        if in_projects:
-            if (_SECTION_BREAK_RX.match(clean) or _EDU_HEADER_RX.match(clean)) and len(clean.split()) <= 6:
+        is_bullet = bool(_BULLET_PREFIX_RX.match(raw))
+        clean = _BULLET_PREFIX_RX.sub("", raw).strip() if is_bullet else raw
+        if not in_projects:
+            m_hdr = _PROJECT_HEADER_RX.match(clean)
+            if m_hdr and not is_bullet and len(clean.split()) <= 6 and not _SECTION_BREAK_RX.match(clean):
+                # Ensure it's a heading, not a sentence like "I worked on 3 projects in Python"
+                if not re.search(r"\b(with|using|from|that|which|where|having|worked)\b", clean, re.I):
+                    in_projects = True
+                    in_bullet_wrap = False
+                    rest = (m_hdr.group(1) or "").strip()
+                    if rest and len(rest.split()) >= 2:
+                        project_titles.append(rest)
+                    continue
+        else:
+            if (_SECTION_BREAK_RX.match(clean) or _EDU_HEADER_RX.match(clean)) and not is_bullet and len(clean.split()) <= 6:
                 in_projects = False
+                in_bullet_wrap = False
                 continue
-            item = re.sub(r"^(?:projects?\s*[:\-–—]\s*)", "", clean, flags=re.I).strip()
-            if item and not _PROJECT_HEADER_RX.fullmatch(item):
-                section_projects.append(item)
-            if len(section_projects) >= 6:
+            if is_bullet:
+                in_bullet_wrap = True
+                if not re.match(r"^(?:technologies|tech\s*stack|tools|skills)\s*:", clean, re.I):
+                    project_bullets.append(clean)
+            else:
+                # If previous line was a bullet ending without terminal punctuation (or lowercase start), it's a wrapped bullet line
+                if in_bullet_wrap and (clean[:1].islower() or not clean.endswith((".", ")", "]"))):
+                    if len(clean.split()) > 10 or clean[:1].islower():
+                        continue
+                in_bullet_wrap = False
+                item = re.sub(r"^(?:projects?\s*[:\-–—]\s*)", "", clean, flags=re.I).strip()
+                if item and not _PROJECT_HEADER_RX.fullmatch(item) and not re.match(r"^(?:technologies|tech\s*stack|tools)\s*:", item, re.I):
+                    project_titles.append(item)
+            if len(project_titles) >= 6:
                 break
-    if section_projects:
-        return section_projects
+
+    if project_titles:
+        return list(dict.fromkeys(project_titles))[:6]
+    if project_bullets:
+        return list(dict.fromkeys(project_bullets))[:6]
 
     inline_projects = []
     for raw in lines:
         m_inline = _PROJECT_HEADER_RX.match(raw)
-        if m_inline and m_inline.group(1).strip():
+        if m_inline and m_inline.group(1).strip() and ":" in raw:
             inline_projects.append(m_inline.group(1).strip())
         elif re.search(r"\bproject\b", raw, re.I) and len(raw.split()) >= 3:
             cleaned = re.sub(r"^(?:projects?\s*[:\-–—]\s*)", "", raw, flags=re.I).strip()

@@ -2345,46 +2345,68 @@
       showResultsView();
     }
 
-    const SECTION_BREAK_RX_JS = /^(?:work\s+experience|professional\s+experience|experience|employment(?:\s+history)?|education(?:al)?(?:\s+qualifications?)?|academic(?:\s+background)?|(?:technical\s+|core\s+|key\s+)?skills?|tools?(?:\s+&\s+technologies)?|certifications?|licenses?|achievements?|awards?|publications?|summary|profile|objective|languages?|interests?|hobbies?|references?|declaration|contact)\b/i;
-    const PROJECT_HEADER_RX_JS = /^(?:(?:personal|academic|key|major|minor|selected|relevant|technical|software|featured|side|hands[- ]?on|capstone|course)\s+)*projects?(?:\s+(?:experience|work|summary|undertaken|highlights))?(?:\s*\([^)]*\))?\s*[:\-–—]?\s*(.*)$/i;
+    const SECTION_BREAK_RX_JS = /^(?:work\s+experience|professional\s+experience|experience|employment(?:\s+history)?|education(?:al)?(?:\s+qualifications?)?|academic(?:\s+background)?|(?:technical\s+|core\s+|key\s+|professional\s+)?skills?|tools?(?:\s+&\s+technologies)?|certifications?|licenses?|achievements?|key\s+achievements|awards?|publications?|additional\s+information|professional\s+development|extracurricular|volunteering|personal\s+details|strengths|summary|professional\s+summary|profile|objective|languages?|interests?|hobbies?|references?|declaration|contact)\b/i;
+    const PROJECT_HEADER_RX_JS = /^(?:[A-Za-z0-9/+.#&-]+\s+){0,4}projects?(?:\s+(?:experience|work|summary|undertaken|highlights))?(?:\s*\([^)]*\))?\s*[:\-–—]?\s*(.*)$/i;
     const EDU_HEADER_RX_JS = /^(?:education(?:al)?(?:\s+(?:qualifications?|background|details))?|academics?)\s*[:\-–—]?\s*(.*)$/i;
     const DISPLAY_DEGREE_TERMS_JS = [
       "b.tech", "m.tech", "b.e", "m.e", "bachelor", "master", "mca", "bca",
       "b.sc", "m.sc", "mba", "bba", "b.des", "m.des", "ph.d", "phd",
       "b.com", "m.com", "b.a", "m.a", "diploma", "computer science", "information technology"
     ];
+    const BULLET_PREFIX_RX_JS = /^[•\-*\u2022\u25cf\u25aa\u25e6]\s*/;
 
     function extractProjectLinesJS(text) {
       const lines = (text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const sectionProjects = [];
+      const projectTitles = [];
+      const projectBullets = [];
       let inProjects = false;
+      let inBulletWrap = false;
+
       for (const raw of lines) {
-        const clean = /^[•\-*\u2022\u25cf]/.test(raw) ? raw.replace(/^[•\-*\u2022\u25cf\d.)\s]+/, '').trim() : raw;
-        const mHdr = clean.match(PROJECT_HEADER_RX_JS);
-        if (mHdr && clean.split(/\s+/).length <= 7 && !SECTION_BREAK_RX_JS.test(clean)) {
-          const rest = (mHdr[1] || '').trim();
-          inProjects = true;
-          if (rest && rest.split(/\s+/).length >= 2) sectionProjects.push(rest);
-          continue;
-        }
-        if (inProjects) {
-          if ((SECTION_BREAK_RX_JS.test(clean) || EDU_HEADER_RX_JS.test(clean)) && clean.split(/\s+/).length <= 6) {
+        const isBullet = BULLET_PREFIX_RX_JS.test(raw);
+        const clean = isBullet ? raw.replace(BULLET_PREFIX_RX_JS, '').trim() : raw;
+        if (!inProjects) {
+          const mHdr = clean.match(PROJECT_HEADER_RX_JS);
+          if (mHdr && !isBullet && clean.split(/\s+/).length <= 6 && !SECTION_BREAK_RX_JS.test(clean)) {
+            if (!/\b(with|using|from|that|which|where|having|worked)\b/i.test(clean)) {
+              inProjects = true;
+              inBulletWrap = false;
+              const rest = (mHdr[1] || '').trim();
+              if (rest && rest.split(/\s+/).length >= 2) projectTitles.push(rest);
+              continue;
+            }
+          }
+        } else {
+          if ((SECTION_BREAK_RX_JS.test(clean) || EDU_HEADER_RX_JS.test(clean)) && !isBullet && clean.split(/\s+/).length <= 6) {
             inProjects = false;
+            inBulletWrap = false;
             continue;
           }
-          const item = clean.replace(/^(?:projects?\s*[:\-–—]\s*)/i, '').trim();
-          if (item && !/^(?:(?:personal|academic|key|major|minor|selected|relevant|technical|software|featured|side|hands[- ]?on|capstone|course)\s+)*projects?(?:\s+(?:experience|work|summary|undertaken|highlights))?(?:\s*\([^)]*\))?\s*[:\-–—]?$/i.test(item)) {
-            sectionProjects.push(item);
+          if (isBullet) {
+            inBulletWrap = true;
+            if (!/^(?:technologies|tech\s*stack|tools|skills)\s*:/i.test(clean)) {
+              projectBullets.push(clean);
+            }
+          } else {
+            if (inBulletWrap && (/^[a-z]/.test(clean) || !/[.)\]]$/.test(clean))) {
+              if (clean.split(/\s+/).length > 10 || /^[a-z]/.test(clean)) continue;
+            }
+            inBulletWrap = false;
+            const item = clean.replace(/^(?:projects?\s*[:\-–—]\s*)/i, '').trim();
+            if (item && !/^(?:[A-Za-z0-9/+.#&-]+\s+){0,4}projects?(?:\s+(?:experience|work|summary|undertaken|highlights))?(?:\s*\([^)]*\))?\s*[:\-–—]?$/i.test(item) && !/^(?:technologies|tech\s*stack|tools)\s*:/i.test(item)) {
+              projectTitles.push(item);
+            }
           }
-          if (sectionProjects.length >= 6) break;
+          if (projectTitles.length >= 6) break;
         }
       }
-      if (sectionProjects.length > 0) return sectionProjects;
+      if (projectTitles.length > 0) return [...new Set(projectTitles)].slice(0, 6);
+      if (projectBullets.length > 0) return [...new Set(projectBullets)].slice(0, 6);
 
       const inlineProjects = [];
       for (const raw of lines) {
         const mInline = raw.match(PROJECT_HEADER_RX_JS);
-        if (mInline && mInline[1] && mInline[1].trim()) {
+        if (mInline && mInline[1] && mInline[1].trim() && raw.includes(':')) {
           inlineProjects.push(mInline[1].trim());
         } else if (/\bproject\b/i.test(raw) && raw.split(/\s+/).length >= 3) {
           const cleaned = raw.replace(/^(?:projects?\s*[:\-–—]\s*)/i, '').trim();
