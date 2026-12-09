@@ -4885,10 +4885,7 @@
         ? r.missing_mandatory_skills
         : (resumeSkillsSet.size > 0 ? jobSkills.filter(s => !resumeSkillsSet.has(String(s).toLowerCase())).slice(0, 6) : []);
 
-      const isLocalServer = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-      const automationHint = isLocalServer
-        ? 'Click Apply Now to verify live availability and launch the FreeUply application workflow (or complete manually on the employer portal if CAPTCHA/login is required).'
-        : 'Static web mode: Apply Now verifies the direct employer posting and opens the official application page so you can submit directly.';
+      const automationHint = 'Click Apply Now to open the verified job posting directly on the employer site (or use Auto-Fill Assistant for guided form filling).';
 
       panel.innerHTML = `
         <div class="space-y-6">
@@ -4922,15 +4919,14 @@
               ${applyUrl !== origUrl ? `<a href="${escHtml(applyUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">Application URL ↗</a>` : ''}
             </div>
 
-            <!-- Prominent Apply Now + Secondary Actions -->
+            <!-- Prominent Apply Now Direct Link + Secondary Actions -->
             <div class="pt-2 flex flex-wrap items-center gap-2.5">
-              <button data-cid="${safeCardId}" onclick="verifyAndStartApply(this.dataset.cid)" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-2.5 px-5 rounded-xl shadow-xs inline-flex items-center justify-center gap-2 transition">
+              <a href="${escHtml(applyUrl)}" target="_blank" rel="noopener noreferrer" data-cid="${safeCardId}" onclick="return handleApplyNowLinkClick(event, this.dataset.cid)" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-2.5 px-5 rounded-xl shadow-xs inline-flex items-center justify-center gap-2 transition">
                 <span>Apply Now</span>
-                <span aria-hidden="true">→</span>
-              </button>
-              <button data-cid="${safeCardId}" onclick="verifyAndOpenJob(this.dataset.cid)" class="bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/85 text-white dark:text-black font-semibold text-xs py-2.5 px-4 rounded-xl shadow-xs inline-flex items-center gap-1.5 transition">
-                <span>Open ${escHtml(jobSource)}</span>
-                <span class="font-mono">↗</span>
+                <span class="font-mono" aria-hidden="true">↗</span>
+              </a>
+              <button data-cid="${safeCardId}" onclick="verifyAndStartApply(this.dataset.cid)" class="bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/85 text-white dark:text-black font-semibold text-xs py-2.5 px-4 rounded-xl shadow-xs inline-flex items-center gap-1.5 transition">
+                <span>Auto-Fill Assistant</span>
               </button>
               <button data-cid="${safeCardId}" onclick="toggleCardApplied(this.dataset.cid)" class="py-2.5 px-3.5 rounded-xl text-xs font-semibold border transition ${isApplied ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border-blue-400 dark:border-blue-600' : 'bg-white dark:bg-black text-black/80 dark:text-blue-100 border-blue-200 dark:border-blue-800 hover:bg-blue-50'}">
                 ${isApplied ? '✓ Applied' : 'Mark Applied'}
@@ -6008,6 +6004,38 @@
         }
       }
       return card;
+    }
+
+    function handleApplyNowLinkClick(event, cardId) {
+      const card = lastRenderedCards.find(c => c.id === cardId);
+      if (!card) return true;
+      const targetUrl = (card.application_url || card.apply_url || card.direct_apply_url || '').trim();
+      if (!targetUrl || isSearchOrListingUrlJS(targetUrl)) {
+        if (event) event.preventDefault();
+        currentRoles = currentRoles.filter(r => r.id !== card.id && r.id !== card.base_id);
+        renderRoles();
+        alert('Removed invalid or search-page listing before applying.');
+        return false;
+      }
+      if (HAS_LOCAL_BACKEND) {
+        fetch('/api/jobs/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url: targetUrl,
+            title: card.title || '',
+            company: card.company || '',
+            fresh: true
+          })
+        }).then(r => r.ok ? r.json() : null).then(v => {
+          if (v && v.available === false) {
+            currentRoles = currentRoles.filter(r => r.id !== card.id && r.id !== card.base_id);
+            lastFilteredOutCount += 1;
+            renderRoles();
+          }
+        }).catch(() => {});
+      }
+      return true;
     }
 
     async function verifyAndStartApply(cardId) {
