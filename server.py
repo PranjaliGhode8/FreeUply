@@ -599,11 +599,11 @@ def analyze_resume_text(text, profile=None, confirmed_profile=None, location_fil
     tier_order = {"High Match": 0, "Transferable Match": 1, "Career Transition": 2, "Low Match": 3}
     matched_roles.sort(key=lambda x: (
         career_matcher._source_priority(x),
+        tier_order.get(x.get("match_tier", "Low Match"), 3),
         1 if x.get("insufficient_jd") else 0,
+        -(x.get("match_rank") or 0),
         0 if x.get("pinned_role_match") else 1,
         x.get("geo_priority", 2),
-        tier_order.get(x.get("match_tier", "Low Match"), 3),
-        -(x.get("match_score") or 0),
         x.get("hours_ago") if x.get("hours_ago") is not None else 999999,
     ))
 

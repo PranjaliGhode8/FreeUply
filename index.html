@@ -473,7 +473,7 @@
 
         <div class="flex items-center gap-2">
           <span id="results-sort-badge" class="text-xs font-mono text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-3 py-1 rounded-full border border-blue-300 dark:border-blue-700">
-            Sorted by Best Relevance
+            Sorted by Highest Match
           </span>
         </div>
       </div>
@@ -4446,12 +4446,14 @@
         });
       }
 
+      const tierRankJS = { 'High Match': 0, 'Transferable Match': 1, 'Career Transition': 2, 'Low Match': 3 };
       return out.sort((a, b) =>
         getSourcePriorityJS(a) - getSourcePriorityJS(b) ||
+        (tierRankJS[a.match_tier] ?? 3) - (tierRankJS[b.match_tier] ?? 3) ||
         (a.insufficient_jd ? 1 : 0) - (b.insufficient_jd ? 1 : 0) ||
+        ((b._rank_score ?? -1) - (a._rank_score ?? -1)) ||
         (b.pinned_role_match ? 1 : 0) - (a.pinned_role_match ? 1 : 0) ||
-        (a.geo_priority ?? 2) - (b.geo_priority ?? 2) ||
-        ((b._rank_score ?? -1) - (a._rank_score ?? -1))
+        (a.geo_priority ?? 2) - (b.geo_priority ?? 2)
       );
     }
 
@@ -5090,9 +5092,7 @@
 
       const sortBadge = document.getElementById('results-sort-badge');
       if (sortBadge) {
-        sortBadge.innerText = sortMode === 'recent'
-          ? 'Sorted by Most Recent'
-          : (sortMode === 'applicants' ? 'Sorted by Fewest Applicants' : 'Sorted by Best Relevance');
+        sortBadge.innerText = 'Sorted by Highest Match';
       }
 
       const applicantCountry = (editableApplicantProfile && editableApplicantProfile.location && editableApplicantProfile.location.country) || candidateProfile.country || '';
@@ -5131,20 +5131,15 @@
         const tierRank = { 'High Match': 0, 'Transferable Match': 1, 'Career Transition': 2, 'Low Match': 3 };
         const aRank = tierRank[a.match_tier] ?? 3;
         const bRank = tierRank[b.match_tier] ?? 3;
-        const aRel = a._rel ?? a._rank_score ?? 0;
-        const bRel = b._rel ?? b._rank_score ?? 0;
-        if (sortMode === 'recent') {
-          return (a.hours_ago ?? 999) - (b.hours_ago ?? 999) || aRank - bRank || bRel - aRel;
-        }
-        if (sortMode === 'applicants') {
-          const aApp = (a.applicants !== null && a.applicants !== undefined) ? Number(a.applicants) : 999999;
-          const bApp = (b.applicants !== null && b.applicants !== undefined) ? Number(b.applicants) : 999999;
-          return aApp - bApp || aRank - bRank || bRel - aRel;
-        }
+        if (aRank !== bRank) return aRank - bRank;
+        const aLim = a.insufficient_jd ? 1 : 0;
+        const bLim = b.insufficient_jd ? 1 : 0;
+        if (aLim !== bLim) return aLim - bLim;
+        const aRel = a.match_rank ?? a._rel ?? a._rank_score ?? 0;
+        const bRel = b.match_rank ?? b._rel ?? b._rank_score ?? 0;
+        if (bRel !== aRel) return bRel - aRel;
         return ((a._geo_prio ?? a.geo_priority ?? 2) - (b._geo_prio ?? b.geo_priority ?? 2))
-          || (aRank - bRank)
-          || (bRel - aRel)
-          || ((a.hours_ago ?? 999) - (b.hours_ago ?? 999));
+          || ((a.hours_ago ?? 999999) - (b.hours_ago ?? 999999));
       });
 
       lastRenderedCards = cards;

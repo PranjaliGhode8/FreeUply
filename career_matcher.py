@@ -1521,14 +1521,14 @@ def score_and_explain_jobs(resume_text, jobs, profile=None, discovery=None, limi
         item.pop("match_score", None)
         item.pop("ats_breakdown", None)
         item.pop("assessment_status", None)
+        item["match_rank"] = overall if not item["insufficient_jd"] else 0
         item["_rank_tuple"] = (
             _source_priority(item),
-            1 if item["insufficient_jd"] else 0,
-            0 if is_pinned_match else 1,
-            0 if tier in ("High Match", "Transferable Match") else 1,
-            geo_prio,
             {"High Match": 0, "Transferable Match": 1, "Career Transition": 2, "Low Match": 3}.get(tier, 3),
+            1 if item["insufficient_jd"] else 0,
             -(overall if not item["insufficient_jd"] else 0),
+            0 if is_pinned_match else 1,
+            geo_prio,
             item.get("hours_ago") if item.get("hours_ago") is not None else 999999,
         )
         enriched_list.append(item)
