@@ -875,9 +875,10 @@ def match_live_jobs_to_resume(resume_text, extracted_skills, limit=120, verify_l
         if (j.get("direct_apply_url") or "").strip()
         and not job_verifier.is_search_or_listing_url(j.get("direct_apply_url", ""))[0]
     ]
-    # Prefer fresh postings (<= 60 days old) so stale 100+ day old postings don't clutter results
+    # Prioritize fresh postings (especially <= 24h) so recent uploads are always surfaced first
     fresh_jobs = [j for j in all_valid if (j.get("hours_ago") is None or j.get("hours_ago", 0) <= 24 * 60)]
     jobs = fresh_jobs if len(fresh_jobs) >= 20 else all_valid
+    jobs.sort(key=lambda j: (0 if (j.get("hours_ago") is not None and j.get("hours_ago") <= 24) else 1, j.get("hours_ago") if j.get("hours_ago") is not None else 999999))
 
     if discovery is None:
         discovery = career_matcher.discover_related_roles(
