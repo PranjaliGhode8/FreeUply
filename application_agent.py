@@ -111,6 +111,18 @@ def detect_platform(url):
         return "Breezy HR"
     if "myworkdayjobs.com" in low:
         return "Workday"
+    if "smartrecruiters.com" in low:
+        return "SmartRecruiters"
+    if "icims.com" in low:
+        return "iCIMS"
+    if "zohorecruit" in low or "recruit.zoho." in low:
+        return "Zoho Recruit"
+    if "keka.com" in low:
+        return "Keka"
+    if "recruitee.com" in low:
+        return "Recruitee"
+    if "workable.com" in low:
+        return "Workable"
     if "linkedin.com" in low:
         return "LinkedIn"
     if "instahyre.com" in low:
@@ -283,12 +295,53 @@ class BasePlatformHandler:
         """Override per platform to move from job description page into the form if needed."""
         return False
 
-    def fill_current_step(self, page, profile, resume_path, custom_answers):
+    def get_active_frame(self, page):
+        """Return the frame containing the most visible form controls (handles embedded ATS iframes)."""
+        best_ctx = page
+        best_score = -1
+        try:
+            frames = [page.main_frame] + [f for f in page.frames if f != page.main_frame]
+            for fr in frames:
+                try:
+                    cnt = fr.evaluate(
+                        """() => document.querySelectorAll('input:not([type="hidden"]), select, textarea').length"""
+                    )
+                    if cnt > best_score:
+                        best_score = cnt
+                        best_ctx = fr
+                except Exception:
+                    continue
+        except Exception:
+            return page
+        return best_ctx
+
+    def get_step_signature(self, ctx):
+        """Compute a rich step signature so SPA wizards don't false-trigger duplicate-step aborts."""
+        try:
+            return ctx.evaluate(
+                """() => {
+                    const h = (document.querySelector('h1, h2, [data-automation-id="pageHeaderTitle"]')?.innerText || '').trim().slice(0, 60);
+                    const stepTxt = (document.querySelector('[aria-current="step"], .step.active, [data-automation-id="progressBarActiveStep"]')?.innerText || '').trim().slice(0, 40);
+                    const fields = Array.from(document.querySelectorAll('input:not([type="hidden"]), select, textarea')).filter(el => {
+                        const s = getComputedStyle(el);
+                        const r = el.getBoundingClientRect();
+                        return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 2 && r.height > 2;
+                    });
+                    const firstKey = fields[0] ? (fields[0].name || fields[0].id || fields[0].type || '') : '';
+                    return `${location.href}::${h}::${stepTxt}::${fields.length}::${firstKey}`;
+                }"""
+            )
+        except Exception:
+            return getattr(ctx, "url", "")
+
+    def fill_current_step(self, page, profile, resume_path, custom_answers, frame=None):
         """
-        Fills ONLY empty factual fields from profile/resume & explicit custom_answers.
+        Fills ONLY empty factual fields from profile/resume & explicit custom_answers across
+        inputs, textareas, <select> dropdowns, radio groups, checkboxes, and file uploads.
         Never overwrites existing non-empty values.
-        Returns dict: {filled: [...], missing_required: [...], pending_questions: [...]}
+        Returns dict: {filled: [...], missing_required: [...], pending_questions: [...], validation_errors: [...]}
         """
+        ctx = frame or self.get_active_frame(page)
         full_name = (profile.get("name") or "").strip()
         parts = full_name.split()
         first_name = parts[0] if parts else ""
@@ -297,6 +350,17 @@ class BasePlatformHandler:
         expected_sal = str(profile.get("expected_ctc") or "")
         sal_nums = re.findall(r"\d+(?:\.\d+)?", expected_sal)
         clean_sal = sal_nums[-1] if sal_nums else expected_sal
+
+        exp_raw = str(profile.get("experience") or "")
+        exp_nums = re.findall(r"\d+(?:\.\d+)?", exp_raw)
+        exp_years = exp_nums[0] if exp_nums else ""
+
+        norm_custom = {}
+        for ck, cv in (custom_answers or {}).items():
+            if cv is None or str(cv).strip() == "":
+                continue
+            norm_custom[str(ck)] = str(cv)
+            norm_custom[re.sub(r"[^a-z0-9]+", " ", str(ck).lower()).strip()] = str(cv)
 
         payload = {
             "full_name": full_name,
@@ -314,18 +378,22 @@ class BasePlatformHandler:
             "current_ctc": profile.get("current_ctc", ""),
             "expected_ctc": expected_sal,
             "numeric_salary": clean_sal,
-            "experience": profile.get("experience", ""),
+            "experience": exp_raw,
+            "experience_years": exp_years,
             "current_title": profile.get("current_title", ""),
             "current_company": profile.get("current_company", ""),
             "degree": profile.get("degree", ""),
             "major": profile.get("field_of_study", ""),
             "university": profile.get("university", ""),
-            "grad_year": profile.get("grad_year", ""),
+            "grad_year": str(profile.get("grad_year", "")),
+            "work_authorized": str(profile.get("work_authorized", "Yes")),
+            "require_sponsorship": str(profile.get("require_sponsorship", "No")),
+            "willing_to_relocate": str(profile.get("willing_to_relocate", "Yes")),
             "cover_note": profile.get("default_cover_note", ""),
-            "custom_answers": custom_answers or {},
+            "custom_answers": norm_custom,
         }
 
-        result = page.evaluate(
+        result = ctx.evaluate(
             """(p) => {
                 const isVis = (el) => {
                     if (!el) return false;
@@ -338,7 +406,8 @@ class BasePlatformHandler:
                     const nm = (el.name || '').toLowerCase();
                     return id.startsWith('hp_') || nm.startsWith('hp_');
                 };
-                const isGenericPlaceholder = (txt) => /^(type here|enter|select|answer|\\.\\.\\.)/i.test((txt || '').trim());
+                const normText = (txt) => (txt || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+                const isGenericPlaceholder = (txt) => /^(type here|enter|select|answer|\\.\\.\\.|choose|--)/i.test((txt || '').trim());
                 const getHumanLabel = (el) => {
                     const parts = [];
                     if (el.id) {
@@ -356,7 +425,7 @@ class BasePlatformHandler:
                     }
                     const pl = el.closest('label');
                     if (pl && pl.innerText) parts.push(pl.innerText.trim());
-                    const wrap = el.closest('[data-automation-id], [class*="field"], [class*="question"], .form-group, li, section');
+                    const wrap = el.closest('[data-automation-id], [class*="field"], [class*="question"], .form-group, li, section, fieldset');
                     if (wrap) {
                         const ql = wrap.querySelector('label, legend, h3, h4, [class*="label"], [class*="title"]');
                         if (ql && ql.innerText) parts.push(ql.innerText.trim());
@@ -377,22 +446,71 @@ class BasePlatformHandler:
                     ];
                     return arr.join(' ').replace(/\\s+/g, ' ').trim();
                 };
+                const lookupCustom = (fieldKey, humanLabel, rawLabel) => {
+                    const candidates = [fieldKey, normText(fieldKey), normText(humanLabel), normText(rawLabel)];
+                    for (const k of candidates) {
+                        if (k && p.custom_answers[k]) return p.custom_answers[k];
+                    }
+                    for (const [ck, cv] of Object.entries(p.custom_answers)) {
+                        if (ck.length >= 6 && normText(humanLabel).includes(ck)) return cv;
+                    }
+                    return '';
+                };
                 const setVal = (el, val) => {
-                    if (!val || (el.value && el.value.trim() !== '')) return false;
+                    if (val === undefined || val === null || String(val).trim() === '') return false;
+                    if (el.value && el.value.trim() !== '') return false;
                     const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
                     const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
-                    if (setter) setter.call(el, val);
-                    else el.value = val;
+                    if (setter) setter.call(el, String(val));
+                    else el.value = String(val);
                     el.dispatchEvent(new Event('input', { bubbles: true }));
                     el.dispatchEvent(new Event('change', { bubbles: true }));
                     el.dispatchEvent(new Event('blur', { bubbles: true }));
                     return true;
+                };
+                const resolveProfileValueForLabel = (lbl, type) => {
+                    if (/\\b(first[\\s_-]*name|legalname\\.firstname)\\b/.test(lbl)) return ['First Name', p.first_name];
+                    if (/\\b(last[\\s_-]*name|surname|legalname\\.lastname)\\b/.test(lbl)) return ['Last Name', p.last_name];
+                    if (/\\b(full[\\s_-]*name|your name|cname)\\b/.test(lbl) || (lbl.includes('name') && !lbl.includes('company') && !lbl.includes('school') && !lbl.includes('university') && !lbl.includes('user'))) return ['Full Name', p.full_name];
+                    if (type === 'email' || lbl.includes('email')) return ['Email', p.email];
+                    if (type === 'tel' || lbl.includes('phone') || lbl.includes('mobile')) return ['Phone', p.phone];
+                    if (lbl.includes('linkedin')) return ['LinkedIn', p.linkedin];
+                    if (lbl.includes('github') || lbl.includes('portfolio') || lbl.includes('website') || type === 'url') return ['GitHub/Portfolio', p.github || p.linkedin];
+                    if (lbl.includes('postal') || lbl.includes('zip') || lbl.includes('pin code')) return ['Postal Code', p.postal];
+                    if (lbl.includes('country')) return ['Country', p.country];
+                    if (lbl.includes('state') || lbl.includes('province')) return ['State', p.state];
+                    if (lbl.includes('city') || lbl.includes('location') || lbl.includes('address')) return ['Location', p.location];
+                    if (lbl.includes('notice')) return ['Notice Period', p.notice];
+                    if ((lbl.includes('expected') || lbl.includes('desired') || lbl.includes('csalary')) && (lbl.includes('salary') || lbl.includes('ctc') || lbl.includes('compensation'))) {
+                        return ['Expected Compensation', (lbl.includes('csalary') || type === 'number') ? p.numeric_salary : p.expected_ctc];
+                    }
+                    if (lbl.includes('current') && (lbl.includes('salary') || lbl.includes('ctc') || lbl.includes('compensation'))) return ['Current CTC', p.current_ctc];
+                    if (lbl.includes('years of experience') || lbl.includes('total experience') || lbl.includes('work experience') || (type === 'number' && lbl.includes('experience'))) {
+                        return ['Years of Experience', p.experience_years || p.experience];
+                    }
+                    if (lbl.includes('job title') || lbl.includes('current title') || lbl.includes('headline')) return ['Current Title', p.current_title];
+                    if (lbl.includes('company') || lbl.includes('employer')) return ['Current Company', p.current_company];
+                    if (lbl.includes('university') || lbl.includes('college') || lbl.includes('school')) return ['University', p.university];
+                    if (lbl.includes('major') || lbl.includes('field of study') || lbl.includes('discipline')) return ['Field of Study', p.major];
+                    if (lbl.includes('grad') && lbl.includes('year')) return ['Graduation Year', p.grad_year];
+                    if (lbl.includes('degree') || lbl.includes('education')) return ['Degree', p.degree];
+                    if (lbl.includes('authorized') || lbl.includes('eligible to work') || lbl.includes('legally')) return ['Work Authorization', p.work_authorized];
+                    if (lbl.includes('sponsor') || lbl.includes('visa')) return ['Visa Sponsorship', p.require_sponsorship];
+                    if (lbl.includes('relocat')) return ['Willing to Relocate', p.willing_to_relocate];
+                    if (lbl.includes('gender') || lbl.includes('veteran') || lbl.includes('disability') || lbl.includes('race') || lbl.includes('ethnicity') || lbl.includes('hispanic')) {
+                        return ['Voluntary Disclosure', 'Prefer not to say'];
+                    }
+                    if (lbl.includes('how did you hear') || lbl.includes('referral source') || lbl.includes('source')) {
+                        return ['Application Source', 'Company Website'];
+                    }
+                    return [null, ''];
                 };
 
                 const filled = [];
                 const missing_required = [];
                 const pending_questions = [];
 
+                // 1. Fill text, email, tel, url, number, date inputs and textareas
                 const inputs = Array.from(document.querySelectorAll('input, textarea'));
                 for (const el of inputs) {
                     if (!isVis(el) || isHoneypot(el)) continue;
@@ -404,71 +522,17 @@ class BasePlatformHandler:
                     const lbl = rawLabel.toLowerCase();
                     const fieldKey = el.name || el.id || humanLabel.slice(0, 60) || rawLabel.slice(0, 60);
 
-                    // Check custom user-supplied answer first
-                    if (p.custom_answers[fieldKey] && setVal(el, p.custom_answers[fieldKey])) {
+                    const customVal = lookupCustom(fieldKey, humanLabel, rawLabel);
+                    if (customVal && setVal(el, customVal)) {
                         filled.push(fieldKey);
                         continue;
                     }
 
-                    let matched = false;
-                    if (/\\b(first[\\s_-]*name|legalname\\.firstname)\\b/.test(lbl)) {
-                        if (setVal(el, p.first_name)) filled.push('First Name');
-                        matched = true;
-                    } else if (/\\b(last[\\s_-]*name|surname|legalname\\.lastname)\\b/.test(lbl)) {
-                        if (setVal(el, p.last_name)) filled.push('Last Name');
-                        matched = true;
-                    } else if (/\\b(full[\\s_-]*name|your name|cname)\\b/.test(lbl) || (lbl.includes('name') && !lbl.includes('company') && !lbl.includes('school') && !lbl.includes('university'))) {
-                        if (setVal(el, p.full_name)) filled.push('Full Name');
-                        matched = true;
-                    } else if (type === 'email' || lbl.includes('email')) {
-                        if (setVal(el, p.email)) filled.push('Email');
-                        matched = true;
-                    } else if (type === 'tel' || lbl.includes('phone') || lbl.includes('mobile')) {
-                        if (setVal(el, p.phone)) filled.push('Phone');
-                        matched = true;
-                    } else if (lbl.includes('linkedin')) {
-                        if (setVal(el, p.linkedin)) filled.push('LinkedIn');
-                        matched = true;
-                    } else if (lbl.includes('github') || lbl.includes('portfolio') || lbl.includes('website')) {
-                        if (setVal(el, p.github)) filled.push('GitHub/Portfolio');
-                        matched = true;
-                    } else if (lbl.includes('postal') || lbl.includes('zip') || lbl.includes('pin code')) {
-                        if (setVal(el, p.postal)) filled.push('Postal Code');
-                        matched = true;
-                    } else if (lbl.includes('country')) {
-                        if (setVal(el, p.country)) filled.push('Country');
-                        matched = true;
-                    } else if (lbl.includes('state') || lbl.includes('province')) {
-                        if (setVal(el, p.state)) filled.push('State');
-                        matched = true;
-                    } else if (lbl.includes('city') || lbl.includes('location') || lbl.includes('address')) {
-                        if (setVal(el, p.location)) filled.push('Location');
-                        matched = true;
-                    } else if (lbl.includes('notice')) {
-                        if (setVal(el, p.notice)) filled.push('Notice Period');
-                        matched = true;
-                    } else if ((lbl.includes('expected') || lbl.includes('desired') || lbl.includes('csalary')) && (lbl.includes('salary') || lbl.includes('ctc'))) {
-                        const v = lbl.includes('csalary') ? p.numeric_salary : p.expected_ctc;
-                        if (setVal(el, v)) filled.push('Expected Compensation');
-                        matched = true;
-                    } else if (lbl.includes('current') && (lbl.includes('salary') || lbl.includes('ctc'))) {
-                        if (setVal(el, p.current_ctc)) filled.push('Current CTC');
-                        matched = true;
-                    } else if (lbl.includes('job title') || lbl.includes('current title')) {
-                        if (setVal(el, p.current_title)) filled.push('Current Title');
-                        matched = true;
-                    } else if (lbl.includes('company') || lbl.includes('employer')) {
-                        if (setVal(el, p.current_company)) filled.push('Current Company');
-                        matched = true;
-                    } else if (lbl.includes('university') || lbl.includes('college') || lbl.includes('school')) {
-                        if (setVal(el, p.university)) filled.push('University');
-                        matched = true;
-                    } else if (lbl.includes('degree')) {
-                        if (setVal(el, p.degree)) filled.push('Degree');
-                        matched = true;
-                    } else if (el.tagName === 'TEXTAREA' && (lbl.includes('cover') || lbl.includes('summary') || lbl.includes('csummary') || lbl.includes('ccoverletter'))) {
+                    const [matchedName, matchedVal] = resolveProfileValueForLabel(lbl, type);
+                    if (matchedName && setVal(el, matchedVal)) {
+                        filled.push(matchedName);
+                    } else if (el.tagName === 'TEXTAREA' && (lbl.includes('cover') || lbl.includes('summary') || lbl.includes('csummary') || lbl.includes('ccoverletter') || lbl.includes('additional information'))) {
                         if (setVal(el, p.cover_note)) filled.push('Summary/Cover Note');
-                        matched = true;
                     }
 
                     const isReq = el.required || el.getAttribute('aria-required') === 'true' || humanLabel.includes('*') || rawLabel.includes('*');
@@ -479,24 +543,145 @@ class BasePlatformHandler:
                     }
                 }
 
-                // Consent checkboxes
+                // 2. Fill <select> dropdowns
+                const selects = Array.from(document.querySelectorAll('select'));
+                for (const sel of selects) {
+                    if (!isVis(sel)) continue;
+                    const curOpt = sel.options[sel.selectedIndex];
+                    const curText = (curOpt ? curOpt.text : '').trim();
+                    const hasVal = sel.value && sel.value.trim() !== '' && !isGenericPlaceholder(curText);
+                    if (hasVal) continue;
+
+                    const humanLabel = getHumanLabel(sel);
+                    const rawLabel = getLabel(sel);
+                    const lbl = rawLabel.toLowerCase();
+                    const fieldKey = sel.name || sel.id || humanLabel.slice(0, 60) || rawLabel.slice(0, 60);
+
+                    let desired = lookupCustom(fieldKey, humanLabel, rawLabel);
+                    let matchedName = desired ? fieldKey : null;
+                    if (!desired) {
+                        const [mName, mVal] = resolveProfileValueForLabel(lbl, 'select');
+                        matchedName = mName;
+                        desired = mVal;
+                    }
+
+                    let picked = false;
+                    if (desired) {
+                        const want = normText(desired);
+                        const opts = Array.from(sel.options).filter(o => o.value !== '' && !isGenericPlaceholder(o.text));
+                        let best = opts.find(o => normText(o.text) === want || normText(o.value) === want);
+                        if (!best) best = opts.find(o => normText(o.text).includes(want) || want.includes(normText(o.text)));
+                        if (!best && want.includes('prefer not')) {
+                            best = opts.find(o => /decline|prefer not|do not wish|not to say/i.test(o.text));
+                        }
+                        if (!best && matchedName === 'Application Source') {
+                            best = opts.find(o => /website|job board|online|career|other/i.test(o.text)) || opts[0];
+                        }
+                        if (!best && matchedName === 'Years of Experience' && p.experience_years) {
+                            const yrs = parseFloat(p.experience_years);
+                            best = opts.find(o => {
+                                const nums = (o.text.match(/\\d+/g) || []).map(Number);
+                                if (nums.length >= 2) return yrs >= nums[0] && yrs <= nums[1];
+                                if (nums.length === 1) return Math.abs(yrs - nums[0]) <= 1;
+                                return false;
+                            });
+                        }
+                        if (best) {
+                            sel.value = best.value;
+                            sel.dispatchEvent(new Event('input', { bubbles: true }));
+                            sel.dispatchEvent(new Event('change', { bubbles: true }));
+                            filled.push(matchedName || fieldKey);
+                            picked = true;
+                        }
+                    }
+
+                    const isReq = sel.required || sel.getAttribute('aria-required') === 'true' || humanLabel.includes('*') || rawLabel.includes('*');
+                    if (isReq && !picked) {
+                        const optsList = Array.from(sel.options).filter(o => o.value !== '' && !isGenericPlaceholder(o.text)).map(o => o.text.trim()).slice(0, 8);
+                        const displayLbl = (humanLabel || rawLabel).slice(0, 120) || fieldKey;
+                        missing_required.push(displayLbl.slice(0, 80));
+                        pending_questions.push({ key: fieldKey, label: displayLbl, type: 'select', options: optsList });
+                    }
+                }
+
+                // 3. Fill <input type="radio"> groups
+                const radioGroups = new Map();
+                document.querySelectorAll('input[type="radio"]').forEach((rd) => {
+                    if (!isVis(rd) && !rd.closest('label')) return;
+                    const gKey = rd.name || getHumanLabel(rd.closest('fieldset, [role="radiogroup"]') || rd) || 'radio';
+                    if (!radioGroups.has(gKey)) radioGroups.set(gKey, []);
+                    radioGroups.get(gKey).push(rd);
+                });
+                for (const [gKey, radios] of radioGroups.entries()) {
+                    if (radios.some(r => r.checked)) continue;
+                    const container = radios[0].closest('fieldset, [role="radiogroup"], [class*="question"], [class*="field"], .form-group, li') || radios[0];
+                    const qEl = container.querySelector('legend, label, h3, h4, [class*="label"], [class*="title"]');
+                    const qLabel = (qEl ? qEl.innerText : getHumanLabel(radios[0])).replace(/\\s+/g, ' ').trim();
+                    const lbl = qLabel.toLowerCase();
+
+                    let desired = lookupCustom(gKey, qLabel, qLabel);
+                    let matchedName = desired ? gKey : null;
+                    if (!desired) {
+                        const [mName, mVal] = resolveProfileValueForLabel(lbl, 'radio');
+                        matchedName = mName;
+                        desired = mVal;
+                    }
+                    if (!desired && /\\b(18 years|background check|consent|acknowledge|agree)\\b/.test(lbl)) {
+                        desired = 'Yes';
+                        matchedName = 'Eligibility Confirmation';
+                    }
+
+                    let clicked = false;
+                    if (desired) {
+                        const want = normText(desired);
+                        for (const rd of radios) {
+                            const rLbl = (rd.closest('label')?.innerText || document.querySelector(`label[for="${CSS.escape(rd.id || '')}"]`)?.innerText || rd.value || '').trim();
+                            const rNorm = normText(rLbl);
+                            if (rNorm === want || rNorm.includes(want) || (want.includes('prefer not') && /decline|prefer not|do not wish/i.test(rLbl))) {
+                                rd.click();
+                                rd.dispatchEvent(new Event('change', { bubbles: true }));
+                                filled.push(matchedName || gKey);
+                                clicked = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    const isReq = radios.some(r => r.required || r.getAttribute('aria-required') === 'true') || qLabel.includes('*');
+                    if (isReq && !clicked) {
+                        const optsList = radios.map(rd => (rd.closest('label')?.innerText || rd.value || '').trim()).filter(Boolean);
+                        missing_required.push(qLabel.slice(0, 80));
+                        pending_questions.push({ key: gKey, label: qLabel.slice(0, 120), type: 'radio', options: optsList });
+                    }
+                }
+
+                // 4. Consent checkboxes
                 document.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
                     if (!isVis(cb) || cb.checked) return;
                     const lbl = getLabel(cb).toLowerCase();
-                    if (lbl.includes('agree') || lbl.includes('consent') || lbl.includes('terms') || lbl.includes('acknowledge')) {
+                    if (lbl.includes('agree') || lbl.includes('consent') || lbl.includes('terms') || lbl.includes('acknowledge') || lbl.includes('privacy')) {
                         cb.click();
                         filled.push('Consent Checkbox');
                     }
                 });
 
-                return { filled, missing_required, pending_questions };
+                // 5. Collect any visible inline validation errors
+                const validation_errors = [];
+                document.querySelectorAll('[aria-invalid="true"], [data-automation-id="errorMessage"], .field-error, .error-message').forEach((errEl) => {
+                    if (isVis(errEl) && errEl.innerText) {
+                        const txt = errEl.innerText.trim().slice(0, 100);
+                        if (txt) validation_errors.push(txt);
+                    }
+                });
+
+                return { filled, missing_required, pending_questions, validation_errors };
             }""",
             payload,
         )
 
         # Attach resume PDF on the first non-cover file input that doesn't already have a file
         if resume_path and os.path.exists(resume_path):
-            file_inputs = page.query_selector_all('input[type="file"]')
+            file_inputs = ctx.query_selector_all('input[type="file"]')
             for fi in file_inputs:
                 try:
                     existing = fi.evaluate("el => el.files && el.files.length > 0")
@@ -512,26 +697,49 @@ class BasePlatformHandler:
 
         return result
 
-    def find_next_button(self, page):
-        return page.query_selector(
-            '[data-automation-id="bottom-navigation-next-button"], '
-            'button:has-text("Save and Continue"), '
-            'button:has-text("Next"), '
-            'button:has-text("Continue")'
-        )
+    def find_next_button(self, page, frame=None):
+        ctx = frame or self.get_active_frame(page)
+        for sel in [
+            '[data-automation-id="bottom-navigation-next-button"]',
+            'button:has-text("Save and Continue")',
+            'button:has-text("Save & Continue")',
+            'button:has-text("Continue to next step")',
+            'button:has-text("Next Step")',
+            'button:has-text("Next")',
+            'button:has-text("Continue")',
+            'button:has-text("Review")',
+            'input[type="button"][value*="Next" i]',
+            'input[type="button"][value*="Continue" i]',
+            'a[role="button"]:has-text("Next")',
+            'a[role="button"]:has-text("Continue")',
+        ]:
+            try:
+                btn = ctx.query_selector(sel)
+                if btn and btn.is_visible():
+                    return btn
+            except Exception:
+                continue
+        return None
 
-    def find_submit_button(self, page):
+    def find_submit_button(self, page, frame=None):
+        ctx = frame or self.get_active_frame(page)
         for sel in [
             '[data-automation-id="submit"]',
             '#submit_app',
             'button.postings-btn-submit',
             'button[type="submit"]:has-text("Submit")',
             'button:has-text("Submit Application")',
+            'button:has-text("Submit my application")',
+            'button:has-text("Complete Application")',
+            'button:has-text("Send Application")',
             'input[type="submit"]',
         ]:
-            btn = page.query_selector(sel)
-            if btn and btn.is_visible():
-                return btn
+            try:
+                btn = ctx.query_selector(sel)
+                if btn and btn.is_visible():
+                    return btn
+            except Exception:
+                continue
         return None
 
 
@@ -617,6 +825,36 @@ class BreezyHandler(BasePlatformHandler):
         return False
 
 
+class SmartRecruitersHandler(BasePlatformHandler):
+    platform_name = "SmartRecruiters"
+
+    def enter_apply_form(self, page):
+        try:
+            btn = page.query_selector('a[href*="/apply"], button:has-text("I\'m interested"), button:has-text("Apply")')
+            if btn and btn.is_visible():
+                btn.click()
+                page.wait_for_timeout(1800)
+                return True
+        except Exception:
+            pass
+        return False
+
+
+class RecruiteeHandler(BasePlatformHandler):
+    platform_name = "Recruitee"
+
+    def enter_apply_form(self, page):
+        try:
+            btn = page.query_selector('a[href*="#apply"], button:has-text("Apply for this job"), a:has-text("Apply")')
+            if btn and btn.is_visible():
+                btn.click()
+                page.wait_for_timeout(1500)
+                return True
+        except Exception:
+            pass
+        return False
+
+
 class AuthPortalHandler(BasePlatformHandler):
     """LinkedIn, Naukri, Indeed, Instahyre, Wellfound — require authenticated session or manual action."""
 
@@ -631,6 +869,8 @@ def get_platform_handler(platform):
         "Greenhouse": GreenhouseHandler(),
         "Lever": LeverHandler(),
         "Breezy HR": BreezyHandler(),
+        "SmartRecruiters": SmartRecruitersHandler(),
+        "Recruitee": RecruiteeHandler(),
     }
     if platform in mapping:
         return mapping[platform]
@@ -740,11 +980,17 @@ def run_application_agent(url, company, role, profile, target_resume="support", 
             run["status"] = STATES["FILLING"]
             visited_signatures = set()
             all_filled = []
-            max_steps = 5
+            max_steps = 10
 
             for step_idx in range(max_steps):
-                heading = (page.locator("h1, h2").first.inner_text() if page.locator("h1, h2").count() > 0 else "")[:60]
-                sig = f"{page.url}::{heading.strip()}"
+                active_frame = handler.get_active_frame(page)
+                heading = ""
+                try:
+                    if active_frame.locator("h1, h2").count() > 0:
+                        heading = active_frame.locator("h1, h2").first.inner_text()[:60]
+                except Exception:
+                    heading = ""
+                sig = handler.get_step_signature(active_frame)
                 if sig in visited_signatures:
                     # Page did not transition after previous Next/Continue -> stop instead of looping!
                     run["status"] = STATES["NEEDS_INFO"]
@@ -754,7 +1000,7 @@ def run_application_agent(url, company, role, profile, target_resume="support", 
                     return save_agent_run(run)
                 visited_signatures.add(sig)
 
-                step_res = handler.fill_current_step(page, profile, resume_path, custom_answers)
+                step_res = handler.fill_current_step(page, profile, resume_path, custom_answers, frame=active_frame)
                 all_filled.extend(step_res["filled"])
                 run["filled_fields"] = list(dict.fromkeys(all_filled))
                 run["current_step"] = f"Step {step_idx + 1}: {heading or platform}"
@@ -787,13 +1033,14 @@ def run_application_agent(url, company, role, profile, target_resume="support", 
                     except Exception:
                         run["draft_answers"] = {}
                         run["draft_engine"] = "none"
-                    run["error_reason"] = f"Missing required information: {', '.join(step_res['missing_required'][:4])}"
+                    val_note = f" (Validation: {'; '.join(step_res.get('validation_errors', [])[:2])})" if step_res.get("validation_errors") else ""
+                    run["error_reason"] = f"Missing required information: {', '.join(step_res['missing_required'][:4])}{val_note}"
                     run["proof_url"] = _capture_proof(page, run_id)
                     context.close()
                     return save_agent_run(run)
 
-                submit_btn = handler.find_submit_button(page)
-                next_btn = handler.find_next_button(page)
+                submit_btn = handler.find_submit_button(page, frame=active_frame)
+                next_btn = handler.find_next_button(page, frame=active_frame)
 
                 if submit_btn:
                     if not approve_submit:

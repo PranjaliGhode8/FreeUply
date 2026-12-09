@@ -769,7 +769,7 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 "all": "production support application support incident management kubernetes linux sql devops sre generative ai rag langchain llm figma ui/ux",
             }
             prompt = track_prompts.get(track, track_prompts["all"])
-            live_roles, meta = ats_fetcher.match_live_jobs_to_resume(prompt, prompt.split(), limit=18, verify_live=True, return_meta=True)
+            live_roles, meta = ats_fetcher.match_live_jobs_to_resume(prompt, prompt.split(), limit=48, verify_live=True, return_meta=True)
             if track in ("all", "support"):
                 curated_meta = search_live_jobs("", "", return_meta=True)
                 seen = {(r.get("direct_apply_url") or "").split("#")[0].rstrip("/").lower() for r in live_roles}

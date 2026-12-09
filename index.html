@@ -1405,9 +1405,18 @@
         return publicAtsJobsCache;
       }
       const jobs = [];
-      const ghBoards = [['postman', 'Postman'], ['gitlab', 'GitLab'], ['browserstack', 'BrowserStack'], ['databricks', 'Databricks']];
-      const lvBoards = [['cred', 'CRED'], ['meesho', 'Meesho']];
-      const ashBoards = [['linear', 'Linear'], ['notion', 'Notion'], ['perplexity', 'Perplexity'], ['vercel', 'Vercel']];
+      const ghBoards = [
+        ['postman', 'Postman'], ['gitlab', 'GitLab'], ['browserstack', 'BrowserStack'],
+        ['databricks', 'Databricks'], ['groww', 'Groww'], ['stripe', 'Stripe'],
+        ['figma', 'Figma'], ['discord', 'Discord'], ['cloudflare', 'Cloudflare'],
+        ['coinbase', 'Coinbase'], ['anthropic', 'Anthropic'], ['airtable', 'Airtable']
+      ];
+      const lvBoards = [['cred', 'CRED'], ['meesho', 'Meesho'], ['palantir', 'Palantir']];
+      const ashBoards = [
+        ['linear', 'Linear'], ['notion', 'Notion'], ['perplexity', 'Perplexity'],
+        ['vercel', 'Vercel'], ['openai', 'OpenAI'], ['ramp', 'Ramp'],
+        ['cohere', 'Cohere'], ['elevenlabs', 'ElevenLabs'], ['harvey', 'Harvey'], ['replit', 'Replit']
+      ];
 
       const tasks = [
         ...ghBoards.map(async ([slug, co]) => {
@@ -1512,7 +1521,73 @@
               jd_full: jdFull
             });
           });
-        })
+        }),
+        (async () => {
+          const r = await fetch('https://remotive.com/api/remote-jobs?limit=35');
+          if (!r.ok) return;
+          const d = await r.json();
+          (d.jobs || []).slice(0, 35).forEach(j => {
+            const url = j.url || '';
+            if (!url || isSearchOrListingUrlJS(url)) return;
+            const [cat, tr] = classifyRoleClientSide(j.title);
+            const jdFull = stripHtmlStructuredJS(j.description || '').slice(0, 5000);
+            jobs.push({
+              id: `pub_rem_${j.id}`,
+              title: j.title,
+              company: j.company_name || 'Remote Employer',
+              location: j.candidate_required_location || 'Remote',
+              source: 'Remotive',
+              portal_type: 'Remotive',
+              category: cat,
+              target_resume: tr,
+              employment_type: (j.job_type || 'Full-time').replace('_', '-'),
+              work_mode: 'Full-time · Remote',
+              recommended_exp: 'See job posting',
+              applicants: null,
+              hours_ago: 12,
+              date_posted: 'Verified Open',
+              direct_apply_url: url,
+              verified: true,
+              verification_reason: 'Live Remotive public API',
+              skills: (Array.isArray(j.tags) && j.tags.length > 0) ? j.tags.slice(0, 6) : (j.title || '').split(/[\s,\/-]+/).filter(w => w.length > 2).slice(0, 5),
+              pitch: (jdFull || `${j.title} at ${j.company_name}`).slice(0, 260),
+              jd_full: jdFull
+            });
+          });
+        })(),
+        (async () => {
+          const r = await fetch('https://www.arbeitnow.com/api/job-board-api');
+          if (!r.ok) return;
+          const d = await r.json();
+          (d.data || []).slice(0, 40).forEach(j => {
+            const url = j.url || '';
+            if (!url || isSearchOrListingUrlJS(url)) return;
+            const [cat, tr] = classifyRoleClientSide(j.title);
+            const jdFull = stripHtmlStructuredJS(j.description || '').slice(0, 5000);
+            jobs.push({
+              id: `pub_arb_${j.slug || Math.abs(url.length)}`,
+              title: j.title,
+              company: j.company_name || 'Hiring Employer',
+              location: j.location || (j.remote ? 'Remote' : 'Multiple'),
+              source: 'Arbeitnow',
+              portal_type: 'Arbeitnow',
+              category: cat,
+              target_resume: tr,
+              employment_type: (j.job_types && j.job_types[0]) || 'Full-time',
+              work_mode: j.remote ? 'Full-time · Remote' : 'Full-time',
+              recommended_exp: 'See job posting',
+              applicants: null,
+              hours_ago: 12,
+              date_posted: 'Verified Open',
+              direct_apply_url: url,
+              verified: true,
+              verification_reason: 'Live Arbeitnow public API',
+              skills: (Array.isArray(j.tags) && j.tags.length > 0) ? j.tags.slice(0, 6) : (j.title || '').split(/[\s,\/-]+/).filter(w => w.length > 2).slice(0, 5),
+              pitch: (jdFull || `${j.title} at ${j.company_name}`).slice(0, 260),
+              jd_full: jdFull
+            });
+          });
+        })()
       ];
 
       await Promise.allSettled(tasks);
