@@ -562,20 +562,15 @@
         </div>
       </div>
 
-      <!-- Source Transparency, Direct Job URL Import & Autofill / Auto-Submit Controls -->
+      <!-- Direct Job URL Import & Autofill / Auto-Submit Controls -->
       <div class="p-4 rounded-2xl bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 space-y-3 shadow-xs">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-blue-600 text-white">✓ Source-Transparent Discovery</span>
-              <span class="text-xs font-semibold text-black dark:text-white">Active Official Career Feeds: Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Breezy HR</span>
-              <button type="button" onclick="document.getElementById('source-transparency-details').classList.toggle('hidden')" class="text-[11px] font-mono font-semibold text-blue-600 dark:text-blue-400 hover:underline">
-                Platform Coverage &amp; Limitations ▾
-              </button>
-            </div>
-            <p class="text-[11px] text-blue-950/70 dark:text-blue-200/75">
-              Unknown aggregators &amp; scraped content farms are blocked. LinkedIn, Naukri, Indeed, Google Jobs &amp; Hirist have no public unauthenticated search API — paste any individual posting URL below to verify, score &amp; autofill honestly.
-            </p>
+          <!-- Direct Individual Job URL Verifier & Importer -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
+            <input type="url" id="direct-job-url-input" onkeydown="if(event.key==='Enter'){event.preventDefault();importDirectJobUrl();}" placeholder="Paste an individual job posting URL (Official Career Page, Workday, LinkedIn /jobs/view/..., Naukri, Indeed, Hirist)..." class="flex-1 bg-blue-50/50 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3.5 py-2 text-xs text-black dark:text-white placeholder-blue-900/45 dark:placeholder-blue-300/60 focus:outline-none focus:border-blue-600">
+            <button type="button" id="btn-import-job-url" onclick="importDirectJobUrl()" class="px-4 py-2 rounded-xl bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100 text-white dark:text-black text-xs font-semibold transition shrink-0">
+              Verify &amp; Import Posting
+            </button>
           </div>
 
           <!-- Independent Autofill & Auto-Submit Controls -->
@@ -595,31 +590,7 @@
             </label>
           </div>
         </div>
-
-        <!-- Direct Individual Job URL Verifier & Importer -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
-          <input type="url" id="direct-job-url-input" onkeydown="if(event.key==='Enter'){event.preventDefault();importDirectJobUrl();}" placeholder="Paste an individual job posting URL (Official Career Page, Workday, LinkedIn /jobs/view/..., Naukri, Indeed, Hirist)..." class="flex-1 bg-blue-50/50 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3.5 py-2 text-xs text-black dark:text-white placeholder-blue-900/45 dark:placeholder-blue-300/60 focus:outline-none focus:border-blue-600">
-          <button type="button" id="btn-import-job-url" onclick="importDirectJobUrl()" class="px-4 py-2 rounded-xl bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100 text-white dark:text-black text-xs font-semibold transition shrink-0">
-            Verify &amp; Import Posting
-          </button>
-        </div>
         <div id="direct-job-url-feedback" class="hidden text-xs font-mono"></div>
-
-        <!-- Expandable Source Transparency Breakdown -->
-        <div id="source-transparency-details" class="hidden pt-2 border-t border-blue-100 dark:border-blue-900/60 grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px]">
-          <div class="p-3 rounded-xl bg-blue-50/50 dark:bg-black border border-blue-200 dark:border-blue-900/70 space-y-1">
-            <div class="font-mono font-bold text-blue-700 dark:text-blue-300 uppercase">1. Live Authorized Career Feeds</div>
-            <p class="text-black/80 dark:text-blue-100/85">Directly queries public official career APIs on <strong>Workday</strong> (Salesforce, Citi), <strong>Greenhouse</strong> (Postman, Razorpay, Zscaler, MongoDB, Elastic, Okta, Rubrik, Twilio, Grafana Labs, Databricks, Stripe), <strong>Lever</strong> (Meesho, CRED, Paytm), <strong>Ashby</strong> (Linear, Notion, Perplexity, Vercel, OpenAI), <strong>SmartRecruiters</strong> (Bosch, NielsenIQ, Western Digital), and <strong>Breezy HR</strong>.</p>
-          </div>
-          <div class="p-3 rounded-xl bg-blue-50/50 dark:bg-black border border-blue-200 dark:border-blue-900/70 space-y-1">
-            <div class="font-mono font-bold text-blue-700 dark:text-blue-300 uppercase">2. Restricted Portals (Honest Handling)</div>
-            <p class="text-black/80 dark:text-blue-100/85"><strong>LinkedIn, Naukri, Indeed, Google Jobs &amp; Hirist</strong> restrict automated bulk scraping behind login/anti-bot gates. FreeUply never pretends to scrape them or show fake search links — import individual job URLs above or use the FreeUply Extension on the open page.</p>
-          </div>
-          <div class="p-3 rounded-xl bg-blue-50/50 dark:bg-black border border-blue-200 dark:border-blue-900/70 space-y-1">
-            <div class="font-mono font-bold text-blue-700 dark:text-blue-300 uppercase">3. Blocked Aggregators &amp; Zero Fabrication</div>
-            <p class="text-black/80 dark:text-blue-100/85">Scraped content farms &amp; third-party aggregators (Remotive, Arbeitnow, Jobicy, Himalayas, Jooble, Talent.com, Careerjet) are blocked. Posting dates are shown only when verified by the employer.</p>
-          </div>
-        </div>
       </div>
 
       <!-- Query Title-Variation Expansion Banner -->
