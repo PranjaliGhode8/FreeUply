@@ -633,6 +633,7 @@ _PUBLIC_READ_ORIGINS = _LOCAL_TRUSTED_ORIGINS | {
 _PUBLIC_CORS_PATHS = {
     "/api/live-jobs",
     "/api/search-jobs",
+    "/api/job-details",
     "/api/jobs/verify",
     "/api/career/analyze",
     "/api/agent/draft-answers",
@@ -801,6 +802,13 @@ class RequestHandler(SimpleHTTPRequestHandler):
             self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
             self.wfile.write(json.dumps({"job": job}).encode('utf-8'))
+            return
+        elif parsed.path == '/api/job-details':
+            query_params = urllib.parse.parse_qs(parsed.query)
+            target_url = query_params.get("url", [""])[0].strip()
+            details = ats_fetcher.fetch_full_job_details(target_url)
+            status_code = 200 if details.get("ok") else (400 if "Blocked" in (details.get("error") or "") or "Missing" in (details.get("error") or "") else 404)
+            self._send_json_response(details, status_code=status_code)
             return
 
         elif parsed.path == '/api/agent/runs':

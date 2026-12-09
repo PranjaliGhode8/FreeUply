@@ -84,6 +84,27 @@ def _strip_html(raw_html):
     return re.sub(r"\s+", " ", text).strip()
 
 
+def _html_to_structured_text(raw_html):
+    """Convert HTML into readable plain text preserving paragraphs and bullet points."""
+    if not raw_html:
+        return ""
+    text = html.unescape(html.unescape(raw_html))
+    text = re.sub(r"<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", text, flags=re.I | re.S)
+    text = re.sub(r"<br\s*/?>", "\n", text, flags=re.I)
+    text = re.sub(r"</(?:p|div|section|article|h[1-6]|tr)>", "\n\n", text, flags=re.I)
+    text = re.sub(r"<li[^>]*>", "\n• ", text, flags=re.I)
+    text = re.sub(r"</li>", "", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    lines = []
+    for line in text.splitlines():
+        cleaned = re.sub(r"[ \t\r\f\v]+", " ", line).strip()
+        if cleaned:
+            lines.append(cleaned)
+        elif lines and lines[-1] != "":
+            lines.append("")
+    return "\n".join(lines).strip()
+
+
 def _truncate_words(text, limit=260):
     """Truncate cleanly at a word boundary without cutting words in half."""
     clean = re.sub(r"\s+", " ", (text or "").strip())
@@ -183,6 +204,7 @@ def fetch_greenhouse(board_slug, company_name):
             updated_at = item.get("updated_at") or item.get("first_published")
             dt_utc = _parse_iso_dt(updated_at)
             hours_ago, date_posted = _format_age(dt_utc)
+            jd_structured = _html_to_structured_text(item.get("content", ""))
             jd_plain = _strip_html(item.get("content", ""))
             category, target_resume = _classify_role(title, jd_plain)
             work_mode = "Full-time · Remote" if "remote" in loc.lower() else "Full-time"
@@ -192,6 +214,7 @@ def fetch_greenhouse(board_slug, company_name):
                 "company": company_name,
                 "location": loc,
                 "source": "Greenhouse",
+                "employment_type": "Full-time",
                 "work_mode": work_mode,
                 "recommended_exp": _extract_experience(jd_plain),
                 "salary": "",
@@ -205,7 +228,7 @@ def fetch_greenhouse(board_slug, company_name):
                 "category": category,
                 "target_resume": target_resume,
                 "jd_snippet": _truncate_words(jd_plain, 260),
-                "jd_full": jd_plain[:3000],
+                "jd_full": (jd_structured or jd_plain)[:5000],
             })
     except Exception:
         pass
@@ -229,6 +252,7 @@ def fetch_lever(company_slug, company_name):
             if created_ms:
                 dt_utc = datetime.datetime.fromtimestamp(created_ms / 1000.0, tz=datetime.timezone.utc)
             hours_ago, date_posted = _format_age(dt_utc)
+            jd_structured = _html_to_structured_text(item.get("description", "")) or (item.get("descriptionPlain") or "").strip()
             jd_plain = item.get("descriptionPlain") or _strip_html(item.get("description", ""))
             category, target_resume = _classify_role(title, jd_plain)
             work_mode = f"{commitment} · Remote" if "remote" in loc.lower() else commitment
@@ -238,6 +262,7 @@ def fetch_lever(company_slug, company_name):
                 "company": company_name,
                 "location": loc,
                 "source": "Lever",
+                "employment_type": commitment,
                 "work_mode": work_mode,
                 "recommended_exp": _extract_experience(jd_plain),
                 "salary": "",
@@ -251,7 +276,7 @@ def fetch_lever(company_slug, company_name):
                 "category": category,
                 "target_resume": target_resume,
                 "jd_snippet": _truncate_words(jd_plain, 260),
-                "jd_full": jd_plain[:3000],
+                "jd_full": (jd_structured or jd_plain)[:5000],
             })
     except Exception:
         pass
@@ -271,6 +296,7 @@ def fetch_ashby(company_slug, company_name):
             work_mode = f"{emp_type} · Remote" if is_remote else emp_type
             dt_utc = _parse_iso_dt(item.get("publishedDate"))
             hours_ago, date_posted = _format_age(dt_utc)
+            jd_structured = _html_to_structured_text(item.get("descriptionHtml", "")) or (item.get("descriptionPlain") or "").strip()
             jd_plain = item.get("descriptionPlain") or _strip_html(item.get("descriptionHtml", ""))
             comp = (item.get("compensation") or {}).get("compensationTierSummary", "")
             category, target_resume = _classify_role(title, jd_plain)
@@ -280,6 +306,7 @@ def fetch_ashby(company_slug, company_name):
                 "company": company_name,
                 "location": loc,
                 "source": "Ashby",
+                "employment_type": emp_type,
                 "work_mode": work_mode,
                 "recommended_exp": _extract_experience(jd_plain),
                 "salary": comp,
@@ -293,7 +320,7 @@ def fetch_ashby(company_slug, company_name):
                 "category": category,
                 "target_resume": target_resume,
                 "jd_snippet": _truncate_words(jd_plain, 260),
-                "jd_full": jd_plain[:3000],
+                "jd_full": (jd_structured or jd_plain)[:5000],
             })
     except Exception:
         pass
@@ -644,3 +671,49 @@ def search_verified_live_jobs(query, location="", limit=18):
     for j in ver["verified_jobs"]:
         j.pop("_rel", None)
     return ver
+
+
+def fetch_full_job_details(target_url):
+    """Safely fetch and parse full structured job description details for a verified job URL."""
+    url = (target_url or "").strip()
+    if not url:
+        return {"ok": False, "error": "Missing job URL"}
+    blocked, reason = job_verifier.is_blocked_ssrf_url(url)
+    if blocked:
+        return {"ok": False, "error": reason or "Blocked URL"}
+    if job_verifier.is_search_or_listing_url(url):
+        return {"ok": False, "error": "Generic search URLs are not supported for job details"}
+
+    # Try Schema.org JobPosting JSON-LD first if available
+    try:
+        jsonld_job = fetch_jsonld_job(url)
+    except Exception:
+        jsonld_job = None
+
+    if jsonld_job and len(jsonld_job.get("jd_full", "") or "") > 180:
+        return {
+            "ok": True,
+            "jd_full": jsonld_job.get("jd_full", ""),
+            "employment_type": jsonld_job.get("employment_type", "") or jsonld_job.get("work_mode", ""),
+            "date_posted": jsonld_job.get("date_posted", ""),
+            "recommended_exp": jsonld_job.get("recommended_exp", ""),
+            "skills": jsonld_job.get("skills", []),
+        }
+
+    # Fallback: fetch page HTML and extract main/article/body text
+    try:
+        raw_html = _http_text(url, timeout=8)
+        main_match = re.search(r"<(?:main|article)[^>]*>(.*?)</(?:main|article)>", raw_html, flags=re.I | re.S)
+        body_html = main_match.group(1) if main_match else raw_html
+        body_html = re.sub(r"<(?:nav|header|footer|aside)[^>]*>.*?</(?:nav|header|footer|aside)>", " ", body_html, flags=re.I | re.S)
+        structured = _html_to_structured_text(body_html)
+        if not structured or len(structured) < 80:
+            return {"ok": False, "error": "Could not extract detailed job description from posting"}
+        return {
+            "ok": True,
+            "jd_full": structured[:6000],
+            "recommended_exp": _extract_experience(structured),
+            "skills": _extract_skills(structured),
+        }
+    except Exception as exc:
+        return {"ok": False, "error": f"Unable to fetch job details: {str(exc)[:120]}"}

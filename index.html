@@ -382,9 +382,31 @@
         <div id="results-career-paths-chips" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <!-- Job Cards Grid -->
-      <div id="roles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Injected via JavaScript -->
+      <!-- LinkedIn-Style Split View: Left Job Listings (40%) + Right Job Details (60%) -->
+      <div id="jobs-split-layout" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:h-[calc(100vh-13rem)] lg:min-h-[580px]">
+        <!-- Left Panel: Compact Scrollable Job Listings -->
+        <div id="job-list-panel" class="lg:col-span-5 flex flex-col min-h-0 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl overflow-hidden shadow-sm">
+          <div class="px-4 py-3 border-b border-blue-100 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/30 flex items-center justify-between shrink-0">
+            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Job Listings</span>
+            <span id="split-list-count" class="font-mono text-[11px] text-gray-500 dark:text-blue-300/70">Loading...</span>
+          </div>
+          <div id="roles-grid" role="listbox" aria-label="Matched job listings" class="flex-1 overflow-y-auto divide-y divide-blue-100 dark:divide-blue-900/50">
+            <!-- Injected via JavaScript -->
+          </div>
+        </div>
+
+        <!-- Right Panel: Scrollable Selected Job Details -->
+        <div id="job-detail-panel" class="hidden lg:flex lg:col-span-7 flex-col min-h-0 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 rounded-2xl overflow-hidden shadow-sm">
+          <div class="lg:hidden px-4 py-3 border-b border-blue-100 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/30 flex items-center justify-between shrink-0">
+            <button type="button" onclick="closeMobileJobDetail()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-black border border-blue-200 dark:border-blue-800 text-xs font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors">
+              <span>← Back to Jobs</span>
+            </button>
+            <span class="font-mono text-[10px] uppercase tracking-wider text-blue-600 dark:text-blue-400">Job Details</span>
+          </div>
+          <div id="job-detail-content" class="flex-1 overflow-y-auto p-5 sm:p-6">
+            <!-- Selected job details injected via JavaScript -->
+          </div>
+        </div>
       </div>
 
     </div>
@@ -1357,6 +1379,27 @@
       return ['General & Operations', 'support'];
     }
 
+    function stripHtmlStructuredJS(rawHtml) {
+      if (!rawHtml) return '';
+      const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+      const decoded = doc.body.textContent && /<[a-z][\s\S]*>/i.test(doc.body.textContent)
+        ? new DOMParser().parseFromString(doc.body.textContent, 'text/html').body
+        : doc.body;
+      const htmlStr = (decoded.innerHTML || '')
+        .replace(/<(script|style|noscript|svg)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/(?:p|div|section|article|h[1-6]|tr)>/gi, '\n\n')
+        .replace(/<li[^>]*>/gi, '\n• ')
+        .replace(/<\/li>/gi, '')
+        .replace(/<[^>]+>/g, ' ');
+      return htmlStr
+        .split('\n')
+        .map(line => line.replace(/[ \t\r\f\v]+/g, ' ').trim())
+        .filter((line, i, arr) => line || (i > 0 && arr[i - 1] !== ''))
+        .join('\n')
+        .trim();
+    }
+
     async function fetchPublicAtsJobsClientSide() {
       if (Array.isArray(publicAtsJobsCache) && publicAtsJobsCache.length > 0) {
         return publicAtsJobsCache;
@@ -1368,23 +1411,26 @@
 
       const tasks = [
         ...ghBoards.map(async ([slug, co]) => {
-          const r = await fetch(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs`);
+          const r = await fetch(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs?content=true`);
           if (!r.ok) return;
           const d = await r.json();
           (d.jobs || []).slice(0, 25).forEach(j => {
             const url = j.absolute_url || '';
             if (!url || isSearchOrListingUrlJS(url)) return;
             const [cat, tr] = classifyRoleClientSide(j.title);
+            const loc = (j.location && j.location.name) || 'Remote / Multiple';
+            const jdFull = stripHtmlStructuredJS(j.content || '').slice(0, 5000);
             jobs.push({
               id: `pub_gh_${slug}_${j.id}`,
               title: j.title,
               company: co,
-              location: (j.location && j.location.name) || 'Remote / Multiple',
+              location: loc,
               source: 'Greenhouse',
               portal_type: 'Greenhouse',
               category: cat,
               target_resume: tr,
-              work_mode: 'Full-time',
+              employment_type: 'Full-time',
+              work_mode: /remote/i.test(loc) ? 'Full-time · Remote' : 'Full-time',
               recommended_exp: 'See job posting',
               applicants: null,
               hours_ago: 12,
@@ -1393,7 +1439,8 @@
               verified: true,
               verification_reason: 'Live Greenhouse public board API',
               skills: (j.title || '').split(/[\s,\/-]+/).filter(w => w.length > 2).slice(0, 5),
-              pitch: `${j.title} at ${co} (${(j.location && j.location.name) || 'Remote'})`
+              pitch: (jdFull || `${j.title} at ${co} (${loc})`).slice(0, 260),
+              jd_full: jdFull
             });
           });
         }),
@@ -1405,7 +1452,9 @@
             const url = j.hostedUrl || j.applyUrl || '';
             if (!url || isSearchOrListingUrlJS(url)) return;
             const loc = (j.categories && j.categories.location) || 'Remote / Multiple';
+            const commitment = (j.categories && j.categories.commitment) || 'Full-time';
             const [cat, tr] = classifyRoleClientSide(j.text);
+            const jdFull = (j.descriptionPlain || stripHtmlStructuredJS(j.description || '') || '').slice(0, 5000);
             jobs.push({
               id: `pub_lv_${slug}_${j.id}`,
               title: j.text,
@@ -1415,7 +1464,8 @@
               portal_type: 'Lever',
               category: cat,
               target_resume: tr,
-              work_mode: (j.categories && j.categories.commitment) || 'Full-time',
+              employment_type: commitment,
+              work_mode: /remote/i.test(loc) ? `${commitment} · Remote` : commitment,
               recommended_exp: 'See job posting',
               applicants: null,
               hours_ago: 12,
@@ -1424,7 +1474,8 @@
               verified: true,
               verification_reason: 'Live Lever public board API',
               skills: (j.text || '').split(/[\s,\/-]+/).filter(w => w.length > 2).slice(0, 5),
-              pitch: (j.descriptionPlain || `${j.text} at ${co}`).slice(0, 260)
+              pitch: (jdFull || `${j.text} at ${co}`).slice(0, 260),
+              jd_full: jdFull
             });
           });
         }),
@@ -1436,6 +1487,8 @@
             const url = j.jobUrl || j.applyUrl || '';
             if (!url || isSearchOrListingUrlJS(url)) return;
             const [cat, tr] = classifyRoleClientSide(j.title);
+            const empType = (j.employmentType || 'Full-time').replace('FullTime', 'Full-time');
+            const jdFull = (j.descriptionPlain || stripHtmlStructuredJS(j.descriptionHtml || '') || '').slice(0, 5000);
             jobs.push({
               id: `pub_ash_${slug}_${j.id}`,
               title: j.title,
@@ -1445,7 +1498,8 @@
               portal_type: 'Ashby',
               category: cat,
               target_resume: tr,
-              work_mode: j.isRemote ? 'Full-time · Remote' : 'Full-time',
+              employment_type: empType,
+              work_mode: j.isRemote ? `${empType} · Remote` : empType,
               recommended_exp: 'See job posting',
               applicants: null,
               hours_ago: 8,
@@ -1454,7 +1508,8 @@
               verified: true,
               verification_reason: 'Live Ashby public board API',
               skills: (j.title || '').split(/[\s,\/-]+/).filter(w => w.length > 2).slice(0, 5),
-              pitch: (j.descriptionPlain || `${j.title} at ${co}`).slice(0, 260)
+              pitch: (jdFull || `${j.title} at ${co}`).slice(0, 260),
+              jd_full: jdFull
             });
           });
         })
@@ -2992,6 +3047,390 @@
 
     let appliedCardsMap = JSON.parse(localStorage.getItem('rj_applied_cards') || '{}');
     let lastRenderedCards = [];
+    let selectedJobId = null;
+    let isMobileDetailOpen = false;
+    const jobDetailsCache = {};
+
+    function updateMobileSplitVisibility() {
+      const listPanel = document.getElementById('job-list-panel');
+      const detailPanel = document.getElementById('job-detail-panel');
+      if (!listPanel || !detailPanel) return;
+      if (isMobileDetailOpen) {
+        listPanel.classList.add('hidden', 'lg:flex');
+        detailPanel.classList.remove('hidden');
+        detailPanel.classList.add('flex');
+      } else {
+        listPanel.classList.remove('hidden');
+        listPanel.classList.add('flex');
+        detailPanel.classList.add('hidden');
+        detailPanel.classList.remove('flex');
+      }
+    }
+
+    function closeMobileJobDetail() {
+      isMobileDetailOpen = false;
+      updateMobileSplitVisibility();
+    }
+
+    function parseJobSectionsJS(rawText) {
+      const text = (rawText || '').trim();
+      const result = {
+        aboutCompany: '',
+        responsibilities: [],
+        requirements: [],
+        preferred: [],
+      };
+      if (!text) return result;
+
+      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+      let section = 'intro';
+      const introLines = [];
+
+      for (const line of lines) {
+        const clean = line.replace(/^•\s*/, '');
+        const low = clean.toLowerCase();
+        const isHeading = clean.length < 75 && !clean.endsWith('.');
+        if (isHeading && /^(about (us|the company|the team|[\w\s]+)|who we are|our company|company overview)\b/.test(low)) {
+          section = 'about';
+          continue;
+        }
+        if (isHeading && /\b(responsibilities|what you['’]ll do|what you will do|your role|key duties|in this role|day to day)\b/.test(low)) {
+          section = 'resp';
+          continue;
+        }
+        if (isHeading && /\b(preferred|nice to have|bonus|plus|good to have|desired)\b/.test(low)) {
+          section = 'pref';
+          continue;
+        }
+        if (isHeading && /\b(requirements|qualifications|what we['’]re looking for|what you bring|who you are|must have|skills required|minimum qualifications)\b/.test(low)) {
+          section = 'req';
+          continue;
+        }
+
+        if (section === 'about') {
+          if (result.aboutCompany.length < 700) {
+            result.aboutCompany += (result.aboutCompany ? ' ' : '') + clean;
+          }
+        } else if (section === 'resp') {
+          if (result.responsibilities.length < 10) result.responsibilities.push(clean);
+        } else if (section === 'req') {
+          if (result.requirements.length < 10) result.requirements.push(clean);
+        } else if (section === 'pref') {
+          if (result.preferred.length < 8) result.preferred.push(clean);
+        } else {
+          if (introLines.length < 4) introLines.push(clean);
+        }
+      }
+
+      if (!result.aboutCompany && introLines.length > 0) {
+        const candidate = introLines.join(' ');
+        if (candidate.length >= 60) {
+          result.aboutCompany = candidate.slice(0, 650);
+        }
+      }
+      return result;
+    }
+
+    function formatJobDescriptionHtml(jdText) {
+      const text = (jdText || '').trim();
+      if (!text) return '';
+      const blocks = text.split('\n').map(l => l.trim()).filter(Boolean);
+      const htmlParts = [];
+      let inList = false;
+
+      for (const line of blocks) {
+        if (line.startsWith('• ') || line.startsWith('- ') || line.startsWith('* ')) {
+          if (!inList) {
+            htmlParts.push('<ul class="list-disc pl-5 space-y-1.5 text-sm text-black/85 dark:text-blue-100/90 leading-relaxed">');
+            inList = true;
+          }
+          htmlParts.push(`<li>${escHtml(line.replace(/^[•\-*]\s+/, ''))}</li>`);
+        } else {
+          if (inList) {
+            htmlParts.push('</ul>');
+            inList = false;
+          }
+          const isShortHeading = line.length < 65 && !/[.,;!?]$/.test(line);
+          if (isShortHeading) {
+            htmlParts.push(`<h5 class="font-bold text-sm text-black dark:text-white pt-2">${escHtml(line)}</h5>`);
+          } else {
+            htmlParts.push(`<p class="text-sm text-black/85 dark:text-blue-100/90 leading-relaxed">${escHtml(line)}</p>`);
+          }
+        }
+      }
+      if (inList) htmlParts.push('</ul>');
+      return htmlParts.join('');
+    }
+
+    async function fetchJobDetailsOnDemand(job) {
+      if (!job || !job.id) return;
+      const existingJd = (job.jd_full || '').trim();
+      if (existingJd.length >= 220) return;
+
+      const cached = jobDetailsCache[job.id];
+      if (cached && (cached.loading || cached.done)) return;
+
+      const targetUrl = job.apply_url || job.direct_apply_url || '';
+      if (!targetUrl || targetUrl === '#' || isSearchOrListingUrlJS(targetUrl)) return;
+
+      const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+      const base = (typeof API_BASE === 'string' && API_BASE) ? API_BASE : (isLocalHost ? window.location.origin : '');
+      if (!base) {
+        jobDetailsCache[job.id] = { done: true, loading: false, jd_full: '' };
+        return;
+      }
+
+      jobDetailsCache[job.id] = { loading: true, done: false, jd_full: '' };
+      if (selectedJobId === job.id) renderJobDetailPanel(job);
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 7000);
+        const resp = await fetch(`${base}/api/job-details?url=${encodeURIComponent(targetUrl)}`, { signal: controller.signal });
+        clearTimeout(timer);
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && data.ok && data.jd_full) {
+            job.jd_full = data.jd_full;
+            if (data.employment_type && !job.employment_type) job.employment_type = data.employment_type;
+            if (data.recommended_exp && (!job.recommended_exp || job.recommended_exp === 'See job posting')) {
+              job.recommended_exp = data.recommended_exp;
+            }
+            if (Array.isArray(data.skills) && data.skills.length > 0 && (!job.skills || job.skills.length < 3)) {
+              job.skills = data.skills;
+            }
+          }
+        }
+      } catch (e) {
+        // Graceful fallback to snippet/metadata
+      } finally {
+        jobDetailsCache[job.id] = { loading: false, done: true, jd_full: job.jd_full || '' };
+        if (selectedJobId === job.id) renderJobDetailPanel(job);
+      }
+    }
+
+    function selectJob(cardId, fromUserClick = true) {
+      const job = lastRenderedCards.find(c => c.id === cardId);
+      if (!job) return;
+      selectedJobId = cardId;
+
+      if (fromUserClick && window.innerWidth < 1024) {
+        isMobileDetailOpen = true;
+        updateMobileSplitVisibility();
+      }
+
+      // Highlight selected item in left list without resetting scroll position
+      const grid = document.getElementById('roles-grid');
+      if (grid) {
+        grid.querySelectorAll('[data-job-row]').forEach(el => {
+          const isSelected = el.getAttribute('data-job-row') === cardId;
+          el.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          if (isSelected) {
+            el.classList.add('bg-blue-50/90', 'dark:bg-blue-950/50', 'border-l-4', 'border-l-blue-600');
+            el.classList.remove('hover:bg-blue-50/50', 'dark:hover:bg-blue-950/25');
+          } else {
+            el.classList.remove('bg-blue-50/90', 'dark:bg-blue-950/50', 'border-l-4', 'border-l-blue-600');
+            el.classList.add('hover:bg-blue-50/50', 'dark:hover:bg-blue-950/25');
+          }
+        });
+      }
+
+      renderJobDetailPanel(job);
+      const detailContent = document.getElementById('job-detail-content');
+      if (detailContent && fromUserClick) detailContent.scrollTop = 0;
+      fetchJobDetailsOnDemand(job);
+    }
+
+    function renderJobDetailPanel(r) {
+      const panel = document.getElementById('job-detail-content');
+      if (!panel) return;
+      if (!r) {
+        panel.innerHTML = `
+          <div class="h-full min-h-[340px] flex flex-col items-center justify-center text-center px-6 py-12">
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-600 dark:text-blue-400 font-mono text-lg mb-3">💼</div>
+            <h3 class="font-serif-luxury font-bold text-lg text-black dark:text-white">No Job Selected</h3>
+            <p class="text-xs text-blue-950/65 dark:text-blue-200/75 mt-1 max-w-sm">Select a verified job listing from the left panel or adjust your filters to inspect full job details and ATS compatibility.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const safeCardId = escHtml(r.id);
+      const jobSource = r.source || r.portal_type || 'Hiring Portal';
+      const applyUrl = r.apply_url || r.direct_apply_url || '#';
+      const atsScore = r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0);
+      const datePostedText = r.date_posted || r.date_posted_str || (r.hours_ago !== undefined ? `${r.hours_ago}h ago` : 'Verified Open');
+      const empType = r.employment_type || ((r.work_mode || '').split('·')[0] || 'Full-time').trim();
+      const workMode = r.work_mode || empType;
+      const isApplied = Boolean(appliedCardsMap[r.id]);
+      const agentRun = getRunForCard(r, applyUrl);
+      const cardStatus = agentRun ? agentRun.status : (isApplied ? 'Successfully Applied' : 'Not Started');
+      const isLoadingDetails = Boolean(jobDetailsCache[r.id] && jobDetailsCache[r.id].loading);
+
+      const jdText = (r.jd_full || r.pitch || '').trim();
+      const sections = parseJobSectionsJS(jdText);
+
+      // Compute matching & missing skills relative to uploaded resume
+      const resumeSkillsSet = new Set((typeof parsedResumeSkills !== 'undefined' && Array.isArray(parsedResumeSkills) ? parsedResumeSkills : []).map(s => String(s).toLowerCase()));
+      const jobSkills = Array.isArray(r.skills) && r.skills.length > 0 ? r.skills : (Array.isArray(r.core_skills) ? r.core_skills : []);
+      const matchingSkills = (Array.isArray(r.transferable_skills) && r.transferable_skills.length > 0)
+        ? r.transferable_skills
+        : jobSkills.filter(s => resumeSkillsSet.has(String(s).toLowerCase()));
+      const missingMandatory = Array.isArray(r.missing_mandatory_skills)
+        ? r.missing_mandatory_skills
+        : (resumeSkillsSet.size > 0 ? jobSkills.filter(s => !resumeSkillsSet.has(String(s).toLowerCase())).slice(0, 6) : []);
+
+      const isLocalServer = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+      const automationHint = isLocalServer
+        ? 'Click Apply Now to verify live availability and launch the FreeUply application workflow (or complete manually on the employer portal if CAPTCHA/login is required).'
+        : 'Static web mode: Apply Now verifies the direct employer posting and opens the official application page so you can submit directly.';
+
+      panel.innerHTML = `
+        <div class="space-y-6">
+          <!-- Header & Top Metadata -->
+          <div class="border-b border-blue-100 dark:border-blue-900/60 pb-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-mono font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">${escHtml(r.company || 'Hiring Tech Co')}</span>
+                <span class="text-blue-300 dark:text-blue-800">•</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">${escHtml(jobSource)}</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700">✓ Verified Live</span>
+              </div>
+              <div class="flex items-center gap-2">
+                ${r.match_tier ? `<span class="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-white dark:bg-black text-black dark:text-white border border-blue-200 dark:border-blue-800">${escHtml(r.match_tier)}</span>` : ''}
+                ${atsScore > 0 ? `<span class="text-xs font-mono font-bold px-3 py-1 rounded-full ${atsScore >= 75 ? 'bg-blue-600 text-white border-blue-700' : 'bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-200 border-blue-300 dark:border-blue-700'} border">${escHtml(atsScore)}% ATS Match</span>` : ''}
+              </div>
+            </div>
+
+            <h3 class="font-serif-luxury font-bold text-xl sm:text-2xl text-black dark:text-white leading-snug">${escHtml(r.title)}</h3>
+
+            <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-black/75 dark:text-blue-200/80">
+              <span>📍 ${escHtml(r.location || 'Remote / Multiple')}</span>
+              <span>💼 ${escHtml(empType)}</span>
+              <span>🏢 ${escHtml(workMode)}</span>
+              <span>🗓️ Posted: ${escHtml(datePostedText)}</span>
+              <span>🎯 Experience: ${escHtml(r.recommended_exp || 'See job posting')}</span>
+              ${r.salary ? `<span>💰 ${escHtml(r.salary)}</span>` : ''}
+            </div>
+
+            <!-- Prominent Apply Now + Secondary Actions -->
+            <div class="pt-2 flex flex-wrap items-center gap-2.5">
+              <button data-cid="${safeCardId}" onclick="verifyAndStartApply(this.dataset.cid)" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-2.5 px-5 rounded-xl shadow-xs inline-flex items-center justify-center gap-2 transition">
+                <span>Apply Now</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <button data-cid="${safeCardId}" onclick="verifyAndOpenJob(this.dataset.cid)" class="bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/85 text-white dark:text-black font-semibold text-xs py-2.5 px-4 rounded-xl shadow-xs inline-flex items-center gap-1.5 transition">
+                <span>Open ${escHtml(jobSource)}</span>
+                <span class="font-mono">↗</span>
+              </button>
+              <button data-cid="${safeCardId}" onclick="toggleCardApplied(this.dataset.cid)" class="py-2.5 px-3.5 rounded-xl text-xs font-semibold border transition ${isApplied ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border-blue-400 dark:border-blue-600' : 'bg-white dark:bg-black text-black/80 dark:text-blue-100 border-blue-200 dark:border-blue-800 hover:bg-blue-50'}">
+                ${isApplied ? '✓ Applied' : 'Mark Applied'}
+              </button>
+              <button data-cid="${safeCardId}" onclick="openPitchModal(this.dataset.cid)" class="py-2.5 px-3 rounded-xl text-xs font-medium text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/60 transition">
+                Application Summary
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/60 rounded-xl px-3 py-2">
+              <span class="text-black/75 dark:text-blue-200/80">${escHtml(automationHint)}</span>
+              <span class="font-mono font-semibold text-blue-700 dark:text-blue-300 shrink-0">Status: ${escHtml(cardStatus)}</span>
+            </div>
+          </div>
+
+          <!-- Resume Compatibility: Matching & Missing Skills -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-blue-50/50 dark:bg-black border border-blue-200 dark:border-blue-900/70 space-y-2">
+              <h4 class="font-mono text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Matching Skills from Your Resume</h4>
+              <div class="flex flex-wrap gap-1.5">
+                ${matchingSkills.length > 0
+                  ? matchingSkills.map(s => `<span class="text-xs px-2 py-0.5 rounded-md bg-white dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 border border-blue-300 dark:border-blue-700 font-mono">✓ ${escHtml(s)}</span>`).join('')
+                  : '<span class="text-xs text-black/60 dark:text-blue-300/70">Upload a resume to highlight matched skills.</span>'}
+              </div>
+            </div>
+            <div class="p-4 rounded-xl bg-white dark:bg-black border border-blue-200 dark:border-blue-900/70 space-y-2">
+              <h4 class="font-mono text-[11px] font-bold uppercase tracking-wider text-black/75 dark:text-blue-200/80">Missing Mandatory Skills</h4>
+              <div class="flex flex-wrap gap-1.5">
+                ${missingMandatory.length > 0
+                  ? missingMandatory.map(s => `<span class="text-xs px-2 py-0.5 rounded-md bg-blue-50/50 dark:bg-[#0b1326] text-black/80 dark:text-blue-100 border border-blue-200 dark:border-blue-800 font-mono">${escHtml(s)}</span>`).join('')
+                  : '<span class="text-xs text-blue-700 dark:text-blue-300 font-medium">No critical skill gaps detected for listed skills.</span>'}
+              </div>
+            </div>
+          </div>
+
+          ${(r.why_it_matches || (r.resume_evidence && r.resume_evidence.length > 0)) ? `
+            <div class="p-4 rounded-xl border border-blue-200 dark:border-blue-800/70 bg-blue-50/60 dark:bg-blue-950/40 space-y-1.5">
+              <h4 class="font-mono text-[11px] font-bold uppercase tracking-wider text-blue-800 dark:text-blue-300">Why This Matches (${escHtml(r.matched_via_role || r.category || 'Profile Match')})</h4>
+              ${r.why_it_matches ? `<p class="text-xs sm:text-sm text-black/85 dark:text-blue-100 leading-relaxed">${escHtml(r.why_it_matches)}</p>` : ''}
+              ${(r.resume_evidence && r.resume_evidence.length > 0) ? `<p class="text-xs text-blue-950/70 dark:text-blue-200/75 italic">Resume evidence: "${escHtml(r.resume_evidence[0])}"</p>` : ''}
+            </div>
+          ` : ''}
+
+          <!-- Structured Highlights (About, Responsibilities, Qualifications, Preferred) -->
+          ${sections.aboutCompany ? `
+            <div class="space-y-1.5">
+              <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">About ${escHtml(r.company || 'the Company')}</h4>
+              <p class="text-sm text-black/85 dark:text-blue-100/90 leading-relaxed">${escHtml(sections.aboutCompany)}</p>
+            </div>
+          ` : ''}
+
+          ${sections.responsibilities.length > 0 ? `
+            <div class="space-y-2">
+              <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Key Responsibilities</h4>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm text-black/85 dark:text-blue-100/90 leading-relaxed">
+                ${sections.responsibilities.map(item => `<li>${escHtml(item)}</li>`).join('')}
+              </ul>
+            </div>
+          ` : ''}
+
+          ${(sections.requirements.length > 0 || jobSkills.length > 0) ? `
+            <div class="space-y-2">
+              <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Required Skills &amp; Qualifications</h4>
+              ${sections.requirements.length > 0 ? `
+                <ul class="list-disc pl-5 space-y-1.5 text-sm text-black/85 dark:text-blue-100/90 leading-relaxed">
+                  ${sections.requirements.map(item => `<li>${escHtml(item)}</li>`).join('')}
+                </ul>
+              ` : ''}
+              ${jobSkills.length > 0 ? `
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  ${jobSkills.slice(0, 12).map(s => `<span class="text-xs bg-blue-50/60 dark:bg-black text-black/85 dark:text-blue-100 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/70 font-mono">${escHtml(s)}</span>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          ${sections.preferred.length > 0 ? `
+            <div class="space-y-2">
+              <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Preferred Skills</h4>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm text-black/85 dark:text-blue-100/90 leading-relaxed">
+                ${sections.preferred.map(item => `<li>${escHtml(item)}</li>`).join('')}
+              </ul>
+            </div>
+          ` : ''}
+
+          <!-- Complete Formatted Job Description -->
+          <div class="pt-3 border-t border-blue-100 dark:border-blue-900/60 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">Complete Job Description</h4>
+              <span class="text-[11px] font-mono text-gray-500 dark:text-blue-300/70">Source: ${escHtml(jobSource)}</span>
+            </div>
+            ${isLoadingDetails ? `
+              <div class="flex items-center gap-2.5 py-6 text-xs font-mono text-blue-700 dark:text-blue-300">
+                <span class="inline-block w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></span>
+                <span>Loading full job description from verified posting...</span>
+              </div>
+            ` : (jdText ? `
+              <div class="space-y-2.5">
+                ${formatJobDescriptionHtml(jdText)}
+              </div>
+            ` : `
+              <div class="p-4 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/40 dark:bg-black text-xs text-black/75 dark:text-blue-200/80">
+                Full job description text is not exposed in this board summary. Click <strong>Open ${escHtml(jobSource)} ↗</strong> above to read the complete posting on the employer's site.
+              </div>
+            `)}
+          </div>
+        </div>
+      `;
+    }
 
     function toggleCardApplied(cardId) {
       if (appliedCardsMap[cardId]) {
@@ -3039,14 +3478,6 @@
       // Expand into individual single-platform job cards
       let cards = expandToSinglePlatformCards(filtered, location);
 
-      // Detect cross-platform duplicates (same company + title across multiple portals)
-      const groupPlatforms = {};
-      cards.forEach(c => {
-        const key = `${(c.company || '').toLowerCase()}::${(c.title || '').toLowerCase()}`;
-        if (!groupPlatforms[key]) groupPlatforms[key] = new Set();
-        groupPlatforms[key].add(c.source || c.portal_type || 'Portal');
-      });
-
       if (hideApplied) {
         cards = cards.filter(c => !appliedCardsMap[c.id]);
       }
@@ -3072,161 +3503,80 @@
         const suffix = lastFilteredOutCount > 0 ? ` (${lastFilteredOutCount} expired/search removed)` : '';
         countBadge.innerText = `${cards.length} Verified Live Job${cards.length === 1 ? '' : 's'}${suffix}`;
       }
+      const splitCount = document.getElementById('split-list-count');
+      if (splitCount) {
+        splitCount.innerText = `${cards.length} open`;
+      }
 
       if (cards.length === 0) {
+        selectedJobId = null;
+        isMobileDetailOpen = false;
+        updateMobileSplitVisibility();
         grid.innerHTML = `
-          <div class="col-span-full py-16 text-center text-blue-900/55 bg-white dark:bg-black rounded-2xl border border-blue-200 dark:border-blue-900/70 dark:text-blue-300/80">
-            <p class="text-base font-medium">No verified open jobs match the selected filter.</p>
-            <p class="text-xs text-blue-900/55 mt-1 dark:text-blue-300/80">Expired postings, closed roles, and generic search URLs are automatically filtered out.</p>
+          <div class="py-14 px-5 text-center text-blue-900/65 dark:text-blue-300/80">
+            <p class="text-sm font-semibold text-black dark:text-white">No verified open jobs match the selected filter.</p>
+            <p class="text-xs mt-1">Expired postings, closed roles, and generic search URLs are automatically filtered out.</p>
           </div>
         `;
+        renderJobDetailPanel(null);
         return;
       }
 
+      // Auto-select the first relevant job if nothing selected or previous selection was filtered out
+      if (!selectedJobId || !cards.some(c => c.id === selectedJobId)) {
+        selectedJobId = cards[0].id;
+      }
+      updateMobileSplitVisibility();
+
       grid.innerHTML = cards.map((r) => {
         const jobLocation = r.location || location;
-
-        const hasApplicantCount = r.applicants !== null && r.applicants !== undefined;
-        const applicantBadgeClass = r.applicants === 0 
-          ? "bg-blue-600 dark:bg-blue-600 text-white dark:text-white border-blue-700 dark:border-blue-500 font-bold" 
-          : "bg-blue-50/60 dark:bg-[#0b1326] text-black/85 dark:text-blue-100 border-blue-200 dark:border-blue-800/80 font-semibold";
-        const applicantText = hasApplicantCount
-          ? `${r.applicants} ${r.applicants === 0 ? '(0 applicants)' : 'applicants'}`
-          : 'See portal';
-
-        const jobSource = r.source || r.portal_type || "Hiring Portal";
+        const jobSource = r.source || r.portal_type || 'Hiring Portal';
         const datePostedText = r.date_posted || r.date_posted_str || `${r.hours_ago}h ago`;
-        const applyUrl = r.apply_url || r.direct_apply_url || '#';
+        const atsScore = r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0);
+        const isSelected = r.id === selectedJobId;
         const isApplied = Boolean(appliedCardsMap[r.id]);
-        const dupKey = `${(r.company || '').toLowerCase()}::${(r.title || '').toLowerCase()}`;
-        const otherPortals = [...(groupPlatforms[dupKey] || [])].filter(p => p !== jobSource);
-        const agentRun = getRunForCard(r, applyUrl);
-        const cardStatus = agentRun ? agentRun.status : (isApplied ? 'Successfully Applied' : 'Not Started');
-        const statusColor = cardStatus === 'Successfully Applied' || cardStatus === 'Already Applied'
-          ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-700'
-          : (cardStatus === 'Awaiting Approval' || cardStatus === 'Additional Information Required'
-            ? 'bg-white dark:bg-black text-black dark:text-white border-black/25 dark:border-blue-700'
-            : (cardStatus === 'Failed' || cardStatus === 'Manual Application Required'
-              ? 'bg-black/5 dark:bg-white/10 text-black dark:text-white border-black/30 dark:border-white/30'
-              : 'bg-blue-50 dark:bg-[#0b1326] text-black/75 dark:text-blue-100 border-blue-200 dark:border-blue-800/80'));
-
         const safeCardId = escHtml(r.id);
+
         return `
-          <div class="bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 hover:border-blue-600 dark:hover:border-blue-500 rounded-2xl p-6 flex flex-col justify-between space-y-4 transition-all card-shadow">
-            
-            <!-- Card Header: Single Source Platform, Category & Match Score -->
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="text-xs font-semibold text-blue-950/65 uppercase tracking-wider font-mono dark:text-blue-200/80">
-                  ${escHtml(jobSource)} • ${escHtml(r.category)}
+          <button
+            type="button"
+            role="option"
+            aria-selected="${isSelected ? 'true' : 'false'}"
+            data-job-row="${safeCardId}"
+            onclick="selectJob(this.dataset.jobRow, true)"
+            class="w-full text-left p-4 transition-colors block focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 ${isSelected ? 'bg-blue-50/90 dark:bg-blue-950/50 border-l-4 border-l-blue-600' : 'hover:bg-blue-50/50 dark:hover:bg-blue-950/25'}"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 text-[11px] font-mono text-blue-700 dark:text-blue-300 font-semibold truncate">
+                  <span class="truncate">${escHtml(r.company || 'Hiring Tech Co')}</span>
+                  <span class="opacity-50">•</span>
+                  <span class="shrink-0">${escHtml(jobSource)}</span>
+                </div>
+                <h3 class="font-serif-luxury font-bold text-sm sm:text-base text-black dark:text-white leading-snug mt-0.5 line-clamp-2">
+                  ${escHtml(r.title)}
+                </h3>
+              </div>
+              ${atsScore > 0 ? `
+                <span class="shrink-0 inline-flex items-center text-[11px] font-mono font-bold px-2 py-0.5 rounded-full ${atsScore >= 75 ? 'bg-blue-600 text-white' : 'bg-white dark:bg-black text-black dark:text-blue-200 border border-blue-200 dark:border-blue-800'}">
+                  ${escHtml(atsScore)}% ATS
                 </span>
-                <div class="flex flex-wrap items-center justify-end gap-1.5">
-                  <span class="inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700" title="${escHtml(r.verification_reason || 'Direct individual posting URL verified')}">
-                    ✓ Verified Live
-                  </span>
-                  ${r.match_tier ? `
-                    <span class="inline-flex items-center text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full ${r.match_tier === 'High Match' ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700' : (r.match_tier === 'Transferable Match' ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-700' : 'bg-white dark:bg-black text-black/80 dark:text-white border-black/25 dark:border-blue-700')} border">
-                      ${escHtml(r.match_tier)}
-                    </span>
-                  ` : ''}
-                  ${(r.ats_breakdown || (r.match_score || 0) > 0) ? `
-                  <span class="inline-flex items-center text-xs font-mono font-bold px-2.5 py-1 rounded-full ${(r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0)) >= 75 ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-700' : 'bg-white dark:bg-black text-black dark:text-white border-black/25 dark:border-blue-700'} border">
-                    ${escHtml(r.ats_breakdown ? r.ats_breakdown.overall : (r.match_score || 0))}% Est. ATS
-                  </span>
-                  ` : ''}
-                </div>
-              </div>
-              
-              <h3 class="font-serif-luxury font-bold text-lg sm:text-xl text-black dark:text-white leading-snug">
-                ${escHtml(r.title)}
-              </h3>
-              <p class="text-sm font-semibold text-black dark:text-white mt-1">
-                ${escHtml(r.company || 'Hiring Tech Co')}
-              </p>
-              <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-blue-950/65 dark:text-blue-200/75">
-                <span title="${escHtml((r.alternate_locations || []).join(', '))}">📍 ${escHtml(jobLocation)}${Array.isArray(r.alternate_locations) && r.alternate_locations.length > 0 ? ` (+${r.alternate_locations.length})` : ''}</span>
-                <span>💼 ${escHtml(r.work_mode || 'Full-time')}</span>
-                <span>🎯 Exp: ${escHtml(r.recommended_exp || '1–3 years')}</span>
-                ${r.salary ? `<span>💰 ${escHtml(r.salary)}</span>` : ''}
-              </div>
-            </div>
-
-            <!-- Source Metrics: Applicants & Date Posted -->
-            <div class="grid grid-cols-2 gap-3 text-xs sm:text-sm">
-              
-              <!-- Applicants Badge (ASCENDING) -->
-              <div class="p-3 rounded-xl border flex flex-col justify-center ${applicantBadgeClass}">
-                <span class="text-[10px] sm:text-xs uppercase font-mono tracking-wider opacity-75">Applicants</span>
-                <div class="text-sm sm:text-base font-mono font-extrabold mt-0.5">
-                  ${escHtml(applicantText)}
-                </div>
-              </div>
-
-              <!-- Date Posted Badge (<24h) -->
-              <div class="p-3 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/60 dark:bg-[#060b16] flex flex-col justify-center">
-                <span class="text-[10px] sm:text-xs uppercase font-mono tracking-wider text-blue-900/55 dark:text-blue-300/80">Date Posted</span>
-                <div class="text-sm sm:text-base font-mono font-bold text-black dark:text-white mt-0.5">
-                  ${escHtml(datePostedText)}
-                </div>
-              </div>
-
-            </div>
-
-            <!-- Matched Skills Pills -->
-            <div>
-              <div class="flex flex-wrap gap-1.5">
-                ${(r.skills || r.core_skills || ["Python", "Cloud", "Troubleshooting"]).slice(0, 4).map(s => `
-                  <span class="text-xs bg-blue-50/60 dark:bg-black text-black/85 dark:text-blue-100 px-2 py-0.5 rounded-md border border-blue-200 dark:border-blue-900/70 font-mono">
-                    ${escHtml(s)}
-                  </span>
-                `).join('')}
-              </div>
-            </div>
-
-            ${(r.why_it_matches || (r.resume_evidence && r.resume_evidence.length > 0)) ? `
-              <div class="rounded-xl border border-blue-200 dark:border-blue-800/70 bg-blue-50/60 dark:bg-blue-950/40 p-2.5 space-y-1 text-[11px]">
-                <div class="font-semibold text-blue-950 dark:text-blue-200">
-                  Why This Matches (${escHtml(r.matched_via_role || r.category || 'Transferable Skills')}):
-                </div>
-                ${r.why_it_matches ? `<p class="text-black/85 dark:text-blue-100 leading-snug">${escHtml(r.why_it_matches)}</p>` : ''}
-                ${(r.resume_evidence && r.resume_evidence.length > 0) ? `<div class="text-[10px] text-blue-950/65 dark:text-blue-200/75 italic truncate" title="${escHtml(r.resume_evidence[0])}">Resume evidence: "${escHtml(r.resume_evidence[0])}"</div>` : ''}
-              </div>
-            ` : ''}
-
-            <!-- Single Platform Application Link & Tracking Actions -->
-            <div class="pt-3 border-t border-blue-100 dark:border-blue-900/70 space-y-2">
-              <div class="flex items-center justify-between gap-2 text-[11px]">
-                <span class="font-mono text-blue-900/55 dark:text-blue-300/80">Status:</span>
-                <span class="px-2 py-0.5 rounded-full font-mono font-semibold border ${statusColor}">${escHtml(cardStatus)}</span>
-              </div>
-              ${otherPortals.length > 0 ? `
-                <div class="text-[11px] text-blue-900/55 font-mono dark:text-blue-300/80">
-                  Also listed on: ${escHtml(otherPortals.join(', '))}
-                </div>
               ` : ''}
-
-              <div class="grid grid-cols-2 gap-2">
-                <button data-cid="${safeCardId}" onclick="verifyAndStartApply(this.dataset.cid)" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-center gap-1 transition">
-                  <span>Assisted Apply</span>
-                </button>
-                <button data-cid="${safeCardId}" onclick="verifyAndOpenJob(this.dataset.cid)" class="bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/70 text-white dark:text-black font-semibold text-xs py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-between transition">
-                  <span class="truncate">Open ${escHtml(jobSource)}</span>
-                  <span class="font-mono">↗</span>
-                </button>
-              </div>
-
-              <button data-cid="${safeCardId}" onclick="toggleCardApplied(this.dataset.cid)" class="w-full py-1.5 px-2.5 rounded-lg text-xs font-semibold border transition ${isApplied ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border-blue-400 dark:border-blue-600' : 'bg-white dark:bg-[#0b1326] text-black/75 dark:text-blue-100 border-blue-200 dark:border-blue-800/80 hover:bg-blue-50'}">
-                ${isApplied ? '✓ Applied' : 'Mark Applied'}
-              </button>
-
-              <button data-cid="${safeCardId}" onclick="openPitchModal(this.dataset.cid)" class="w-full py-1.5 text-center text-xs text-black/75 dark:text-blue-200/75 hover:text-blue-700 dark:hover:text-white font-medium hover:bg-blue-50 dark:hover:bg-blue-950 rounded-lg transition flex items-center justify-center gap-1">
-                View Application Summary &amp; Screening Notes &rarr;
-              </button>
             </div>
 
-          </div>
+            <div class="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-black/70 dark:text-blue-200/75">
+              <span class="truncate max-w-[190px]">📍 ${escHtml(jobLocation)}</span>
+              <span>💼 ${escHtml(r.work_mode || 'Full-time')}</span>
+              <span>🗓️ ${escHtml(datePostedText)}</span>
+              ${isApplied ? '<span class="font-mono font-semibold text-blue-700 dark:text-blue-300">✓ Applied</span>' : ''}
+            </div>
+          </button>
         `;
       }).join('');
+
+      const activeCard = cards.find(c => c.id === selectedJobId) || cards[0];
+      renderJobDetailPanel(activeCard);
+      fetchJobDetailsOnDemand(activeCard);
     }
 
     // ==========================================
