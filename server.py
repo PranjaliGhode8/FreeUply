@@ -661,7 +661,7 @@ _PUBLIC_CORS_PATHS = {
     "/api/match-profile",
     "/api/agent/draft-answers",
 }
-_SAFE_STATIC_FILES = {"/", "/index.html", "/about.html", "/CNAME"}
+_SAFE_STATIC_FILES = {"/", "/index.html", "/about.html", "/CNAME", "/favicon.svg"}
 _SAFE_PROOF_EXTS = (".png", ".jpg", ".jpeg", ".webp")
 _LIVE_JOBS_RESPONSE_CACHE = {}
 _LIVE_JOBS_CACHE_TTL = 120
