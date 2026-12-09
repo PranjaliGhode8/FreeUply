@@ -149,7 +149,7 @@
               </div>
               <p class="font-semibold text-black dark:text-white text-sm sm:text-base">Click to select resume or drag &amp; drop</p>
               <p class="text-xs sm:text-sm text-blue-950/65 dark:text-blue-200/75 mt-1">Supports PDF, DOCX, TXT • Auto-extracts skills, experience, education &amp; projects</p>
-              <input type="file" id="resume-file-input" accept=".pdf,.txt,.docx" class="hidden" onchange="handleFileSelected(event)">
+              <input type="file" id="resume-file-input" accept=".pdf,.txt,.docx" class="hidden" onclick="this.value=''" onchange="handleFileSelected(event)">
             </label>
 
             <!-- File uploaded status pill -->
@@ -1923,13 +1923,25 @@
 
     let autoAnalyzeTimer = null;
     function scheduleAutoAnalyzeResume() {
+      // User is actively editing/pasting fresh resume text — clear any previous file selection so pasted text is always used
+      const fileInput = document.getElementById('resume-file-input');
+      if (fileInput && fileInput.value) fileInput.value = '';
+      activeResumeFile = null;
+      activeExtractedPdfText = "";
+      const fileInfo = document.getElementById('file-info');
+      if (fileInfo) fileInfo.classList.add('hidden');
+      if (activeResumeObjectUrl) {
+        URL.revokeObjectURL(activeResumeObjectUrl);
+        activeResumeObjectUrl = null;
+      }
+
       if (autoAnalyzeTimer) clearTimeout(autoAnalyzeTimer);
       autoAnalyzeTimer = setTimeout(() => {
         const txt = (document.getElementById('resume-text-input')?.value || '').trim();
         if (txt.length >= 30) {
           analyzeResumeAndProceed({ autoScroll: false, silent: true });
         }
-      }, 600);
+      }, 500);
     }
 
     function handleResumeDragOver(e) {
@@ -1964,6 +1976,8 @@
     async function handleFileSelected(event) {
       const file = event.target.files[0];
       if (!file) return;
+      if (autoAnalyzeTimer) { clearTimeout(autoAnalyzeTimer); autoAnalyzeTimer = null; }
+      activeAnalyzeRunSeq += 1; // Cancel any in-flight previous resume analysis
 
       if (activeResumeObjectUrl) {
         URL.revokeObjectURL(activeResumeObjectUrl);
@@ -1975,6 +1989,21 @@
       activeExtractedPdfText = "";
       activeResumeBase64Payload = null;
       hasExtractedResume = false;
+      detectedSkills = [];
+      currentRoles = [];
+      const textArea = document.getElementById('resume-text-input');
+      if (textArea) textArea.value = "";
+
+      // Clear previous resume analysis UI immediately so stale Resume #1 details never linger
+      const panel = document.getElementById('resume-analysis-panel');
+      if (panel && !panel.classList.contains('hidden')) {
+        document.getElementById('analysis-candidate-heading').innerText = "Extracting fresh resume...";
+        document.getElementById('analysis-skills-list').innerHTML = `<span class="text-xs font-mono text-blue-950/65 dark:text-blue-200/80">Reading ${escHtml(file.name)}...</span>`;
+        document.getElementById('analysis-experience-text').innerText = "Extracting...";
+        document.getElementById('analysis-education-text').innerText = "Extracting...";
+        document.getElementById('analysis-projects-text').innerText = "Extracting...";
+        document.getElementById('analysis-overall-text').innerText = "Reading fresh resume document...";
+      }
 
       if (file.size <= 5 * 1024 * 1024) {
         const b64Reader = new FileReader();
@@ -2010,9 +2039,8 @@
       const extracted = await extractTextFromFileClient(file);
       if (extracted) {
         activeExtractedPdfText = extracted;
-        if (!document.getElementById('resume-text-input').value.trim()) {
-          document.getElementById('resume-text-input').value = extracted;
-        }
+        const textAreaEl = document.getElementById('resume-text-input');
+        if (textAreaEl) textAreaEl.value = extracted;
         document.getElementById('uploaded-resume-meta').innerText = `${Math.round(file.size / 1024)} KB • Extracting skills & projects...`;
       } else {
         document.getElementById('uploaded-resume-meta').innerText = `${Math.round(file.size / 1024)} KB • Analyzing document...`;
@@ -2641,7 +2669,7 @@
 
       try {
         // Phase A: Instant client-side extraction so Skills, Experience, Qualifications & Projects appear immediately
-        const effectiveText = textInput.trim() || activeExtractedPdfText || "";
+        const effectiveText = activeExtractedPdfText || textInput.trim() || "";
         let renderedPhaseA = false;
         if (effectiveText.length > 0) {
           syncCandidateProfileFromResumeText(effectiveText);
