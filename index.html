@@ -486,29 +486,6 @@
         <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-black dark:text-white text-center leading-tight">
           Verified Live Jobs Matched to Your Resume
         </h2>
-
-        <!-- Location Filter Control -->
-        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <div class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs">
-            <label for="location-select" class="text-xs text-black font-medium dark:text-blue-200/80">📍 Location:</label>
-            <select id="location-select" aria-label="Filter by location" onchange="renderRoles(true)" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
-              <option value="Pune_smart">Pune + India &amp; Eligible Remote</option>
-              <option value="Pune">Pune, Maharashtra Only</option>
-              <option value="India">All India &amp; Eligible Remote</option>
-              <option value="Bengaluru_smart">Bengaluru + India &amp; Eligible Remote</option>
-              <option value="Bengaluru">Bengaluru, Karnataka Only</option>
-              <option value="Mumbai_smart">Mumbai + India &amp; Eligible Remote</option>
-              <option value="Mumbai">Mumbai, Maharashtra Only</option>
-              <option value="Hyderabad_smart">Hyderabad + India &amp; Eligible Remote</option>
-              <option value="Hyderabad">Hyderabad, Telangana Only</option>
-              <option value="Chennai_smart">Chennai + India &amp; Eligible Remote</option>
-              <option value="Delhi NCR_smart">Delhi NCR + India &amp; Eligible Remote</option>
-              <option value="Nagpur">Nagpur, Maharashtra</option>
-              <option value="Remote">100% Remote (Eligible)</option>
-              <option value="all" selected>All Locations (Global)</option>
-            </select>
-          </div>
-        </div>
       </div>
 
       <!-- Direct Job URL Import & Autofill / Auto-Submit Controls -->
@@ -3498,8 +3475,6 @@
     };
 
     function applyDetectedLocationToDropdown(locObj, explicitFilter = '') {
-      const sel = document.getElementById('location-select');
-      if (!sel) return;
       let targetVal = explicitFilter || '';
       if (!targetVal && locObj && typeof locObj === 'object') {
         if ((locObj.country || '').toLowerCase() === 'india') {
@@ -3511,7 +3486,9 @@
           }
         }
       }
-      if (!targetVal) return;
+      if (targetVal) window._detectedLocationFilter = targetVal;
+      const sel = document.getElementById('location-select');
+      if (!sel || !targetVal) return;
 
       // Match case-insensitively against existing <option> values, or dynamically add a custom city option
       const existingOpt = Array.from(sel.options).find(o => o.value.toLowerCase() === targetVal.toLowerCase());
@@ -4497,7 +4474,7 @@
 
     function launchAllPortalsForFirstRole() {
       const firstRole = currentRoles[0] || MASTER_ROLES[0];
-      const loc = document.getElementById('location-select').value;
+      const loc = document.getElementById('location-select')?.value || window._detectedLocationFilter || 'all';
       launchAllPortals(firstRole.title, loc);
     }
 
@@ -5026,7 +5003,7 @@
       const pagBar = document.getElementById('jobs-pagination-bar');
       const catFilter = document.getElementById('category-filter') ? document.getElementById('category-filter').value : 'all';
       const sourceFilter = document.getElementById('source-filter') ? document.getElementById('source-filter').value : 'all';
-      const location = document.getElementById('location-select').value;
+      const location = document.getElementById('location-select')?.value || window._detectedLocationFilter || 'all';
       const sortMode = document.getElementById('sort-select') ? document.getElementById('sort-select').value : 'relevance';
       const hideApplied = document.getElementById('hide-applied-toggle') ? document.getElementById('hide-applied-toggle').checked : false;
 
