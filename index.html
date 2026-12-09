@@ -4919,7 +4919,7 @@
               ${applyUrl !== origUrl ? `<a href="${escHtml(applyUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">Application URL ↗</a>` : ''}
             </div>
 
-            <!-- Prominent Apply Now Direct Link + Secondary Actions -->
+            <!-- Prominent Apply Now Direct Link + Auto-Fill Assistant -->
             <div class="pt-2 flex flex-wrap items-center gap-2.5">
               <a href="${escHtml(applyUrl)}" target="_blank" rel="noopener noreferrer" data-cid="${safeCardId}" onclick="return handleApplyNowLinkClick(event, this.dataset.cid)" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-2.5 px-5 rounded-xl shadow-xs inline-flex items-center justify-center gap-2 transition">
                 <span>Apply Now</span>
@@ -4928,25 +4928,6 @@
               <button data-cid="${safeCardId}" onclick="verifyAndStartApply(this.dataset.cid)" class="bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100/85 text-white dark:text-black font-semibold text-xs py-2.5 px-4 rounded-xl shadow-xs inline-flex items-center gap-1.5 transition">
                 <span>Auto-Fill Assistant</span>
               </button>
-              <button data-cid="${safeCardId}" onclick="toggleCardApplied(this.dataset.cid)" class="py-2.5 px-3.5 rounded-xl text-xs font-semibold border transition ${isApplied ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300 border-blue-400 dark:border-blue-600' : 'bg-white dark:bg-black text-black/80 dark:text-blue-100 border-blue-200 dark:border-blue-800 hover:bg-blue-50'}">
-                ${isApplied ? '✓ Applied' : 'Mark Applied'}
-              </button>
-              <button data-cid="${safeCardId}" onclick="openPitchModal(this.dataset.cid)" class="py-2.5 px-3 rounded-xl text-xs font-medium text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/60 transition">
-                Application Summary
-              </button>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/60 rounded-xl px-3 py-2">
-              <span class="text-black/75 dark:text-blue-200/80">${escHtml(automationHint)}</span>
-              <span class="font-mono font-semibold text-blue-700 dark:text-blue-300 shrink-0">Status: ${escHtml(cardStatus)}</span>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-blue-950/65 dark:text-blue-200/75">
-              <span>Matches are based on your extracted resume skills, experience, and target roles.</span>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <span class="font-mono">Match feedback:</span>
-                <button type="button" data-cid="${safeCardId}" onclick="submitJobFeedback(this.dataset.cid, 'relevant')" class="px-2 py-0.5 rounded-md border text-[11px] font-semibold transition ${fbVerdict === 'relevant' ? 'bg-blue-600 text-white border-blue-700' : 'bg-white dark:bg-black text-black/80 dark:text-blue-200 border-blue-200 dark:border-blue-800 hover:bg-blue-50'}">👍 Relevant</button>
-                <button type="button" data-cid="${safeCardId}" onclick="submitJobFeedback(this.dataset.cid, 'not_relevant')" class="px-2 py-0.5 rounded-md border text-[11px] font-semibold transition ${fbVerdict === 'not_relevant' ? 'bg-black text-white dark:bg-white dark:text-black border-black' : 'bg-white dark:bg-black text-black/80 dark:text-blue-200 border-blue-200 dark:border-blue-800 hover:bg-blue-50'}">👎 Not Relevant</button>
-              </div>
             </div>
           </div>
 
