@@ -493,7 +493,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <!-- Direct Individual Job URL Verifier & Importer -->
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
-            <input type="url" id="direct-job-url-input" onkeydown="if(event.key==='Enter'){event.preventDefault();importDirectJobUrl();}" placeholder="Paste an individual job posting URL (Official Career Page, Workday, LinkedIn /jobs/view/..., Naukri, Indeed, Hirist)..." class="flex-1 bg-blue-50/50 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3.5 py-2 text-xs text-black dark:text-white placeholder-blue-900/45 dark:placeholder-blue-300/60 focus:outline-none focus:border-blue-600">
+            <input type="url" id="direct-job-url-input" onkeydown="if(event.key==='Enter'){event.preventDefault();importDirectJobUrl();}" placeholder="Paste an individual job posting URL (Official Career Page, Workday, LinkedIn /jobs/view/..., Naukri, Indeed, SimplyHired, Dice, Hirist)..." class="flex-1 bg-blue-50/50 dark:bg-black border border-blue-200 dark:border-blue-800/80 rounded-xl px-3.5 py-2 text-xs text-black dark:text-white placeholder-blue-900/45 dark:placeholder-blue-300/60 focus:outline-none focus:border-blue-600">
             <button type="button" id="btn-import-job-url" onclick="importDirectJobUrl()" class="px-4 py-2 rounded-xl bg-black hover:bg-blue-700 dark:bg-white dark:hover:bg-blue-100 text-white dark:text-black text-xs font-semibold transition shrink-0">
               Verify &amp; Import Posting
             </button>
@@ -1974,8 +1974,10 @@
         const portal = host.includes('linkedin.') ? 'LinkedIn'
           : (host.includes('naukri.') ? 'Naukri'
             : (host.includes('indeed.') ? 'Indeed'
-              : (host.includes('hirist.') ? 'Hirist'
-                : (host.includes('myworkdayjobs.') ? 'Workday' : 'Official Career Page'))));
+              : (host.includes('simplyhired.') ? 'SimplyHired'
+                : (host.includes('dice.') ? 'Dice'
+                  : (host.includes('hirist.') ? 'Hirist'
+                    : (host.includes('myworkdayjobs.') ? 'Workday' : 'Official Career Page'))))));
         importedJob = {
           id: `import_${Date.now()}`,
           title: `Imported Opening (${host})`,
@@ -4449,6 +4451,8 @@
         linkedin: `https://www.linkedin.com/jobs/search/?keywords=${encTitle}&location=${encLoc}&f_AL=true&f_TPR=r86400&f_EA=true&sortBy=DD`,
         naukri: `https://www.naukri.com/jobs-in-india?k=${encTitle}&l=${encLoc}&freshness=1`,
         indeed: `https://in.indeed.com/jobs?q=${encTitle}&l=${encLoc}&fromage=1&sort=date`,
+        simplyhired: `https://www.simplyhired.com/search?q=${encTitle}&l=${encLoc}&fdb=1`,
+        dice: `https://www.dice.com/jobs?q=${encTitle}&location=${encLoc}&filters.postedDate=ONE`,
         googleJobs: `https://www.google.com/search?q=${plusTitle}+jobs+in+${plusLoc}&ibp=htl;jobs#htichips=date_posted:today`,
         wellfound: `https://wellfound.com/jobs?role=${encTitle}&location=${encLoc}`,
         instahyre: `https://www.instahyre.com/search-jobs/?query=${encTitle}&location=${encLoc}`,
@@ -4464,6 +4468,8 @@
       window.open(links.linkedin, '_blank');
       window.open(links.naukri, '_blank');
       window.open(links.indeed, '_blank');
+      window.open(links.simplyhired, '_blank');
+      window.open(links.dice, '_blank');
       window.open(links.googleJobs, '_blank');
       window.open(links.wellfound, '_blank');
       window.open(links.instahyre, '_blank');

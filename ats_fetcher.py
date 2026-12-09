@@ -657,6 +657,11 @@ SOURCE_TRANSPARENCY_CATALOG = {
             "supported_alternative": "Paste an individual job posting URL to import & evaluate compatibility, then complete final login/OTP step manually.",
         },
         {
+            "platform": "SimplyHired & Dice",
+            "status": "No free public job-search REST API or RSS feed",
+            "supported_alternative": "Paste an individual SimplyHired or Dice job posting URL to verify & import, or launch filtered 24h portal searches directly.",
+        },
+        {
             "platform": "Google Jobs",
             "status": "Meta-index (Schema.org JobPosting) without free public REST feed",
             "supported_alternative": "Paste the underlying employer career page URL (Schema.org JobPosting JSON-LD supported directly).",
@@ -1097,7 +1102,7 @@ def import_verified_job_from_url(target_url):
         og_site = re.search(r'<meta[^>]+property=["\']og:site_name["\'][^>]+content=["\']([^"\']+)["\']', raw_html, re.I)
         if og_site:
             site_val = _strip_html(og_site.group(1))
-            if site_val.lower() not in ("linkedin", "indeed", "naukri.com", "greenhouse", "lever"):
+            if site_val.lower() not in ("linkedin", "indeed", "naukri.com", "greenhouse", "lever", "simplyhired", "dice"):
                 company = site_val
 
     parsed_u = urllib.parse.urlparse(url) if hasattr(urllib, "parse") else None
