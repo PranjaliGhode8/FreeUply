@@ -861,7 +861,7 @@ def _collapse_duplicate_jobs(jobs):
     return out
 
 
-def match_live_jobs_to_resume(resume_text, extracted_skills, limit=48, verify_live=True, return_meta=False, profile=None, discovery=None, confirmed_profile=None, location_filter=None):
+def match_live_jobs_to_resume(resume_text, extracted_skills, limit=120, verify_live=True, return_meta=False, profile=None, discovery=None, confirmed_profile=None, location_filter=None):
     """Discover transferable roles and match, explain, and live-verify real ATS jobs."""
     all_valid = [
         _finalize_verified_job_fields(
@@ -889,11 +889,11 @@ def match_live_jobs_to_resume(resume_text, extracted_skills, limit=48, verify_li
         jobs,
         profile=profile,
         discovery=discovery,
-        limit=max(limit * 4, 80),
+        limit=max(limit * 2, 160),
         confirmed_profile=confirmed_profile,
         location_filter=location_filter,
     )
-    ranked_candidates = _collapse_duplicate_jobs(scored["jobs"])[:max(limit * 2, 32)]
+    ranked_candidates = _collapse_duplicate_jobs(scored["jobs"])[:max(limit, 80)]
 
     if not verify_live:
         out = ranked_candidates[:limit]
@@ -901,7 +901,7 @@ def match_live_jobs_to_resume(resume_text, extracted_skills, limit=48, verify_li
             return out, {"filtered_out_count": 0, "reasons": [], "discovery": discovery, "applied_location_filter": scored.get("applied_location_filter", "all")}
         return out
 
-    ver = job_verifier.verify_jobs_batch(ranked_candidates, max_needed=min(limit, 30), max_workers=16, use_cache=True)
+    ver = job_verifier.verify_jobs_batch(ranked_candidates, max_needed=min(limit, 80), max_workers=20, use_cache=True)
     ver["discovery"] = discovery
     ver["applied_location_filter"] = scored.get("applied_location_filter", "all")
     if return_meta:

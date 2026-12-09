@@ -581,7 +581,7 @@ def analyze_resume_text(text, profile=None, confirmed_profile=None, location_fil
     # Merge verified live exact ATS jobs across all discovered transferable roles
     try:
         live_matches, lver = ats_fetcher.match_live_jobs_to_resume(
-            text, extracted_skills, limit=30, verify_live=True, return_meta=True,
+            text, extracted_skills, limit=120, verify_live=True, return_meta=True,
             profile=profile, discovery=discovery, confirmed_profile=confirmed_profile, location_filter=location_filter
         )
         applied_loc_filter = lver.get("applied_location_filter") or applied_loc_filter
@@ -598,6 +598,7 @@ def analyze_resume_text(text, profile=None, confirmed_profile=None, location_fil
 
     tier_order = {"High Match": 0, "Transferable Match": 1, "Career Transition": 2, "Low Match": 3}
     matched_roles.sort(key=lambda x: (
+        career_matcher._source_priority(x),
         1 if x.get("insufficient_jd") else 0,
         0 if x.get("pinned_role_match") else 1,
         x.get("geo_priority", 2),
@@ -802,7 +803,7 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 "all": "production support application support incident management kubernetes linux sql devops sre generative ai rag langchain llm figma ui/ux",
             }
             prompt = track_prompts.get(track, track_prompts["all"])
-            live_roles, meta = ats_fetcher.match_live_jobs_to_resume(prompt, prompt.split(), limit=48, verify_live=True, return_meta=True)
+            live_roles, meta = ats_fetcher.match_live_jobs_to_resume(prompt, prompt.split(), limit=120, verify_live=True, return_meta=True)
             if track in ("all", "support"):
                 curated_meta = search_live_jobs("", "", return_meta=True)
                 seen = {(r.get("direct_apply_url") or "").split("#")[0].rstrip("/").lower() for r in live_roles}

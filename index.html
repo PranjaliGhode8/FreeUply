@@ -570,6 +570,9 @@
           <div id="roles-grid" role="listbox" aria-label="Matched job listings" class="flex-1 overflow-y-auto divide-y divide-blue-100 dark:divide-blue-900/50">
             <!-- Injected via JavaScript -->
           </div>
+          <div id="jobs-pagination-bar" class="hidden px-3 py-2.5 border-t border-blue-100 dark:border-blue-900/60 bg-blue-50/50 dark:bg-black/80 flex items-center justify-between gap-2 shrink-0 text-xs">
+            <!-- Pagination controls injected via JavaScript -->
+          </div>
         </div>
 
         <!-- Right Panel: Scrollable Selected Job Details -->
@@ -1890,10 +1893,11 @@
       const pubJobs = await fetchPublicAtsJobsClientSide();
       if (pubJobs.length > 0) {
         const resumeSrc = (document.getElementById('resume-text-input')?.value?.trim() || activeExtractedPdfText || '');
-        currentRoles = resumeSrc ? scoreAndExplainJobsJS(pubJobs.slice(0, 40), resumeSrc) : pubJobs.slice(0, 30);
+        currentRoles = resumeSrc ? scoreAndExplainJobsJS(pubJobs.slice(0, 150), resumeSrc) : pubJobs.slice(0, 120);
       } else {
         currentRoles = [...MASTER_ROLES];
       }
+      currentJobsPage = 1;
       renderRoles();
     }
 
@@ -3927,7 +3931,7 @@
           renderCareerPathsUI();
           const pubAts = await fetchPublicAtsJobsClientSide();
           const basePool = [...filterRolesForResumeText(`${ep.primary_title} ${ep.core_skills.join(' ')}`), ...(pubAts || [])];
-          currentRoles = scoreAndExplainJobsJS(basePool, resumeText, customProfile, discoveredCareerPaths, document.getElementById('location-select')?.value || locFilterVal).slice(0, 48);
+          currentRoles = scoreAndExplainJobsJS(basePool, resumeText, customProfile, discoveredCareerPaths, document.getElementById('location-select')?.value || locFilterVal).slice(0, 150);
         }
 
         const fb = document.getElementById('ep-save-feedback');
@@ -4443,6 +4447,7 @@
       }
 
       return out.sort((a, b) =>
+        getSourcePriorityJS(a) - getSourcePriorityJS(b) ||
         (a.insufficient_jd ? 1 : 0) - (b.insufficient_jd ? 1 : 0) ||
         (b.pinned_role_match ? 1 : 0) - (a.pinned_role_match ? 1 : 0) ||
         (a.geo_priority ?? 2) - (b.geo_priority ?? 2) ||
@@ -4629,6 +4634,21 @@
     let selectedJobId = null;
     let isMobileDetailOpen = false;
     const jobDetailsCache = {};
+    const JOBS_PER_PAGE = 25;
+    let currentJobsPage = 1;
+
+    function getSourcePriorityJS(job) {
+      const blob = `${job.source || ''} ${job.portal_type || ''} ${job.application_url || ''} ${job.direct_apply_url || ''}`.toLowerCase();
+      return (blob.includes('naukri') || blob.includes('linkedin')) ? 0 : 1;
+    }
+
+    function goToJobsPage(pageNum) {
+      currentJobsPage = Math.max(1, Number(pageNum) || 1);
+      selectedJobId = null;
+      const grid = document.getElementById('roles-grid');
+      if (grid) grid.scrollTop = 0;
+      renderRoles(false);
+    }
 
     function updateMobileSplitVisibility() {
       const listPanel = document.getElementById('job-list-panel');
@@ -5081,8 +5101,10 @@
       }
     }
 
-    function renderRoles() {
+    function renderRoles(resetPage = false) {
+      if (resetPage) currentJobsPage = 1;
       const grid = document.getElementById('roles-grid');
+      const pagBar = document.getElementById('jobs-pagination-bar');
       const catFilter = document.getElementById('category-filter') ? document.getElementById('category-filter').value : 'all';
       const sourceFilter = document.getElementById('source-filter') ? document.getElementById('source-filter').value : 'all';
       const location = document.getElementById('location-select').value;
@@ -5127,6 +5149,8 @@
       }
 
       cards.sort((a, b) => {
+        const srcDiff = getSourcePriorityJS(a) - getSourcePriorityJS(b);
+        if (srcDiff !== 0) return srcDiff;
         const tierRank = { 'High Match': 0, 'Transferable Match': 1, 'Career Transition': 2, 'Low Match': 3 };
         const aRank = tierRank[a.match_tier] ?? 3;
         const bRank = tierRank[b.match_tier] ?? 3;
@@ -5148,6 +5172,12 @@
 
       lastRenderedCards = cards;
 
+      const totalPages = Math.max(1, Math.ceil(cards.length / JOBS_PER_PAGE));
+      if (currentJobsPage > totalPages) currentJobsPage = 1;
+      const startIdx = (currentJobsPage - 1) * JOBS_PER_PAGE;
+      const endIdx = Math.min(cards.length, startIdx + JOBS_PER_PAGE);
+      const pageCards = cards.slice(startIdx, endIdx);
+
       const countBadge = document.getElementById('role-count-badge');
       if (countBadge) {
         const suffix = lastFilteredOutCount > 0 ? ` (${lastFilteredOutCount} expired/search removed)` : '';
@@ -5155,7 +5185,9 @@
       }
       const splitCount = document.getElementById('split-list-count');
       if (splitCount) {
-        splitCount.innerText = `${cards.length} open`;
+        splitCount.innerText = cards.length > JOBS_PER_PAGE
+          ? `${startIdx + 1}–${endIdx} of ${cards.length} (Page ${currentJobsPage}/${totalPages})`
+          : `${cards.length} open`;
       }
 
       if (cards.length === 0) {
@@ -5168,17 +5200,18 @@
             <p class="text-xs mt-1">Expired postings, closed roles, and generic search URLs are automatically filtered out.</p>
           </div>
         `;
+        if (pagBar) pagBar.classList.add('hidden');
         renderJobDetailPanel(null);
         return;
       }
 
-      // Auto-select the first relevant job if nothing selected or previous selection was filtered out
-      if (!selectedJobId || !cards.some(c => c.id === selectedJobId)) {
-        selectedJobId = cards[0].id;
+      // Auto-select the first relevant job on the active page if nothing selected or selection isn't on this page
+      if (!selectedJobId || !pageCards.some(c => c.id === selectedJobId)) {
+        selectedJobId = pageCards[0].id;
       }
       updateMobileSplitVisibility();
 
-      grid.innerHTML = cards.map((r) => {
+      grid.innerHTML = pageCards.map((r) => {
         const jobLocation = r.location || 'Not specified';
         const jobSource = r.source || r.portal_type || 'Official Career Page';
         const datePostedText = (r.date_posted || r.date_posted_str || '').trim();
@@ -5225,9 +5258,30 @@
         `;
       }).join('');
 
-      const activeCard = cards.find(c => c.id === selectedJobId) || cards[0];
+      const activeCard = pageCards.find(c => c.id === selectedJobId) || pageCards[0];
       renderJobDetailPanel(activeCard);
       fetchJobDetailsOnDemand(activeCard);
+
+      if (pagBar) {
+        if (totalPages <= 1) {
+          pagBar.classList.add('hidden');
+          pagBar.innerHTML = '';
+        } else {
+          const pageButtons = [];
+          for (let p = 1; p <= totalPages; p++) {
+            const isCurr = p === currentJobsPage;
+            pageButtons.push(`
+              <button type="button" onclick="goToJobsPage(${p})" class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold transition ${isCurr ? 'bg-blue-600 text-white' : 'bg-white dark:bg-[#060b16] text-black dark:text-blue-200 border border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-950'}">${p}</button>
+            `);
+          }
+          pagBar.innerHTML = `
+            <button type="button" onclick="goToJobsPage(${currentJobsPage - 1})" ${currentJobsPage <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg font-semibold text-[11px] border border-blue-200 dark:border-blue-800 bg-white dark:bg-[#060b16] text-black dark:text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-blue-50 dark:hover:bg-blue-950 transition">← Prev</button>
+            <div class="flex flex-wrap items-center justify-center gap-1">${pageButtons.join('')}</div>
+            <button type="button" onclick="goToJobsPage(${currentJobsPage + 1})" ${currentJobsPage >= totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg font-semibold text-[11px] border border-blue-200 dark:border-blue-800 bg-white dark:bg-[#060b16] text-black dark:text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-blue-50 dark:hover:bg-blue-950 transition">Next →</button>
+          `;
+          pagBar.classList.remove('hidden');
+        }
+      }
     }
 
     // ==========================================

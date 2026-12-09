@@ -1428,7 +1428,15 @@ def _build_individual_job_explanation(job, ats, best_role, seniority_gap=False):
     return sentence.strip()
 
 
-def score_and_explain_jobs(resume_text, jobs, profile=None, discovery=None, limit=48, confirmed_profile=None, location_filter=None):
+def _source_priority(job):
+    """Prioritize verified Naukri and LinkedIn postings at the top (0), followed by official career pages (1)."""
+    src = f"{job.get('source', '')} {job.get('portal_type', '')} {job.get('application_url', '')} {job.get('direct_apply_url', '')}".lower()
+    if "naukri" in src or "linkedin" in src:
+        return 0
+    return 1
+
+
+def score_and_explain_jobs(resume_text, jobs, profile=None, discovery=None, limit=120, confirmed_profile=None, location_filter=None):
     """
     Score real ATS jobs individually against the candidate's (optionally user-confirmed) profile,
     applying geo-eligibility prioritization and per-job explanations.
@@ -1514,6 +1522,7 @@ def score_and_explain_jobs(resume_text, jobs, profile=None, discovery=None, limi
         item.pop("ats_breakdown", None)
         item.pop("assessment_status", None)
         item["_rank_tuple"] = (
+            _source_priority(item),
             1 if item["insufficient_jd"] else 0,
             0 if is_pinned_match else 1,
             0 if tier in ("High Match", "Transferable Match") else 1,
