@@ -484,15 +484,8 @@
           Verified Live Jobs Matched to Your Resume
         </h2>
 
-        <!-- Dynamic Search, Location, Domain, Sort & Tracking Filter Controls -->
+        <!-- Location Filter Control -->
         <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <div class="flex items-center gap-1.5 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3 py-1.5 rounded-xl shadow-xs">
-            <input type="search" id="live-search-input" aria-label="Search roles, skills, or companies" onkeydown="if(event.key==='Enter'){event.preventDefault();executeLiveJobSearch();}" placeholder="Search role, skill, company..." class="bg-transparent text-xs sm:text-sm text-black dark:text-white placeholder-blue-900/45 dark:placeholder-blue-300/60 focus:outline-none w-52 sm:w-72">
-            <button type="button" onclick="executeLiveJobSearch()" class="px-2.5 py-1 rounded-lg bg-black dark:bg-white text-white dark:text-black text-xs font-semibold hover:opacity-90 transition">
-              Search
-            </button>
-          </div>
-
           <div class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs">
             <label for="location-select" class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">📍 Location:</label>
             <select id="location-select" aria-label="Filter by location" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
@@ -512,53 +505,6 @@
               <option value="all" selected>All Locations (Global)</option>
             </select>
           </div>
-
-          <div class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs">
-            <label for="category-filter" class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">🏷️ Domain:</label>
-            <select id="category-filter" aria-label="Filter by domain" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
-              <option value="all">All Domains</option>
-              <option value="Frontend & UI Engineering">Frontend &amp; UI Engineering</option>
-              <option value="Software & API Engineering">Software &amp; API Eng</option>
-              <option value="Support & Technical Operations">Support &amp; Technical Ops</option>
-              <option value="Solutions & Customer Engineering">Solutions &amp; Customer Eng</option>
-              <option value="DevOps & Infrastructure">DevOps &amp; SRE</option>
-              <option value="Generative AI & LLMs">Generative AI &amp; LLMs</option>
-              <option value="QA & Reliability">QA &amp; Reliability</option>
-              <option value="Data & Analytics">Data &amp; Analytics</option>
-              <option value="UI/UX & Product Design">UI/UX &amp; Product Design</option>
-            </select>
-          </div>
-
-          <div class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs">
-            <label for="source-filter" class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">🌐 Source:</label>
-            <select id="source-filter" aria-label="Filter by source platform" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
-              <option value="all" selected>All Trusted Sources</option>
-              <option value="Workday">Workday Career Pages</option>
-              <option value="Greenhouse">Greenhouse Career Pages</option>
-              <option value="Lever">Lever Career Pages</option>
-              <option value="Ashby">Ashby Career Pages</option>
-              <option value="SmartRecruiters">SmartRecruiters Career Pages</option>
-              <option value="Breezy HR">Breezy HR Career Pages</option>
-              <option value="LinkedIn">LinkedIn (Imported URL)</option>
-              <option value="Naukri">Naukri (Imported URL)</option>
-              <option value="Indeed">Indeed (Imported URL)</option>
-              <option value="Hirist">Hirist (Imported URL)</option>
-            </select>
-          </div>
-
-          <div class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs">
-            <label for="sort-select" class="text-xs text-blue-950/65 font-medium dark:text-blue-200/80">⇅ Sort:</label>
-            <select id="sort-select" aria-label="Sort jobs" onchange="renderRoles()" class="bg-transparent text-xs sm:text-sm font-semibold text-black dark:text-white focus:outline-none cursor-pointer">
-              <option value="relevance" selected>Best Relevance</option>
-              <option value="recent">Most Recent</option>
-              <option value="applicants">Fewest Applicants</option>
-            </select>
-          </div>
-
-          <label class="flex items-center gap-2 bg-white dark:bg-[#060b16] border border-blue-200 dark:border-blue-900/70 px-3.5 py-2 rounded-xl shadow-xs cursor-pointer text-xs sm:text-sm font-semibold text-black/85 dark:text-blue-100">
-            <input type="checkbox" id="hide-applied-toggle" onchange="renderRoles()" class="rounded text-black">
-            <span>Hide Applied</span>
-          </label>
         </div>
       </div>
 
@@ -597,7 +543,7 @@
       <div id="query-expansion-banner" class="hidden p-3.5 rounded-2xl bg-blue-50/70 dark:bg-[#060b16] border border-blue-200 dark:border-blue-800/80 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span id="query-expansion-title" class="text-xs font-mono font-bold text-blue-800 dark:text-blue-300"></span>
-          <button type="button" onclick="document.getElementById('live-search-input').value='';loadVerifiedLiveJobs('all');" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline">Clear Search</button>
+          <button type="button" onclick="renderQueryExpansionBanner(null);loadVerifiedLiveJobs('all');" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline">Clear Search</button>
         </div>
         <div id="query-expansion-chips" class="flex flex-wrap gap-1.5"></div>
       </div>
@@ -1951,8 +1897,8 @@
       renderRoles();
     }
 
-    async function executeLiveJobSearch() {
-      const q = (document.getElementById('live-search-input')?.value || '').trim();
+    async function executeLiveJobSearch(overrideQuery = null) {
+      const q = ((overrideQuery !== null ? overrideQuery : document.getElementById('live-search-input')?.value) || '').trim();
       const loc = document.getElementById('location-select')?.value || 'all';
       const locParam = loc === 'all' ? '' : loc;
       if (!q) {
@@ -4508,7 +4454,7 @@
       const box = document.getElementById('live-search-input');
       if (box) box.value = roleTitle;
       goToResultsPage();
-      executeLiveJobSearch();
+      executeLiveJobSearch(roleTitle);
     }
 
     function renderCareerPathsUI() {
@@ -5137,7 +5083,7 @@
 
     function renderRoles() {
       const grid = document.getElementById('roles-grid');
-      const catFilter = document.getElementById('category-filter').value;
+      const catFilter = document.getElementById('category-filter') ? document.getElementById('category-filter').value : 'all';
       const sourceFilter = document.getElementById('source-filter') ? document.getElementById('source-filter').value : 'all';
       const location = document.getElementById('location-select').value;
       const sortMode = document.getElementById('sort-select') ? document.getElementById('sort-select').value : 'relevance';
