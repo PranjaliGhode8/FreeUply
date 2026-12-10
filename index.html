@@ -1905,6 +1905,17 @@
       } else {
         showUploadView();
       }
+      try {
+        const importParam = new URLSearchParams(window.location.search).get('import');
+        if (importParam) {
+          showResultsView();
+          const inp = document.getElementById('direct-job-url-input');
+          if (inp) {
+            inp.value = importParam;
+            setTimeout(() => importDirectJobUrl(), 300);
+          }
+        }
+      } catch (_) {}
       syncToChromeExtension();
     });
 
@@ -2413,8 +2424,19 @@
       const inp = document.getElementById('direct-job-url-input');
       const fb = document.getElementById('direct-job-url-feedback');
       const btn = document.getElementById('btn-import-job-url');
-      const rawUrl = (inp?.value || '').trim();
+      let rawUrl = (inp?.value || '').trim();
       if (!fb) return;
+      // Normalize LinkedIn search-results/?currentJobId=12345 URLs to individual /jobs/view/12345/
+      try {
+        const uObj = new URL(rawUrl);
+        if (uObj.hostname.toLowerCase().includes('linkedin.') && !uObj.pathname.toLowerCase().includes('/jobs/view/')) {
+          const cid = uObj.searchParams.get('currentJobId');
+          if (cid && /^\d+$/.test(cid)) {
+            rawUrl = `https://www.linkedin.com/jobs/view/${cid}/`;
+            if (inp) inp.value = rawUrl;
+          }
+        }
+      } catch (_) {}
       fb.classList.remove('hidden', 'text-blue-700', 'dark:text-blue-300', 'text-red-600', 'dark:text-red-400');
       if (!rawUrl) {
         fb.classList.add('text-red-600', 'dark:text-red-400');

@@ -182,6 +182,57 @@ UNTRUSTED_AGGREGATOR_DOMAINS = (
 )
 
 
+def detect_portal_from_url(url):
+    """Identify the hiring platform/ATS name from a job posting URL."""
+    host = (urllib.parse.urlparse((url or "").strip()).hostname or "").lower()
+    if "linkedin." in host:
+        return "LinkedIn"
+    if "naukri." in host:
+        return "Naukri"
+    if "indeed." in host:
+        return "Indeed"
+    if "simplyhired." in host:
+        return "SimplyHired"
+    if "dice." in host:
+        return "Dice"
+    if "hirist." in host:
+        return "Hirist"
+    if "myworkdayjobs." in host or "workday." in host:
+        return "Workday"
+    if "greenhouse." in host:
+        return "Greenhouse"
+    if "lever.co" in host:
+        return "Lever"
+    if "ashbyhq." in host:
+        return "Ashby"
+    if "smartrecruiters." in host:
+        return "SmartRecruiters"
+    if "breezy.hr" in host:
+        return "Breezy HR"
+    if "icims." in host:
+        return "iCIMS"
+    if "zohorecruit." in host:
+        return "Zoho Recruit"
+    if "keka." in host:
+        return "Keka"
+    return "Official Career Page"
+
+
+def normalize_job_url(url):
+    """Normalize supported portal URLs (e.g. LinkedIn ?currentJobId=... -> /jobs/view/<id>/)."""
+    raw = (url or "").strip()
+    if not raw:
+        return ""
+    parsed = urllib.parse.urlparse(raw)
+    host = (parsed.hostname or "").lower()
+    if "linkedin." in host and "/jobs/view/" not in parsed.path.lower():
+        qs = urllib.parse.parse_qs(parsed.query)
+        job_id = (qs.get("currentJobId") or [""])[0].strip()
+        if job_id.isdigit():
+            return f"https://www.linkedin.com/jobs/view/{job_id}/"
+    return raw
+
+
 def is_untrusted_aggregator_url(url):
     """Return (True, reason) if URL belongs to a third-party aggregator, scraper, or content farm."""
     raw = (url or "").strip()

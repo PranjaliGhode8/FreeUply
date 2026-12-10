@@ -48,6 +48,17 @@ DEFAULT_ATS_SOURCES = {
         ("coinbase", "Coinbase"),
         ("anthropic", "Anthropic"),
         ("airtable", "Airtable"),
+        ("intercom", "Intercom"),
+        ("datadog", "Datadog"),
+        ("pagerduty", "PagerDuty"),
+        ("hubspot", "HubSpot"),
+        ("launchdarkly", "LaunchDarkly"),
+        ("braze", "Braze"),
+        ("algolia", "Algolia"),
+        ("contentful", "Contentful"),
+        ("confluent", "Confluent"),
+        ("fastly", "Fastly"),
+        ("sentry", "Sentry"),
     ],
     "lever": [
         ("meesho", "Meesho"),
@@ -1083,7 +1094,7 @@ def import_verified_job_from_url(target_url):
     LinkedIn, Naukri, Indeed, Hirist, etc.). Rejects search URLs and untrusted aggregators.
     Never fabricates posting dates or missing fields.
     """
-    url = (target_url or "").strip()
+    url = job_verifier.normalize_job_url(target_url)
     if not url:
         return {"ok": False, "error": "Please enter a job posting URL."}
     ssrf_bad, ssrf_msg = job_verifier.is_blocked_ssrf_url(url)

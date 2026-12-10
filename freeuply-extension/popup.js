@@ -116,3 +116,33 @@ document.getElementById("fill-now").addEventListener("click", () => {
     });
   });
 });
+
+document.getElementById("capture-job").addEventListener("click", () => {
+  const statusEl = document.getElementById("status");
+  chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
+    if (!tabs[0] || !tabs[0].url) return;
+    let jobUrl = tabs[0].url;
+    try {
+      const u = new URL(jobUrl);
+      if (u.hostname.toLowerCase().includes("linkedin.") && !u.pathname.toLowerCase().includes("/jobs/view/")) {
+        const cid = u.searchParams.get("currentJobId");
+        if (cid && /^\d+$/.test(cid)) {
+          jobUrl = `https://www.linkedin.com/jobs/view/${cid}/`;
+        }
+      }
+    } catch (_) {}
+
+    statusEl.innerText = "Sending job to FreeUply...";
+    for (const base of ["http://127.0.0.1:5050", "http://localhost:5050"]) {
+      try {
+        const res = await fetch(`${base}/api/job-from-url?url=${encodeURIComponent(jobUrl)}`);
+        const data = await res.json();
+        if (res.ok && data.ok && data.job) {
+          statusEl.innerText = `Imported: ${data.job.title} (${data.job.source})`;
+          return;
+        }
+      } catch (_) {}
+    }
+    chrome.tabs.create({ url: `https://freeuply.in/?import=${encodeURIComponent(jobUrl)}#results` });
+  });
+});
