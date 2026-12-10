@@ -23,75 +23,10 @@ DB_PATH = os.path.join(BASE_DIR, "jobs.db")
 
 USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 
-# Curated active official company career portals (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Breezy HR)
-DEFAULT_ATS_SOURCES = {
-    "greenhouse": [
-        ("postman", "Postman"),
-        ("browserstack", "BrowserStack"),
-        ("razorpay", "Razorpay"),
-        ("zscaler", "Zscaler"),
-        ("mongodb", "MongoDB"),
-        ("elastic", "Elastic"),
-        ("okta", "Okta"),
-        ("rubrik", "Rubrik"),
-        ("twilio", "Twilio"),
-        ("grafanalabs", "Grafana Labs"),
-        ("cockroachlabs", "Cockroach Labs"),
-        ("gitlab", "GitLab"),
-        ("databricks", "Databricks"),
-        ("canonical", "Canonical"),
-        ("groww", "Groww"),
-        ("stripe", "Stripe"),
-        ("figma", "Figma"),
-        ("discord", "Discord"),
-        ("cloudflare", "Cloudflare"),
-        ("coinbase", "Coinbase"),
-        ("anthropic", "Anthropic"),
-        ("airtable", "Airtable"),
-        ("intercom", "Intercom"),
-        ("datadog", "Datadog"),
-        ("pagerduty", "PagerDuty"),
-        ("hubspot", "HubSpot"),
-        ("launchdarkly", "LaunchDarkly"),
-        ("braze", "Braze"),
-        ("algolia", "Algolia"),
-        ("contentful", "Contentful"),
-        ("confluent", "Confluent"),
-        ("fastly", "Fastly"),
-        ("sentry", "Sentry"),
-    ],
-    "lever": [
-        ("meesho", "Meesho"),
-        ("cred", "CRED"),
-        ("paytm", "Paytm"),
-        ("palantir", "Palantir"),
-    ],
-    "ashby": [
-        ("linear", "Linear"),
-        ("notion", "Notion"),
-        ("perplexity", "Perplexity"),
-        ("retool", "Retool"),
-        ("vercel", "Vercel"),
-        ("openai", "OpenAI"),
-        ("ramp", "Ramp"),
-        ("cohere", "Cohere"),
-        ("elevenlabs", "ElevenLabs"),
-        ("harvey", "Harvey"),
-        ("replit", "Replit"),
-    ],
-    "workday": [
-        ("citi", "wd5", "2", "Citi"),
-        ("salesforce", "wd12", "External_Career_Site", "Salesforce"),
-    ],
-    "smartrecruiters": [
-        ("BoschGroup", "Bosch"),
-        ("NielsenIQ", "NielsenIQ"),
-        ("WesternDigital", "Western Digital"),
-    ],
-    "breezy": [
-        ("breezy", "Breezy HR"),
-    ],
-}
+from ats_boards_500 import ATS_BOARDS_500
+
+# Curated active official company career portals (500+ companies across Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Breezy HR)
+DEFAULT_ATS_SOURCES = ATS_BOARDS_500
 
 KNOWN_SKILLS = [
     "javascript", "typescript", "react", "next.js", "vue.js", "angular", "html", "css",
@@ -105,7 +40,7 @@ KNOWN_SKILLS = [
 ]
 
 
-def _http_json(url, method="GET", payload=None, timeout=8):
+def _http_json(url, method="GET", payload=None, timeout=4):
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     data = None
     if payload is not None:
@@ -745,7 +680,7 @@ def fetch_all_live_jobs(force_refresh=False, ttl_seconds=900):
     tasks = []
     source_stats = {}
     t_start = datetime.datetime.now(datetime.timezone.utc)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=20) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=40) as pool:
         def _run_labeled(label, fn, *args):
             s0 = datetime.datetime.now(datetime.timezone.utc)
             try:

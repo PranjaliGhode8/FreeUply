@@ -2100,15 +2100,35 @@
         ['grafanalabs', 'Grafana Labs'], ['cockroachlabs', 'Cockroach Labs'], ['gitlab', 'GitLab'],
         ['databricks', 'Databricks'], ['canonical', 'Canonical'], ['groww', 'Groww'],
         ['stripe', 'Stripe'], ['figma', 'Figma'], ['cloudflare', 'Cloudflare'],
-        ['coinbase', 'Coinbase'], ['anthropic', 'Anthropic'], ['airtable', 'Airtable']
+        ['coinbase', 'Coinbase'], ['anthropic', 'Anthropic'], ['airtable', 'Airtable'],
+        ['intercom', 'Intercom'], ['datadog', 'Datadog'], ['pagerduty', 'PagerDuty'],
+        ['hubspot', 'HubSpot'], ['launchdarkly', 'LaunchDarkly'], ['braze', 'Braze'],
+        ['algolia', 'Algolia'], ['contentful', 'Contentful'], ['confluent', 'Confluent'],
+        ['fastly', 'Fastly'], ['sentry', 'Sentry'], ['zendesk', 'Zendesk'],
+        ['freshworks', 'Freshworks'], ['gusto', 'Gusto'], ['plaid', 'Plaid'],
+        ['brex', 'Brex'], ['affirm', 'Affirm'], ['adyen', 'Adyen'],
+        ['asana', 'Asana'], ['webflow', 'Webflow'], ['canva', 'Canva'],
+        ['dropbox', 'Dropbox'], ['amplitude', 'Amplitude'], ['mixpanel', 'Mixpanel'],
+        ['fivetran', 'Fivetran'], ['airbyte', 'Airbyte'], ['clickhouse', 'ClickHouse'],
+        ['snyk', 'Snyk'], ['wiz', 'Wiz'], ['vanta', 'Vanta'],
+        ['drata', 'Drata'], ['1password', '1Password'], ['tailscale', 'Tailscale'],
+        ['circleci', 'CircleCI'], ['netlify', 'Netlify'], ['digitalocean', 'DigitalOcean'],
+        ['newrelic', 'New Relic'], ['redis', 'Redis'], ['temporal', 'Temporal'],
+        ['grammarly', 'Grammarly'], ['calendly', 'Calendly'], ['klaviyo', 'Klaviyo'],
+        ['swiggy', 'Swiggy'], ['zomato', 'Zomato'], ['phonepe', 'PhonePe'],
+        ['juspay', 'Juspay'], ['chargebee', 'Chargebee'], ['clevertap', 'CleverTap'],
+        ['whatfix', 'Whatfix'], ['darwinbox', 'Darwinbox'], ['urbancompany', 'Urban Company']
       ];
-      const lvBoards = [['cred', 'CRED'], ['meesho', 'Meesho'], ['paytm', 'Paytm'], ['palantir', 'Palantir']];
+      const lvBoards = [['cred', 'CRED'], ['meesho', 'Meesho'], ['paytm', 'Paytm'], ['palantir', 'Palantir'], ['spotify', 'Spotify'], ['atlassian', 'Atlassian'], ['plaid', 'Plaid']];
       const ashBoards = [
         ['linear', 'Linear'], ['notion', 'Notion'], ['perplexity', 'Perplexity'],
         ['retool', 'Retool'], ['vercel', 'Vercel'], ['openai', 'OpenAI'], ['ramp', 'Ramp'],
-        ['cohere', 'Cohere'], ['elevenlabs', 'ElevenLabs'], ['harvey', 'Harvey'], ['replit', 'Replit']
+        ['cohere', 'Cohere'], ['elevenlabs', 'ElevenLabs'], ['harvey', 'Harvey'], ['replit', 'Replit'],
+        ['supabase', 'Supabase'], ['posthog', 'PostHog'], ['clay', 'Clay'], ['attio', 'Attio'],
+        ['resend', 'Resend'], ['langchain', 'LangChain'], ['pinecone', 'Pinecone'], ['clerk', 'Clerk'],
+        ['workos', 'WorkOS'], ['glean', 'Glean'], ['anysphere', 'Cursor'], ['cognition', 'Cognition']
       ];
-      const srBoards = [['BoschGroup', 'Bosch'], ['NielsenIQ', 'NielsenIQ'], ['WesternDigital', 'Western Digital']];
+      const srBoards = [['BoschGroup', 'Bosch'], ['NielsenIQ', 'NielsenIQ'], ['WesternDigital', 'Western Digital'], ['Visa', 'Visa'], ['Capgemini', 'Capgemini'], ['Wipro', 'Wipro']];
 
       const tasks = [
         ...ghBoards.map(async ([slug, co]) => {
@@ -5338,6 +5358,9 @@
               </a>
               <button data-cid="${safeCardId}" onclick="verifyAndStartApply(this.dataset.cid)" class="bg-white hover:bg-blue-50 dark:bg-black dark:hover:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-600 dark:border-blue-500 font-semibold text-sm py-2 px-4 rounded-full shadow-xs inline-flex items-center gap-1.5 transition">
                 <span>Auto-Fill Assistant</span>
+              </button>
+              <button type="button" data-url="${escHtml(applyUrl)}" onclick="navigator.clipboard?.writeText(this.dataset.url); this.innerText='Copied Link!'; setTimeout(() => this.innerText='Copy Link', 1800);" class="bg-white hover:bg-blue-50 dark:bg-black dark:hover:bg-blue-950 text-black dark:text-white border border-blue-200 dark:border-blue-800 font-semibold text-sm py-2 px-4 rounded-full shadow-xs inline-flex items-center gap-1.5 transition">
+                Copy Link
               </button>
             </div>
           </div>
