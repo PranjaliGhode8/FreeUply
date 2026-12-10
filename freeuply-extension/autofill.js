@@ -736,6 +736,94 @@
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });
 
+  function extractVisiblePageJobs() {
+    const host = (window.location.hostname || "").toLowerCase();
+    const out = [];
+    const seen = new Set();
+
+    function pushJob(title, company, location, rawUrl, portal) {
+      const cleanTitle = String(title || "").replace(/\s+/g, " ").trim();
+      const cleanUrl = String(rawUrl || "").split("#")[0].trim();
+      if (!cleanTitle || !cleanUrl || !/^https?:\/\//i.test(cleanUrl)) return;
+      if (seen.has(cleanUrl)) return;
+      seen.add(cleanUrl);
+      out.push({
+        id: `import_ext_${Math.abs(cleanUrl.split("").reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) | 0, 0))}`,
+        title: cleanTitle.slice(0, 140),
+        company: String(company || portal).replace(/\s+/g, " ").trim().slice(0, 100) || portal,
+        location: String(location || "See posting").replace(/\s+/g, " ").trim().slice(0, 100),
+        source: portal,
+        source_platform: `${portal} (Browser Capture)`,
+        portal_type: portal,
+        direct_apply_url: cleanUrl,
+        application_url: cleanUrl,
+        original_job_url: cleanUrl,
+        hours_ago: 0,
+        date_posted: "Captured today",
+        applicants: null,
+        employment_type: "Full-time",
+        work_mode: /remote/i.test(`${cleanTitle} ${location}`) ? "Remote" : "Full-time",
+        verified_status: `Captured from ${portal}`
+      });
+    }
+
+    if (host.includes("linkedin.")) {
+      const cards = document.querySelectorAll(".job-card-container, .jobs-search-results__list-item, li[data-occludable-job-id], .base-card");
+      cards.forEach((card) => {
+        const linkEl = card.querySelector('a[href*="/jobs/view/"], a.job-card-container__link, a.base-card__full-link');
+        let href = linkEl ? linkEl.href : "";
+        const jid = card.getAttribute("data-job-id") || card.getAttribute("data-occludable-job-id") || "";
+        if (!href && /^\d+$/.test(jid)) href = `https://www.linkedin.com/jobs/view/${jid}/`;
+        const m = href.match(/\/jobs\/view\/(\d+)/);
+        if (m) href = `https://www.linkedin.com/jobs/view/${m[1]}/`;
+        const titleEl = card.querySelector(".job-card-list__title, .base-search-card__title, strong, h3") || linkEl;
+        const compEl = card.querySelector(".job-card-container__primary-description, .artdeco-entity-lockup__subtitle, .base-search-card__subtitle, h4");
+        const locEl = card.querySelector(".job-card-container__metadata-wrapper li, .job-search-card__location");
+        pushJob(titleEl?.innerText, compEl?.innerText, locEl?.innerText, href, "LinkedIn");
+      });
+      if (out.length === 0) {
+        document.querySelectorAll('a[href*="/jobs/view/"]').forEach((a) => {
+          const m = (a.href || "").match(/\/jobs\/view\/(\d+)/);
+          if (m) pushJob(a.innerText || `LinkedIn Job ${m[1]}`, "LinkedIn", "See posting", `https://www.linkedin.com/jobs/view/${m[1]}/`, "LinkedIn");
+        });
+      }
+    } else if (host.includes("naukri.")) {
+      document.querySelectorAll(".srp-jobtuple-wrapper, .jobTuple, article[data-job-id]").forEach((card) => {
+        const a = card.querySelector('a.title, a[href*="job-listings"]');
+        const comp = card.querySelector(".comp-name, a.subTitle");
+        const loc = card.querySelector(".locWdth, .loc-wrap");
+        pushJob(a?.innerText, comp?.innerText, loc?.innerText, a?.href, "Naukri");
+      });
+    } else if (host.includes("indeed.")) {
+      document.querySelectorAll(".job_seen_beacon, td.resultContent, [data-jk]").forEach((card) => {
+        const a = card.querySelector('a.jcs-JobTitle, a[href*="/viewjob"], a[href*="/rc/clk"], a[data-jk]');
+        const jk = card.getAttribute("data-jk") || a?.getAttribute("data-jk") || "";
+        let href = a?.href || "";
+        if (jk && !href.includes("/viewjob")) href = `${window.location.origin}/viewjob?jk=${encodeURIComponent(jk)}`;
+        const comp = card.querySelector('[data-testid="company-name"], .companyName');
+        const loc = card.querySelector('[data-testid="text-location"], .companyLocation');
+        pushJob(a?.innerText, comp?.innerText, loc?.innerText, href, "Indeed");
+      });
+    } else if (host.includes("simplyhired.")) {
+      document.querySelectorAll('[data-testid="searchSerpJob"], li a[href*="/job/"]').forEach((el) => {
+        const card = el.closest('[data-testid="searchSerpJob"]') || el.parentElement;
+        const a = card?.querySelector('a[href*="/job/"]') || el;
+        const comp = card?.querySelector('[data-testid="companyName"], .jobposting-company');
+        const loc = card?.querySelector('[data-testid="searchSerpJobLocation"], .jobposting-location');
+        pushJob(a?.innerText, comp?.innerText, loc?.innerText, a?.href, "SimplyHired");
+      });
+    } else if (host.includes("dice.")) {
+      document.querySelectorAll('a[href*="/job-detail/"], [data-cy="card-title-link"]').forEach((a) => {
+        const card = a.closest("dhi-search-card, .card, div");
+        const comp = card?.querySelector('[data-cy="search-result-company-name"], a[href*="/company-profile/"]');
+        const loc = card?.querySelector('[data-cy="search-result-location"]');
+        pushJob(a?.innerText, comp?.innerText, loc?.innerText, a?.href, "Dice");
+      });
+    }
+
+    return out.slice(0, 50);
+  }
+
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg && msg.type === "FREEUPLY_MANUAL_FILL") {
       chrome.storage.local.get(["freeuplyProfile", "freeuplyResume", "freeuplyAutoSubmit"], async (data) => {
@@ -748,6 +836,12 @@
         showFloatingBadge(`FreeUply: ${parts.join(" · ")}`);
         sendResponse(res);
       });
+      return true;
+    }
+    if (msg && msg.type === "FREEUPLY_GRAB_PAGE_JOBS") {
+      const jobs = extractVisiblePageJobs();
+      showFloatingBadge(`FreeUply: Captured ${jobs.length} job(s) from page`);
+      sendResponse({ ok: true, jobs });
       return true;
     }
   });

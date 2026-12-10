@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "FreeUply AutoFill Assistant",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Automatically fills job application forms and attaches your FreeUply resume across Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Breezy, iCIMS, Zoho Recruit, LinkedIn, Naukri, Indeed, SimplyHired, and Dice.",
   "icons": {
     "16": "icons/icon16.png",

@@ -146,3 +146,45 @@ document.getElementById("capture-job").addEventListener("click", () => {
     chrome.tabs.create({ url: `https://freeuply.in/?import=${encodeURIComponent(jobUrl)}#results` });
   });
 });
+
+document.getElementById("grab-all-jobs").addEventListener("click", () => {
+  const statusEl = document.getElementById("status");
+  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    if (!tabs[0]) return;
+    statusEl.innerText = "Scanning visible jobs on page...";
+    chrome.tabs.sendMessage(tabs[0].id, { type: "FREEUPLY_GRAB_PAGE_JOBS" }, (resp) => {
+      if (chrome.runtime.lastError || !resp || !resp.ok) {
+        statusEl.innerText = "Open a LinkedIn, Naukri, Indeed, SimplyHired, or Dice search page and refresh once.";
+        return;
+      }
+      const grabbed = resp.jobs || [];
+      if (grabbed.length === 0) {
+        statusEl.innerText = "No job cards detected on this tab. Scroll the job list and try again.";
+        return;
+      }
+      chrome.storage.local.get(["freeuplyCapturedJobs"], async (stored) => {
+        const existing = Array.isArray(stored.freeuplyCapturedJobs) ? stored.freeuplyCapturedJobs : [];
+        const byUrl = new Map();
+        [...grabbed, ...existing].forEach((j) => {
+          if (j && j.direct_apply_url && !byUrl.has(j.direct_apply_url)) {
+            byUrl.set(j.direct_apply_url, j);
+          }
+        });
+        const merged = Array.from(byUrl.values()).slice(0, 200);
+        chrome.storage.local.set({ freeuplyCapturedJobs: merged }, async () => {
+          for (const base of ["http://127.0.0.1:5050", "http://localhost:5050"]) {
+            try {
+              await fetch(`${base}/api/captured-jobs`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ jobs: grabbed })
+              });
+              break;
+            } catch (_) {}
+          }
+          statusEl.innerText = `Captured ${grabbed.length} job(s) into FreeUply!`;
+        });
+      });
+    });
+  });
+});

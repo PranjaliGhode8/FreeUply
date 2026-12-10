@@ -76,14 +76,14 @@
       <!-- 3. Chrome Web Store AutoFill Extension -->
       <div class="p-4 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/40 dark:bg-black space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <h4 class="font-semibold text-sm text-black dark:text-white">3. FreeUply Chrome AutoFill Extension (v1.2.0)</h4>
+          <h4 class="font-semibold text-sm text-black dark:text-white">3. FreeUply Chrome AutoFill Extension (v1.3.0)</h4>
           <span id="ext-install-badge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800 text-black dark:text-white">Ready to Install</span>
         </div>
         <p class="text-xs text-black dark:text-blue-200/80">
           Autofills Workday, Greenhouse, Lever, Ashby, SmartRecruiters, iCIMS, Zoho Recruit, LinkedIn, Naukri, Indeed, SimplyHired &amp; Dice forms and attaches your resume PDF in one click.
         </p>
         <div class="flex flex-wrap items-center gap-2.5">
-          <a href="dist/freeuply-extension-v1.2.0.zip" download class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+          <a href="dist/freeuply-extension-v1.3.0.zip" download class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
             Download Extension (.zip)
           </a>
           <a href="freeuply-extension/PRIVACY.md" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline">
@@ -181,14 +181,14 @@
       <!-- 3. Chrome Web Store AutoFill Extension -->
       <div class="p-4 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/40 dark:bg-black space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <h4 class="font-semibold text-sm text-black dark:text-white">3. FreeUply Chrome AutoFill Extension (v1.2.0)</h4>
+          <h4 class="font-semibold text-sm text-black dark:text-white">3. FreeUply Chrome AutoFill Extension (v1.3.0)</h4>
           <span id="ext-install-badge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800 text-black dark:text-white">Ready to Install</span>
         </div>
         <p class="text-xs text-black dark:text-blue-200/80">
           Autofills Workday, Greenhouse, Lever, Ashby, SmartRecruiters, iCIMS, Zoho Recruit, LinkedIn, Naukri, Indeed, SimplyHired &amp; Dice forms and attaches your resume PDF in one click.
         </p>
         <div class="flex flex-wrap items-center gap-2.5">
-          <a href="dist/freeuply-extension-v1.2.0.zip" download class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+          <a href="dist/freeuply-extension-v1.3.0.zip" download class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
             Download Extension (.zip)
           </a>
           <a href="freeuply-extension/PRIVACY.md" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline">
@@ -1501,14 +1501,14 @@
       <!-- 3. Chrome Web Store AutoFill Extension -->
       <div class="p-4 rounded-xl border border-blue-200 dark:border-blue-900/70 bg-blue-50/40 dark:bg-black space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <h4 class="font-semibold text-sm text-black dark:text-white">3. FreeUply Chrome AutoFill Extension (v1.2.0)</h4>
+          <h4 class="font-semibold text-sm text-black dark:text-white">3. FreeUply Chrome AutoFill Extension (v1.3.0)</h4>
           <span id="ext-install-badge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-white dark:bg-[#0b1326] border border-blue-200 dark:border-blue-800 text-black dark:text-white">Ready to Install</span>
         </div>
         <p class="text-xs text-black dark:text-blue-200/80">
           Autofills Workday, Greenhouse, Lever, Ashby, SmartRecruiters, iCIMS, Zoho Recruit, LinkedIn, Naukri, Indeed, SimplyHired &amp; Dice forms and attaches your resume PDF in one click.
         </p>
         <div class="flex flex-wrap items-center gap-2.5">
-          <a href="dist/freeuply-extension-v1.2.0.zip" download class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+          <a href="dist/freeuply-extension-v1.3.0.zip" download class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
             Download Extension (.zip)
           </a>
           <a href="freeuply-extension/PRIVACY.md" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline">
@@ -1928,9 +1928,36 @@
       syncToChromeExtension();
     });
 
+    function mergeCapturedExtensionJobs(captured) {
+      if (!Array.isArray(captured) || captured.length === 0) return;
+      const existingUrls = new Set(currentRoles.map(r => (r.direct_apply_url || r.application_url || '').split('#')[0].trim()));
+      let added = 0;
+      captured.forEach(j => {
+        const u = (j && (j.direct_apply_url || j.application_url) || '').split('#')[0].trim();
+        if (!u || existingUrls.has(u) || isSearchOrListingUrlJS(u)) return;
+        existingUrls.add(u);
+        currentRoles.unshift({
+          ...j,
+          id: j.id || `import_ext_${Date.now()}_${added}`,
+          hours_ago: j.hours_ago ?? 0,
+          match_tier: j.match_tier || 'Transferable Match',
+          match_reason: j.match_reason || `Captured from your ${j.source || 'browser'} session`,
+          matching_skills: j.matching_skills || [],
+          missing_skills: j.missing_skills || [],
+        });
+        added++;
+      });
+      if (added > 0 && typeof renderRoles === 'function') {
+        renderRoles(false);
+      }
+    }
+
     window.addEventListener('message', (ev) => {
       if (ev.data && ev.data.type === 'FREEUPLY_EXTENSION_READY') {
         syncToChromeExtension();
+      }
+      if (ev.data && ev.data.type === 'FREEUPLY_CAPTURED_JOBS') {
+        mergeCapturedExtensionJobs(ev.data.jobs || []);
       }
     });
 

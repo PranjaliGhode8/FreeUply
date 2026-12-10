@@ -30,9 +30,12 @@ import career_matcher
 import job_verifier
 import question_assistant
 
-PORT = 5050
+PORT = int(os.environ.get("PORT", "5050"))
+HOST = os.environ.get("FREEUPLY_HOST", "0.0.0.0" if os.environ.get("PORT") else "127.0.0.1")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_FILE = os.path.join(BASE_DIR, "jobs.db")
+DB_DIR = os.environ.get("FREEUPLY_DB_DIR", BASE_DIR)
+os.makedirs(DB_DIR, exist_ok=True)
+DB_FILE = os.path.join(DB_DIR, "jobs.db")
 PROFILE_FILE = os.path.join(BASE_DIR, "candidate_profile.json")
 HISTORY_FILE = os.path.join(BASE_DIR, "application_history.json")
 PROOFS_DIR = os.path.join(BASE_DIR, "proofs")
@@ -128,6 +131,13 @@ def init_db():
         last_checked_at TIMESTAMP,
         last_sent_job_ids TEXT DEFAULT '[]',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    ''')
+    cur.execute('''
+    CREATE TABLE IF NOT EXISTS captured_jobs (
+        url TEXT PRIMARY KEY,
+        data TEXT NOT NULL,
+        captured_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
     ''')
     conn.commit()
@@ -827,10 +837,12 @@ _PUBLIC_CORS_PATHS = {
     "/api/auth/logout",
     "/api/cloud/sync",
     "/api/alerts",
+    "/api/captured-jobs",
 }
 _SAFE_STATIC_FILES = {
     "/", "/index.html", "/about.html", "/CNAME", "/favicon.svg",
-    "/dist/freeuply-extension-v1.2.0.zip", "/freeuply-extension/PRIVACY.md",
+    "/dist/freeuply-extension-v1.2.0.zip", "/dist/freeuply-extension-v1.3.0.zip",
+    "/freeuply-extension/PRIVACY.md",
 }
 _SAFE_PROOF_EXTS = (".png", ".jpg", ".jpeg", ".webp")
 _LIVE_JOBS_RESPONSE_CACHE = {}
@@ -1050,6 +1062,32 @@ class RequestHandler(SimpleHTTPRequestHandler):
             self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
             self.wfile.write(json.dumps({"runs": runs}).encode('utf-8'))
+            return
+
+        elif parsed.path == '/api/health':
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(json.dumps({"ok": True, "service": "freeuply", "port": PORT}).encode('utf-8'))
+            return
+
+        elif parsed.path == '/api/captured-jobs':
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("SELECT data FROM captured_jobs ORDER BY captured_at DESC LIMIT 200")
+            jobs = []
+            for (raw,) in cur.fetchall():
+                try:
+                    jobs.append(json.loads(raw))
+                except Exception:
+                    pass
+            conn.close()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(json.dumps({"jobs": jobs, "count": len(jobs)}).encode('utf-8'))
             return
 
         elif parsed.path == '/api/auth/me':
@@ -1784,6 +1822,36 @@ class RequestHandler(SimpleHTTPRequestHandler):
                 self.send_error(500, str(e))
                 return
 
+        elif self.path == '/api/captured-jobs':
+            try:
+                data = json.loads(post_data.decode('utf-8'))
+                items = data.get("jobs") if isinstance(data.get("jobs"), list) else []
+                saved = 0
+                conn = get_db()
+                cur = conn.cursor()
+                for item in items[:50]:
+                    if not isinstance(item, dict):
+                        continue
+                    url = (item.get("direct_apply_url") or item.get("application_url") or "").strip()
+                    if not url or job_verifier.is_search_or_listing_url(url)[0]:
+                        continue
+                    cur.execute(
+                        "INSERT OR REPLACE INTO captured_jobs (url, data, captured_at) VALUES (?, ?, CURRENT_TIMESTAMP)",
+                        (url, json.dumps(item)),
+                    )
+                    saved += 1
+                conn.commit()
+                conn.close()
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": True, "saved": saved}).encode('utf-8'))
+                return
+            except Exception as e:
+                self.send_error(500, str(e))
+                return
+
         self.send_error(404, "Not Found")
 
     def do_DELETE(self):
@@ -1825,9 +1893,9 @@ class _ThreadingServer(ThreadingHTTPServer):
 
 def run_server():
     threading.Thread(target=_alert_watcher_loop, daemon=True).start()
-    server_address = ('127.0.0.1', PORT)
+    server_address = (HOST, PORT)
     httpd = _ThreadingServer(server_address, RequestHandler)
-    print(f"[*] FreeUply Real Autopilot running at http://127.0.0.1:{PORT}")
+    print(f"[*] FreeUply Real Autopilot running at http://{HOST}:{PORT}")
     httpd.serve_forever()
 
 if __name__ == '__main__':

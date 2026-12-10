@@ -18,5 +18,17 @@ window.addEventListener("message", (event) => {
   );
 });
 
-// Announce extension presence to FreeUply page
+// Announce extension presence to FreeUply page and deliver captured jobs
 window.postMessage({ type: "FREEUPLY_EXTENSION_READY" }, "*");
+
+chrome.storage.local.get(["freeuplyCapturedJobs"], (data) => {
+  if (Array.isArray(data.freeuplyCapturedJobs) && data.freeuplyCapturedJobs.length > 0) {
+    window.postMessage({ type: "FREEUPLY_CAPTURED_JOBS", jobs: data.freeuplyCapturedJobs }, "*");
+  }
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.freeuplyCapturedJobs && Array.isArray(changes.freeuplyCapturedJobs.newValue)) {
+    window.postMessage({ type: "FREEUPLY_CAPTURED_JOBS", jobs: changes.freeuplyCapturedJobs.newValue }, "*");
+  }
+});
