@@ -697,6 +697,15 @@
           </div>
         </div>
         <div id="direct-job-url-feedback" class="hidden text-xs font-mono"></div>
+        <div class="pt-2 border-t border-blue-100 dark:border-blue-900/60 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-black dark:text-blue-200">Quick &lt;24h Portal Search:</span>
+          <button type="button" onclick="openSinglePortalSearch('linkedin')" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">LinkedIn ↗</button>
+          <button type="button" onclick="openSinglePortalSearch('naukri')" class="px-3 py-1 rounded-lg bg-black hover:bg-blue-700 dark:bg-white dark:text-black text-white text-xs font-semibold transition">Naukri ↗</button>
+          <button type="button" onclick="openSinglePortalSearch('indeed')" class="px-3 py-1 rounded-lg bg-white hover:bg-blue-50 dark:bg-[#0b1326] text-black dark:text-white border border-blue-200 dark:border-blue-800 text-xs font-semibold transition">Indeed ↗</button>
+          <button type="button" onclick="openSinglePortalSearch('simplyhired')" class="px-3 py-1 rounded-lg bg-white hover:bg-blue-50 dark:bg-[#0b1326] text-black dark:text-white border border-blue-200 dark:border-blue-800 text-xs font-semibold transition">SimplyHired ↗</button>
+          <button type="button" onclick="openSinglePortalSearch('dice')" class="px-3 py-1 rounded-lg bg-white hover:bg-blue-50 dark:bg-[#0b1326] text-black dark:text-white border border-blue-200 dark:border-blue-800 text-xs font-semibold transition">Dice ↗</button>
+          <button type="button" onclick="launchAllPortalsForFirstRole()" class="px-3 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700 text-xs font-semibold transition">Open All ↗</button>
+        </div>
       </div>
 
       <!-- Query Title-Variation Expansion Banner -->
@@ -4982,6 +4991,18 @@
       window.open(links.foundit, '_blank');
       window.open(links.cutshort, '_blank');
       window.open(links.hirist, '_blank');
+    }
+
+    function openSinglePortalSearch(portalKey) {
+      const roleTitle = (editableApplicantProfile && (editableApplicantProfile.primary_title || (editableApplicantProfile.target_roles || [])[0]))
+        || (currentRoles[0] && currentRoles[0].title)
+        || 'Software Engineer';
+      const loc = (editableApplicantProfile && editableApplicantProfile.location && editableApplicantProfile.location.city)
+        || (candidateProfile && candidateProfile.location)
+        || 'India';
+      const links = getPlatformLinks(roleTitle, loc);
+      const url = links[portalKey];
+      if (url) window.open(url, '_blank', 'noopener,noreferrer');
     }
 
     function launchAllPortalsForFirstRole() {
